@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
-import {
-  LAUNCH_DISMISS_STORAGE,
-  type CourseLaunch,
-  type CourseLaunchItem,
-} from "~/lib/course-launch";
+import type { CourseLaunch, CourseLaunchItem } from "~/lib/course-launch";
 
 function CourseLink({ item }: { item: CourseLaunchItem }) {
   return (
@@ -24,18 +19,6 @@ const AnnouncementBar = ({ launch }: { launch: CourseLaunch }) => {
   const measureRef = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(false);
   const [paused, setPaused] = useState(false);
-
-  useLayoutEffect(() => {
-    const root = document.querySelector(".public-site");
-    let dismissed = false;
-    try {
-      dismissed = localStorage.getItem(LAUNCH_DISMISS_STORAGE) === launch.key;
-    } catch {
-      dismissed = root?.getAttribute("data-launch-dismissed") === "true";
-    }
-    if (dismissed) root?.setAttribute("data-launch-dismissed", "true");
-    else root?.removeAttribute("data-launch-dismissed");
-  }, [launch.key]);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -78,20 +61,6 @@ const AnnouncementBar = ({ launch }: { launch: CourseLaunch }) => {
     return () => window.clearInterval(id);
   }, [launch.items.length, launch.key, paused, slide]);
 
-  const dismiss = () => {
-    const returnFocus =
-      barRef.current?.contains(document.activeElement) ?? false;
-    try {
-      localStorage.setItem(LAUNCH_DISMISS_STORAGE, launch.key);
-    } catch {
-      // Storage can be blocked. The strip still closes for this view.
-    }
-    document
-      .querySelector(".public-site")
-      ?.setAttribute("data-launch-dismissed", "true");
-    if (returnFocus) document.querySelector<HTMLElement>(".brand")?.focus();
-  };
-
   return (
     <div
       ref={barRef}
@@ -104,12 +73,6 @@ const AnnouncementBar = ({ launch }: { launch: CourseLaunch }) => {
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget))
           setPaused(false);
-      }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        event.stopPropagation();
-        dismiss();
       }}
     >
       <div className="announce-measure" ref={measureRef} aria-hidden="true">
@@ -131,14 +94,6 @@ const AnnouncementBar = ({ launch }: { launch: CourseLaunch }) => {
           ))}
         </div>
       </div>
-      <button
-        type="button"
-        className="announce-dismiss"
-        aria-label="Dismiss announcement"
-        onClick={dismiss}
-      >
-        <X aria-hidden size={16} />
-      </button>
     </div>
   );
 };

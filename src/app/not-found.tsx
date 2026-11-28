@@ -4,7 +4,6 @@ import NotFoundContent from "~/components/features/not-found-content";
 import DemoHelpButton from "~/components/layout/demo-help-button";
 import Footer from "~/components/layout/footer";
 import Navbar from "~/components/layout/navbar";
-import { LAUNCH_DISMISS_SCRIPT } from "~/lib/course-launch";
 import { readNextCourseLaunch } from "~/lib/public-reads";
 import "~/styles/public.css";
 
@@ -24,14 +23,7 @@ export default async function NotFound() {
   const launch = await readNextCourseLaunch();
 
   return (
-    <div
-      className={`public-site ${displayFont.variable}`}
-      data-launch={launch?.key}
-      suppressHydrationWarning
-    >
-      {launch ? (
-        <script dangerouslySetInnerHTML={{ __html: LAUNCH_DISMISS_SCRIPT }} />
-      ) : null}
+    <div className={`public-site ${displayFont.variable}`}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

@@ -12,15 +12,11 @@
   color: var(--ink);
   min-height: 100vh;
 }
-.public-site:not([data-launch-dismissed="true"]):has(.announce-bar) {
+.public-site:has(.announce-bar) {
   --site-header: calc(5.5rem + 2rem + env(safe-area-inset-top, 0px));
 }
-.public-site:not([data-launch-dismissed="true"]):has(.announce-bar)
-  .site-header {
+.public-site:has(.announce-bar) .site-header {
   padding-top: 0;
-}
-.public-site[data-launch-dismissed="true"] .announce-bar {
-  display: none;
 }
 .public-site :is(h1, h2, h3, h4) {
   font-family: var(--font-display), var(--font-reddit-sans), sans-serif;
@@ -229,23 +225,39 @@
   top: 0;
   inset-inline: 0;
   z-index: 50;
+  display: flex;
+  flex-direction: column;
   padding-top: env(safe-area-inset-top, 0px);
+  pointer-events: none;
+}
+.public-site .site-header .announce-bar,
+.public-site .site-header nav {
+  pointer-events: auto;
+}
+.public-site:not(:has(.announce-bar)) .site-header nav {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.public-site .site-header nav {
+  position: relative;
+  z-index: 1;
   background: #f4f0e5f5;
   border-bottom: 1px solid #2632380c;
   backdrop-filter: blur(12px);
   transition: transform 280ms ease;
 }
-.public-site .site-header[data-hidden="true"] {
+.public-site .site-header[data-hidden="true"] nav {
   transform: translateY(-100%);
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .public-site .site-header {
+  .public-site .site-header nav {
     transition: none;
   }
 }
 .public-site .announce-bar {
   position: relative;
+  z-index: 2;
   display: flex;
   align-items: stretch;
   box-sizing: border-box;
@@ -366,24 +378,7 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.public-site .announce-dismiss {
-  flex-shrink: 0;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 0;
-  border-radius: 6px;
-  background: var(--ink);
-  color: inherit;
-  cursor: pointer;
-}
-.public-site .announce-dismiss:hover {
-  background: #ffffff1f;
-}
-.public-site .announce-bar :is(a, button):focus-visible {
+.public-site .announce-bar a:focus-visible {
   outline: 2px solid var(--paper);
   outline-offset: -3px;
 }
@@ -1980,7 +1975,7 @@
   .public-site {
     --site-header: calc(4.5rem + env(safe-area-inset-top, 0px));
   }
-  .public-site:not([data-launch-dismissed="true"]):has(.announce-bar) {
+  .public-site:has(.announce-bar) {
     --site-header: calc(4.5rem + 2rem + env(safe-area-inset-top, 0px));
   }
   .public-site .site-container {

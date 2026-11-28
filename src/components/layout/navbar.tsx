@@ -265,13 +265,15 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
       className="site-header"
       data-scrolled={scrolled}
       data-hidden={!isMenuOpen && hidden ? "true" : "false"}
-      onFocusCapture={() => {
-        scrollDelta.current = 0;
-        setHidden(false);
-      }}
     >
       {launch ? <AnnouncementBar launch={launch} /> : null}
-      <nav aria-label="Main navigation">
+      <nav
+        aria-label="Main navigation"
+        onFocusCapture={() => {
+          scrollDelta.current = 0;
+          setHidden(false);
+        }}
+      >
         <div className="site-container header-inner">
           <Link
             href="/"

@@ -4,7 +4,6 @@ import "~/styles/public.css";
 import DemoHelpButton from "~/components/layout/demo-help-button";
 import Footer from "~/components/layout/footer";
 import Navbar from "~/components/layout/navbar";
-import { LAUNCH_DISMISS_SCRIPT } from "~/lib/course-launch";
 import { readNextCourseLaunch } from "~/lib/public-reads";
 import {
   jsonLdGraph,
@@ -29,14 +28,7 @@ export default async function MainLayout({
   const launch = await readNextCourseLaunch();
 
   return (
-    <div
-      className={`public-site ${displayFont.variable}`}
-      data-launch={launch?.key}
-      suppressHydrationWarning
-    >
-      {launch ? (
-        <script dangerouslySetInnerHTML={{ __html: LAUNCH_DISMISS_SCRIPT }} />
-      ) : null}
+    <div className={`public-site ${displayFont.variable}`}>
       <JsonLd data={jsonLdGraph([organizationJsonLd(), websiteJsonLd()])} />
       <a href="#main-content" className="skip-link">
         Skip to content

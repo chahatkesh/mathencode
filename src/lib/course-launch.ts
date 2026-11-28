@@ -1,11 +1,5 @@
 import { isCalendarDate } from "~/lib/course-format";
 
-export const LAUNCH_DISMISS_STORAGE = "me-launch-dismissed";
-
-// Runs before the header is parsed so a dismissed launch does not flash
-// or shift the page. The course key stays in an attribute, not in this script.
-export const LAUNCH_DISMISS_SCRIPT = `(function(){try{var root=document.currentScript&&document.currentScript.parentElement;if(!root)return;var key=root.getAttribute("data-launch");if(key&&localStorage.getItem(${JSON.stringify(LAUNCH_DISMISS_STORAGE)})===key)root.setAttribute("data-launch-dismissed","true")}catch(e){}})();`;
-
 export type LaunchCandidate = {
   publicId: number;
   slug: string;

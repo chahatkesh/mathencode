@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  LAUNCH_DISMISS_SCRIPT,
-  LAUNCH_DISMISS_STORAGE,
   launchStorageKey,
   nextCourseLaunch,
   type LaunchCandidate,
@@ -199,10 +197,4 @@ test("no upcoming course leaves the strip empty", () => {
     ),
     null,
   );
-});
-
-test("the dismiss script compares the stored launch key", () => {
-  assert.match(LAUNCH_DISMISS_SCRIPT, new RegExp(LAUNCH_DISMISS_STORAGE));
-  assert.match(LAUNCH_DISMISS_SCRIPT, /data-launch-dismissed/);
-  assert.doesNotMatch(LAUNCH_DISMISS_SCRIPT, /starts/);
 });
