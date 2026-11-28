@@ -1860,6 +1860,16 @@
     padding-top: 40px;
   }
 }
+@media (min-width: 768px) {
+  .public-site .hero-copy {
+    container-type: inline-size;
+  }
+  .public-site .hero-copy h1 {
+    max-width: 100%;
+    font-size: min(clamp(2.7rem, 4.2vw, 4.15rem), 8.5cqi);
+    text-wrap: nowrap;
+  }
+}
 @media (min-width: 1280px) {
   .public-site .hero-layout {
     gap: clamp(72px, 5vw, 96px);

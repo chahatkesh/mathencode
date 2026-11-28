@@ -1,5 +1,5 @@
 {
-  "permission": "Illustrations are from unDraw, https://undraw.co/license. Free for commercial use. Modification is allowed. Attribution is not required. These files must not be resold as an illustration pack. The accent color in each file was changed to #ff6700. The underline, smile, and spark marks are existing brand decorations.",
+  "permission": "Illustrations are from unDraw, https://undraw.co/license. Free for commercial use. Modification is allowed. Attribution is not required. These files must not be resold as an illustration pack. The accent color in each file was changed to #ff6700. The underline and smile marks are existing brand decorations.",
   "usage": "Illustrations of mathematics, online learning, a calculator, studying, teaching, exams, and a teacher. They do not identify MathEncode students, staff, or testimonial authors.",
   "assets": {
     "mathematics.svg": "https://github.com/balazser/undraw-svg-collection/blob/main/svgs/mathematics.svg",
@@ -10,7 +10,6 @@
     "exams.svg": "https://github.com/balazser/undraw-svg-collection/blob/main/svgs/exams.svg",
     "professor.svg": "https://github.com/balazser/undraw-svg-collection/blob/main/svgs/professor.svg",
     "underline.svg": "Existing brand underline used under display headings.",
-    "smile.svg": "Existing brand mark used beside the demo note.",
-    "spark.svg": "Existing brand spark mark."
+    "smile.svg": "Existing brand mark used beside the demo note."
   }
 }

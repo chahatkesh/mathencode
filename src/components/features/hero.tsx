@@ -18,14 +18,14 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
       <div className="site-container">
         <div className="hero-layout">
           <div className="hero-copy">
-            <span className="public-pill">AP exam preparation</span>
+            <span className="public-pill">Live online math classes</span>
             <h1 id="hero-title">
-              Prepare for AP Math
+              Prepare for Math Exams
               <br /> <span className="scribble">with a clear plan.</span>
             </h1>
             <p className="public-lead">
               A live class that teaches the ideas first, then practices them the
-              way the AP exam asks.{" "}
+              way the AP, SAT exam asks.{" "}
               {hasCommonTest
                 ? "Take a free diagnostic, or explore the courses."
                 : "Explore the courses to see what is open."}
