@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" fill="none">
+  <defs>
+    <pattern id="grid" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M19 0H0V19" stroke="#bac5bf" stroke-width="1"/></pattern>
+    <linearGradient id="halo" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe1bd"/><stop offset="1" stop-color="#f7cead"/></linearGradient>
+    <g id="loop" stroke-linecap="round"><circle cx="0" cy="12" r="4.7" fill="#a79e8e"/><path d="M0 12C-12 10-13-11-5-11c4 0 5 4 6 8" stroke="#26363a" stroke-width="4"/></g>
+  </defs>
+  <ellipse cx="281" cy="212" rx="211" ry="171" fill="url(#halo)" transform="rotate(-12 281 212)"/>
+  <ellipse cx="288" cy="326" rx="202" ry="29" fill="#544638" opacity=".08"/>
+  <!-- Spiral-bound graph book, drawn in page coordinates. -->
+  <g transform="matrix(.98 -.21 .27 .91 85 118)" stroke-linejoin="round">
+    <rect x="-4" y="7" width="334" height="271" rx="13" fill="#31464a"/>
+    <rect x="-1" y="4" width="327" height="266" rx="10" fill="#decdb6" stroke="#a89c8b"/>
+    <rect width="324" height="263" rx="10" fill="#fffaf0" stroke="#c3b9a7"/>
+    <path d="M19 44h286" stroke="#c4bbab"/>
+    <rect x="20" y="57" width="284" height="185" rx="3" fill="url(#grid)"/>
+    <g fill="#415458" font-family="Georgia,serif" font-style="italic"><text x="21" y="35" font-size="20">f (x) = x²</text><text x="281" y="35" font-size="15">01</text></g>
+    <g stroke="#536361" stroke-width="2" stroke-linecap="round"><path d="M39 220h246m-6-4 6 4-6 4M146 231V66m-4 6 4-6 4 6"/></g>
+    <path d="M63 82Q146 358 229 82" stroke="#263a3d" stroke-width="5" stroke-linecap="round"/>
+    <path d="M161 236 250 68" stroke="#ed6b1f" stroke-width="3.8" stroke-linecap="round"/>
+    <circle cx="193" cy="176" r="10" fill="#ffb775" opacity=".55"/><circle cx="193" cy="176" r="4.5" fill="#f27526" stroke="#563a2c" stroke-width="1.6"/>
+    <g><use href="#loop" x="23"/><use href="#loop" x="58"/><use href="#loop" x="93"/><use href="#loop" x="128"/><use href="#loop" x="163"/><use href="#loop" x="198"/><use href="#loop" x="233"/><use href="#loop" x="268"/><use href="#loop" x="303"/></g>
+  </g>
+  <!-- A translucent drafting triangle on the lower corner of the page. -->
+  <g transform="translate(63 261) rotate(12)" stroke-linejoin="round"><path d="M0 0v97h143ZM22 40l58 39H22Z" fill="#adc8c1" fill-opacity=".91" fill-rule="evenodd" stroke="#486467" stroke-width="2.5"/><path d="M12 96v-8m10 8v-5m10 5v-8m10 8v-5m10 5v-8m10 8v-5m10 5v-8m10 8v-5m10 5v-8m10 8v-5m10 5v-8" stroke="#536c6e" stroke-width="2"/></g>
+  <g transform="translate(414 263) rotate(25)" stroke-linejoin="round"><path d="M7 44V-140q0-6 6-6h7q6 0 6 6V44l-10 30Z" fill="#3e3b34" opacity=".12" transform="translate(4 5)"/><path d="M7-138q0-8 7-8h5q7 0 7 8v14H7Z" fill="#f3af99" stroke="#925f52"/><path d="M7-125h19V44l-10 30-9-30Z" fill="#ff8532" stroke="#704631" stroke-width="1.5"/><path d="M12-112h6V44h-6Z" fill="#ffb15d"/><path d="M21-112h4V44h-4Z" fill="#cb591e"/><path d="M7-126h19v14H7Z" fill="#b4c2bc" stroke="#526965"/><path d="m7 44 5-3 5 3 5-3 4 3-10 30Z" fill="#dfb88c"/><path d="m13 64 6 .5-3 9.5Z" fill="#263a3d"/></g>
+  <g stroke="#bc6838" stroke-width="2" stroke-linecap="round"><path d="m63 159-10-3m16-7-6-10m403-69 4-10m4 17 11-3"/></g>
+</svg>

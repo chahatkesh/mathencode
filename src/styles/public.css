@@ -483,111 +483,11 @@
   gap: 16px;
   margin-top: 48px;
 }
-.public-site .hero-panel {
-  background: #fffdf8;
-  border-radius: 28px;
-  padding: 28px 24px 24px;
-  box-shadow: 6px 6px 0 #26323814;
-}
-.public-site .hero-kicker {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.public-site .hero-panel h2 {
-  margin-top: 12px;
-  font-size: clamp(1.35rem, 2vw, 1.7rem);
-  letter-spacing: -0.04em;
-  line-height: 1.2;
-}
-.public-site .hero-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.public-site .hero-steps li {
-  min-width: 0;
-  padding: 16px 12px;
-  border-radius: 16px;
-  background: #f4f0e5;
-}
-.public-site .hero-steps li > span {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 10px;
-  background: var(--peach);
-  font-family: var(--font-display), sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-}
-.public-site .hero-steps h3 {
-  margin-top: 12px;
-  font-size: 0.98rem;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-}
-.public-site .hero-steps p {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-.public-site .hero-score {
-  margin-top: 16px;
-  padding: 18px 18px 16px;
-  border-radius: 18px;
-  background: var(--ink);
-  color: var(--paper);
-}
-.public-site .hero-score-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.public-site .hero-score h3 {
-  min-width: 0;
-  font-size: 1.05rem;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-.public-site .hero-score > p {
-  margin-top: 12px;
-  color: #e4e7df;
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-.public-site .score-pips {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: nowrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.public-site .score-pips li {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #3c4b52;
-  color: var(--paper);
-  font-family: var(--font-display), sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-}
-.public-site .score-pips li[data-credit="true"] {
-  background: var(--orange);
-  color: #211c18;
+.public-site .hero-illustration {
+  display: block;
+  width: min(100%, 35rem);
+  height: auto;
+  place-self: center;
 }
 .public-site .hero-facts {
   display: grid;
@@ -2009,22 +1909,6 @@
   }
   .public-site .hero-layout {
     gap: 44px;
-  }
-  .public-site .hero-panel {
-    padding: 22px;
-  }
-  .public-site .hero-steps {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 18px;
-  }
-  .public-site .hero-steps li {
-    padding: 16px;
-  }
-  .public-site .hero-score-top {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
   }
   .public-site .hero-copy h1 {
     margin-top: 28px;

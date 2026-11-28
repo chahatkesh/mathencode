@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const facts = [
@@ -6,23 +7,6 @@ const facts = [
   ["Free", "Diagnostic to start"],
   ["Practice", "AP-style questions"],
 ];
-
-const steps = [
-  {
-    title: "Course content",
-    text: "The AP course topics.",
-  },
-  {
-    title: "Guided work",
-    text: "Problems with a teacher.",
-  },
-  {
-    title: "Exam practice",
-    text: "AP exam questions.",
-  },
-];
-
-const scores = ["1", "2", "3", "4", "5"] as const;
 
 export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
   const diagnosticHref = hasCommonTest
@@ -62,46 +46,15 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
             </div>
           </div>
 
-          <article className="hero-panel" aria-labelledby="hero-panel-title">
-            <p className="hero-kicker">Inside a live class</p>
-            <h2 id="hero-panel-title">From the lesson to the score</h2>
-            <ol className="hero-steps">
-              {steps.map((step, index) => (
-                <li key={step.title}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="hero-score">
-              <div className="hero-score-top">
-                <h3 id="hero-score-title">Scored from 1 to 5</h3>
-                <ul
-                  className="score-pips"
-                  aria-label="AP exam scores from 1 to 5"
-                >
-                  {scores.map((score) => (
-                    <li
-                      key={score}
-                      data-credit={Number(score) >= 3 ? "true" : undefined}
-                    >
-                      {score}
-                      {Number(score) >= 3 ? (
-                        <span className="sr-only">
-                          , a score many colleges use for credit or placement
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <p>
-                Many colleges use a 3, 4, or 5 for credit or placement. Each
-                college sets its own rule.
-              </p>
-            </div>
-          </article>
+          <Image
+            className="hero-illustration"
+            src="/assets/learning/tangent-study.svg"
+            width={560}
+            height={420}
+            alt="A spiral notebook with a parabola and its orange tangent line, a pencil, and a set square."
+            loading="eager"
+            unoptimized
+          />
         </div>
         <dl className="hero-facts">
           {facts.map(([value, label]) => (
