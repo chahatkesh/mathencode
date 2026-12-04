@@ -7,9 +7,9 @@ import type { MarketingCourse } from "~/types";
 export const SITE_NAME = "MathEncode";
 
 export const SITE_DESCRIPTION =
-  "Live classes for AP Precalculus, AP Calculus AB, and AP Calculus BC. A free diagnostic helps you choose a course.";
+  "Live classes for the AP and SAT. Start with a free diagnostic, join the right course, and practice before exam day.";
 
-export const HOME_TITLE = "MathEncode | AP Math Preparation";
+export const HOME_TITLE = "MathEncode | AP/SAT Math Preparation";
 
 export const PRIVACY_DESCRIPTION =
   "How MathEncode collects and uses names, contact details, diagnostic results, mentorship requests, and tutor applications on this site.";
@@ -30,6 +30,8 @@ export const SITE_KEYWORDS = [
   "AP Precalculus",
   "AP Calculus AB",
   "AP Calculus BC",
+  "SAT math",
+  "SAT exam preparation",
 ];
 
 const PRODUCTION_ORIGIN = "https://mathencode.com";
@@ -563,6 +565,24 @@ export function homeGraph(input: {
       name: HOME_TITLE,
       description: SITE_DESCRIPTION,
     }),
+    {
+      "@type": "HowTo",
+      name: "From the first check to exam day",
+      description:
+        "How a MathEncode student goes from a free diagnostic to the AP or SAT.",
+      step: [
+        ["Free diagnostic", "See the level."],
+        ["The right course", "A class that fits."],
+        ["Live class", "With a teacher."],
+        ["Exam practice", "Like the real test."],
+        ["The Exam", "Sit the AP/SAT."],
+      ].map(([name, text], index) => ({
+        "@type": "HowToStep",
+        position: index + 1,
+        name,
+        text,
+      })),
+    },
   ];
 
   const programs = input.courses.filter((course) => course.slug);

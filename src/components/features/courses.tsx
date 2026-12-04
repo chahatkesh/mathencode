@@ -226,7 +226,6 @@ export function CourseGuidance({
   return (
     <aside id={id} className="course-guidance" aria-labelledby={titleId}>
       <div className="course-guidance-copy">
-        <p className="public-pill">Free diagnostic</p>
         <Title id={titleId} className="course-guidance-title">
           Not sure which course is right for you?
         </Title>

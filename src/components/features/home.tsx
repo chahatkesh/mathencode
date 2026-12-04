@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import Courses from "~/components/features/courses";
-import Founder from "~/components/features/founder";
+import About from "~/components/features/about";
 import Hero from "~/components/features/hero";
 import type { MarketingCourse } from "~/types";
 
@@ -24,7 +24,7 @@ export default function Home({
         unavailable={coursesUnavailable}
         hasCommonTest={hasCommonTest}
       />
-      <Founder courseCount={courses.length} />
+      <About courseCount={courses.length} />
       <Testimonial />
       <ContactForm />
     </div>
