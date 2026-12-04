@@ -57,7 +57,7 @@ export interface DiagnosticQuestionPublic {
 export interface DiagnosticTestPublic {
   id: string;
   title: string;
-  instructions: string;
+  instructions: string[];
   timeLimitMinutes: number;
   questions: DiagnosticQuestionPublic[];
 }
@@ -71,7 +71,7 @@ export interface DiagnosticTestAdmin {
   id: string;
   courseId: string;
   title: string;
-  instructions: string;
+  instructions: string[];
   timeLimitMinutes: number;
   published: boolean;
   questions: DiagnosticQuestionAdmin[];

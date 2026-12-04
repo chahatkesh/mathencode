@@ -30,6 +30,8 @@ import {
 } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import {
+  MAX_INSTRUCTION_LENGTH,
+  MAX_TEST_INSTRUCTIONS,
   MAX_TEST_QUESTIONS,
   normalizeWholeNumber,
   testDraftSaveBlocked,
@@ -42,6 +44,11 @@ import type {
   DiagnosticTestAdmin,
 } from "~/types";
 
+type InstructionDraft = {
+  key: string;
+  value: string;
+};
+
 type DraftQuestion = {
   key: string;
   id?: string;
@@ -51,9 +58,21 @@ type DraftQuestion = {
   explanation: string;
 };
 
-function blankQuestion(): DraftQuestion {
+function blankInstruction(value = ""): InstructionDraft {
+  return { key: crypto.randomUUID(), value };
+}
+
+function instructionDrafts(values: string[]) {
+  const source = values.length > 0 ? values : [""];
+  return source.map((value, index) => ({
+    key: `seed-${index}`,
+    value,
+  }));
+}
+
+function blankQuestion(key = crypto.randomUUID()): DraftQuestion {
   return {
-    key: crypto.randomUUID(),
+    key,
     prompt: "",
     options: ["", "", "", ""],
     correctIndex: 0,
@@ -80,7 +99,7 @@ function fromSaved(question: DiagnosticQuestionAdmin): DraftQuestion {
 
 function testDraftSnapshot(
   title: string,
-  instructions: string,
+  instructions: readonly string[],
   timeLimitMinutes: string,
   published: boolean,
   questions: DraftQuestion[],
@@ -109,19 +128,20 @@ function buildEditor(initial: {
   if (initial.test) {
     const test = initial.test;
     const questions = test.questions.map(fromSaved);
+    const instructions = instructionDrafts(test.instructions);
     const time = test.timeLimitMinutes ? String(test.timeLimitMinutes) : "";
     return {
       course: initial.course,
       exists: true,
       title: test.title,
-      instructions: test.instructions,
+      instructions,
       timeLimitMinutes: time,
       published: test.published,
       questions,
       openKey: test.questions[0]?.id ?? null,
       savedSnapshot: testDraftSnapshot(
         test.title,
-        test.instructions,
+        instructions.map((instruction) => instruction.value),
         time,
         test.published,
         questions,
@@ -133,17 +153,24 @@ function buildEditor(initial: {
     initial.course.id === "common"
       ? "Common Diagnostic Test"
       : `${initial.course.title} Diagnostic Test`;
-  const firstQuestion = blankQuestion();
+  const firstQuestion = blankQuestion("seed-0");
+  const instructions = instructionDrafts([]);
   return {
     course: initial.course,
     exists: false,
     title: nextTitle,
-    instructions: "",
+    instructions,
     timeLimitMinutes: "",
     published: false,
     questions: [firstQuestion],
     openKey: firstQuestion.key,
-    savedSnapshot: testDraftSnapshot(nextTitle, "", "", false, [firstQuestion]),
+    savedSnapshot: testDraftSnapshot(
+      nextTitle,
+      instructions.map((instruction) => instruction.value),
+      "",
+      false,
+      [firstQuestion],
+    ),
   };
 }
 
@@ -188,7 +215,7 @@ export default function AdminTestEditor({
   );
   const draftSnapshot = testDraftSnapshot(
     title,
-    instructions,
+    instructions.map((instruction) => instruction.value),
     timeLimitMinutes,
     published,
     questions,
@@ -196,6 +223,24 @@ export default function AdminTestEditor({
   const isDirty =
     !loading && savedSnapshot !== null && draftSnapshot !== savedSnapshot;
   const unsaved = useUnsavedChanges(isDirty);
+
+  function updateInstruction(key: string, value: string) {
+    setInstructions((current) =>
+      current.map((instruction) =>
+        instruction.key === key ? { ...instruction, value } : instruction,
+      ),
+    );
+  }
+
+  function removeInstruction(key: string) {
+    setInstructions((current) =>
+      current.filter((instruction) => instruction.key !== key),
+    );
+  }
+
+  function addInstruction() {
+    setInstructions((current) => [...current, blankInstruction()]);
+  }
 
   function updateQuestion(key: string, patch: Partial<DraftQuestion>) {
     setQuestions((current) =>
@@ -249,7 +294,9 @@ export default function AdminTestEditor({
     setPublishAttempted(nextPublished);
     const payload = {
       title,
-      instructions,
+      instructions: instructions
+        .map((instruction) => instruction.value.trim())
+        .filter(Boolean),
       timeLimitMinutes: Number(timeLimitMinutes),
       published: nextPublished,
       questions: questions.map((question) => ({
@@ -318,7 +365,8 @@ export default function AdminTestEditor({
       setExists(true);
       setPublished(body.data.published);
       setTitle(body.data.title);
-      setInstructions(body.data.instructions);
+      const nextInstructions = instructionDrafts(body.data.instructions);
+      setInstructions(nextInstructions);
       setTimeLimitMinutes(String(body.data.timeLimitMinutes));
       const openIndex = questions.findIndex(
         (question) => question.key === openKey,
@@ -328,7 +376,7 @@ export default function AdminTestEditor({
       setSavedSnapshot(
         testDraftSnapshot(
           body.data.title,
-          body.data.instructions,
+          nextInstructions.map((instruction) => instruction.value),
           String(body.data.timeLimitMinutes),
           body.data.published,
           nextQuestions,
@@ -531,27 +579,111 @@ export default function AdminTestEditor({
                 {timeError}
               </p>
             </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label htmlFor="test-instructions">
-                Student instructions{" "}
-                <span className="font-normal text-admin-muted-foreground">
-                  (optional)
-                </span>
-              </Label>
-              <Textarea
-                id="test-instructions"
-                value={instructions}
-                onChange={(event) => setInstructions(event.target.value)}
-                onBlur={(event) =>
-                  commitTrimmed(event, (value) => setInstructions(value))
-                }
-                className="min-h-24"
-                maxLength={4000}
-                placeholder="What should students know before they begin?"
-              />
+            <div className="space-y-3 md:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <Label>
+                  Student instructions{" "}
+                  <span className="font-normal text-admin-muted-foreground">
+                    (optional)
+                  </span>
+                </Label>
+                <ButtonLock
+                  locked={instructions.length >= MAX_TEST_INSTRUCTIONS}
+                  reason={`A test can have at most ${MAX_TEST_INSTRUCTIONS} instructions.`}
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={instructions.length >= MAX_TEST_INSTRUCTIONS}
+                    onClick={addInstruction}
+                  >
+                    <Plus className="size-4" />
+                    Add point
+                  </Button>
+                </ButtonLock>
+              </div>
+              {instructions.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-admin-border px-4 py-6 text-center">
+                  <p className="text-sm font-medium">
+                    What should students know before they begin?
+                  </p>
+                  <p className="mt-1 text-sm text-admin-muted-foreground">
+                    Add a point for each instruction. Blank points are not
+                    saved.
+                  </p>
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {instructions.map((instruction, index) => {
+                    const instructionError =
+                      fieldErrors[`instructions.${index}`] ?? "";
+                    return (
+                      <li
+                        key={instruction.key}
+                        className="flex items-start gap-2"
+                      >
+                        <span
+                          className="mt-3.5 size-1.5 shrink-0 rounded-full bg-admin-primary"
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <Label
+                            className="sr-only"
+                            htmlFor={`instruction-${instruction.key}`}
+                          >
+                            Instruction {index + 1}
+                          </Label>
+                          <Input
+                            id={`instruction-${instruction.key}`}
+                            value={instruction.value}
+                            onChange={(event) =>
+                              updateInstruction(
+                                instruction.key,
+                                event.target.value,
+                              )
+                            }
+                            onBlur={(event) =>
+                              commitTrimmed(event, (value) =>
+                                updateInstruction(instruction.key, value),
+                              )
+                            }
+                            maxLength={MAX_INSTRUCTION_LENGTH}
+                            placeholder="One instruction"
+                            aria-invalid={Boolean(instructionError)}
+                            aria-describedby={
+                              instructionError
+                                ? `instruction-${instruction.key}-error`
+                                : undefined
+                            }
+                          />
+                          {instructionError ? (
+                            <p
+                              id={`instruction-${instruction.key}-error`}
+                              className="text-sm text-red-600"
+                            >
+                              {instructionError}
+                            </p>
+                          ) : null}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          aria-label={`Remove instruction ${index + 1}`}
+                          onClick={() => removeInstruction(instruction.key)}
+                          className="mt-0.5 shrink-0 text-admin-muted-foreground hover:text-red-600"
+                        >
+                          <Trash2 className="size-4" />
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <p className="text-xs text-admin-muted-foreground">
-                Shown before the first question. The test automatically submits
-                when the countdown ends.
+                Shown as a bullet list before the test starts. Blank points are
+                not saved. The test still submits when the countdown ends.
               </p>
               {fieldErrors.instructions ? (
                 <p className="text-sm text-red-600">

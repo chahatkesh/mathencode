@@ -61,7 +61,7 @@ test("course save explains which required detail is missing", () => {
 
 const testDraft = {
   title: "Placement",
-  instructions: "Read carefully",
+  instructions: ["Read carefully"],
   timeLimitMinutes: "20",
   published: false,
   questions: [
@@ -80,7 +80,7 @@ test("test drafts ignore surrounding spaces and leading zeroes", () => {
     testSnapshot({
       ...testDraft,
       title: " Placement ",
-      instructions: "Read carefully  ",
+      instructions: ["Read carefully  ", "   "],
       timeLimitMinutes: "020",
       questions: [
         {

@@ -47,7 +47,7 @@
 }
 
 .public-site .public-section.diagnostic-intro-page {
-  padding-top: 1.25rem;
+  padding-top: clamp(2.75rem, 5vw, 4.25rem);
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 

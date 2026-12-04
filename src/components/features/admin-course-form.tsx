@@ -79,7 +79,10 @@ function formFromCourse(course: AdminCourse) {
     description: course.description,
     startDate: course.startDate ?? "",
     batchSize: String(course.batchSize),
-    topics: course.topics.map((topic) => topicDraft(topic)),
+    topics: course.topics.map((topic, index) => ({
+      key: `seed-${index}`,
+      value: topic,
+    })),
   };
 }
 

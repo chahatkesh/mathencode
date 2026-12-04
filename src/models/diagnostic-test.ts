@@ -31,7 +31,7 @@ const diagnosticTestSchema = new mongoose.Schema(
       unique: true,
     },
     title: { type: String, required: true, trim: true, maxlength: 200 },
-    instructions: { type: String, default: "", maxlength: 4000 },
+    instructions: { type: [String], default: [] },
     timeLimitMinutes: { type: Number, min: 1, max: 180 },
     published: { type: Boolean, default: false, index: true },
     questions: { type: [questionSchema], default: [] },

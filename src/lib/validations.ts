@@ -1,5 +1,9 @@
 import { z } from "zod/v4";
 import { findCountryByName } from "~/data/countries";
+import {
+  MAX_INSTRUCTION_LENGTH,
+  MAX_TEST_INSTRUCTIONS,
+} from "~/lib/admin-form-state";
 import { isCalendarDate } from "~/lib/course-format";
 
 export const loginSchema = z.object({
@@ -129,7 +133,23 @@ export const testQuestionInputSchema = z.object({
 
 export const testInputSchema = z.object({
   title: z.string().trim().min(1, "Test title is required").max(200),
-  instructions: z.string().trim().max(4000).optional().default(""),
+  instructions: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, "Enter an instruction or remove the blank point")
+        .max(
+          MAX_INSTRUCTION_LENGTH,
+          `An instruction cannot be longer than ${MAX_INSTRUCTION_LENGTH} characters`,
+        ),
+    )
+    .max(
+      MAX_TEST_INSTRUCTIONS,
+      `A test can have at most ${MAX_TEST_INSTRUCTIONS} instructions`,
+    )
+    .optional()
+    .default([]),
   timeLimitMinutes: z
     .number()
     .int("Time limit must be a whole number of minutes")

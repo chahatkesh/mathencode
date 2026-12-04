@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { JobOpening } from "~/data/jobs";
 import { coursePublicDescription } from "~/lib/course-format";
+import { instructionPoints } from "~/lib/instruction-points";
 import type { MarketingCourse } from "~/types";
 
 export const SITE_NAME = "MathEncode";
@@ -332,14 +333,17 @@ export function jobMetadata(job: JobOpening): Metadata {
   });
 }
 
-export function diagnosticSummary(instructions: string, fallback: string) {
-  return metaDescription(instructions, fallback);
+export function diagnosticSummary(
+  instructions: readonly string[] | string | null | undefined,
+  fallback: string,
+) {
+  return metaDescription(instructionPoints(instructions).join(" "), fallback);
 }
 
 export function diagnosticMetadata(input: {
   path: string;
   title: string;
-  instructions: string;
+  instructions: readonly string[] | string | null | undefined;
   fallback: string;
   keywords?: string[];
 }): Metadata {

@@ -17,6 +17,7 @@ import {
 import "~/styles/public-learning.css";
 import { COUNTRY_CODES, findCountryByName } from "~/data/countries";
 import { formatClock, formatDuration } from "~/lib/duration";
+import { instructionPoints } from "~/lib/instruction-points";
 import { studentContactError } from "~/lib/validations";
 import { normalizePhoneInput } from "~/lib/phone-input";
 import type {
@@ -55,42 +56,6 @@ function readSaved(key: string) {
 
 function isSessionPhase(phase: Phase) {
   return phase === "question" || phase === "review";
-}
-
-function instructionBullets(test: DiagnosticTestPublic) {
-  const text = test.instructions.trim();
-  const written = text
-    .split(/\n+/)
-    .map((line) => line.replace(/^[-•*]\s*/, "").trim())
-    .filter(Boolean);
-  if (written.length > 1) return written;
-
-  const points: string[] = [];
-  if (test.questions.length > 0) {
-    points.push(
-      test.timeLimitMinutes > 0
-        ? `${test.questions.length} questions, ${test.timeLimitMinutes} minutes`
-        : `${test.questions.length} ${test.questions.length === 1 ? "question" : "questions"}`,
-    );
-  }
-  if (/no calculator|calculator is not required/i.test(text)) {
-    points.push("No calculator");
-  }
-  const topics = text.match(/mixed from\s+(.+?)\.?\s*$/i);
-  if (topics?.[1]) {
-    points.push(
-      topics[1]
-        .replace(/AP Calculus AB, and AP Calculus BC/i, "Calculus AB and BC")
-        .replace(/\s+/g, " ")
-        .trim(),
-    );
-  }
-  if (points.length > 0) return points;
-  if (!text) return ["A free check of what you already know."];
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/[.!?]+$/, "").trim())
-    .filter(Boolean);
 }
 
 function scoreStorageKey(key: string) {
@@ -417,7 +382,6 @@ export default function DiagnosticTest({
   const [contactNumber, setContactNumber] = useState("");
   const [countryQuery, setCountryQuery] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
-  const [queryEmail, setQueryEmail] = useState("");
   const [queryMessage, setQueryMessage] = useState("");
   const [queryError, setQueryError] = useState("");
   const [querySending, setQuerySending] = useState(false);
@@ -760,8 +724,13 @@ export default function DiagnosticTest({
   async function sendQuery(event: React.FormEvent) {
     event.preventDefault();
     if (querySending || !result) return;
-    if (!queryEmail.trim() || !queryMessage.trim()) {
-      setQueryError("Add your email and your question.");
+    const email = studentEmail.trim();
+    if (!queryMessage.trim()) {
+      setQueryError("Write your question.");
+      return;
+    }
+    if (!email) {
+      setQueryError("Could not send your question. Try again.");
       return;
     }
     setQuerySending(true);
@@ -772,7 +741,7 @@ export default function DiagnosticTest({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: studentName,
-          email: queryEmail.trim(),
+          email,
           contactNumber: `${countryCode} ${contactNumber.replace(/\D/g, "")}`,
           countryCode,
           message: `Diagnostic query for ${result.courseTitle} (${result.testTitle}). Score: ${result.percentage}%.\n\n${queryMessage.trim()}`,
@@ -815,6 +784,7 @@ export default function DiagnosticTest({
     : "diagnostic-shell";
   const wideSession = phase === "question" || phase === "review";
   const questionFlagged = Boolean(question && flagged[question.id]);
+  const instructions = instructionPoints(test.instructions);
 
   return (
     <div ref={shellRef} className={shellClass}>
@@ -921,14 +891,16 @@ export default function DiagnosticTest({
               >
                 {test.title}
               </h1>
-              <div className="diagnostic-brief">
-                <h2>Instructions</h2>
-                <ul className="diagnostic-instructions">
-                  {instructionBullets(test).map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
+              {instructions.length > 0 ? (
+                <div className="diagnostic-brief">
+                  <h2>Instructions</h2>
+                  <ul className="diagnostic-instructions">
+                    {instructions.map((point, index) => (
+                      <li key={`${index}-${point}`}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               <div className="diagnostic-facts">
                 <span className="public-pill">
                   <ListChecks size={18} aria-hidden="true" />
@@ -1531,8 +1503,8 @@ export default function DiagnosticTest({
                   >
                     Have a question?
                   </h2>
-                  <p className="public-lead mt-4">
-                    Send it here. We will reply by email.
+                  <p className="public-lead mt-4 break-words">
+                    We will reply at {studentEmail.trim()}.
                   </p>
                   {querySent ? (
                     <p role="status" className="diagnostic-query-success mt-6">
@@ -1541,24 +1513,11 @@ export default function DiagnosticTest({
                         aria-hidden="true"
                         className="shrink-0"
                       />
-                      Your question was sent. We will reply by email.
+                      Your question was sent. We will reply at{" "}
+                      {studentEmail.trim()}.
                     </p>
                   ) : (
-                    <div className="mt-7 space-y-5">
-                      <label className="diagnostic-label" htmlFor="query-email">
-                        Email
-                        <input
-                          id="query-email"
-                          type="email"
-                          value={queryEmail}
-                          onChange={(event) =>
-                            setQueryEmail(event.target.value)
-                          }
-                          className="diagnostic-input"
-                          autoComplete="email"
-                          required
-                        />
-                      </label>
+                    <div className="mt-6 space-y-5">
                       <label
                         className="diagnostic-label"
                         htmlFor="query-message"
@@ -1581,7 +1540,7 @@ export default function DiagnosticTest({
                       ) : null}
                       <button
                         type="submit"
-                        disabled={querySending}
+                        disabled={querySending || !queryMessage.trim()}
                         className="public-button public-button--orange"
                       >
                         {querySending ? (

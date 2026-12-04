@@ -17,7 +17,8 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,json,css}\"",
     "validate": "pnpm lint && pnpm type-check && pnpm format:check",
     "prepare": "husky",
-    "create-admin": "tsx scripts/create-admin.ts"
+    "create-admin": "tsx scripts/create-admin.ts",
+    "update-test-instructions": "tsx scripts/update-test-instructions.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",

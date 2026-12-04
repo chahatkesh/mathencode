@@ -37,6 +37,7 @@ import type {
   MarketingCourse,
 } from "~/types";
 import { revalidatePublicCatalog } from "~/lib/catalog-cache";
+import { instructionPoints } from "~/lib/instruction-points";
 import {
   ensureCourseSlugs,
   findCourseByParam,
@@ -64,7 +65,7 @@ type TestLike = {
   course?: { toString(): string } | null;
   scope?: string;
   title: string;
-  instructions?: string;
+  instructions?: string | string[];
   timeLimitMinutes?: number;
   published?: boolean;
   questions: Array<{
@@ -118,7 +119,7 @@ function toPublicTest(test: TestLike): DiagnosticTestPublic {
   return {
     id: test._id.toString(),
     title: test.title,
-    instructions: test.instructions ?? "",
+    instructions: instructionPoints(test.instructions),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
     questions: test.questions.map((question) => ({
       id: question._id.toString(),
@@ -136,7 +137,7 @@ function toAdminTest(test: TestLike): DiagnosticTestAdmin {
         ? COMMON_TEST_KEY
         : test.course.toString(),
     title: test.title,
-    instructions: test.instructions ?? "",
+    instructions: instructionPoints(test.instructions),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
     published: Boolean(test.published),
     questions: test.questions.map((question) => ({

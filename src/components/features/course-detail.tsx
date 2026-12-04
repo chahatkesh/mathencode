@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, CalendarDays, Users } from "lucide-react";
-import { BookDemoButton } from "~/components/layout/book-demo-button";
+import ScrollForDetails from "~/components/features/scroll-for-details";
 import { courseBlurb } from "~/lib/course-copy";
 import { formatCourseDate } from "~/lib/course-format";
 import type { MarketingCourse } from "~/types";
@@ -27,6 +27,7 @@ const CourseDetail = ({ course }: { course: MarketingCourse }) => {
 
   return (
     <div className="min-h-screen bg-[#f4f0e5] pt-[var(--site-header)] text-[#263238]">
+      <ScrollForDetails />
       <div className="site-container">
         <nav aria-label="Course navigation" className="pb-2 pt-8 sm:pt-10">
           <Link
@@ -51,13 +52,10 @@ const CourseDetail = ({ course }: { course: MarketingCourse }) => {
               </p>
             ) : null}
             <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-              <BookDemoButton className="public-button public-button--orange">
-                Book a free demo
-              </BookDemoButton>
               {course.hasDiagnosticTest ? (
                 <Link
                   href={testHref}
-                  className="public-button public-button--outline"
+                  className="public-button public-button--orange"
                 >
                   Take the free diagnostic
                 </Link>
@@ -110,7 +108,10 @@ const CourseDetail = ({ course }: { course: MarketingCourse }) => {
           </div>
         </section>
 
-        <div className="grid gap-10 border-t border-[#263238]/15 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)] lg:gap-20">
+        <div
+          id="course-details"
+          className="grid scroll-mt-[calc(var(--site-header)+1.5rem)] gap-10 border-t border-[#263238]/15 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)] lg:gap-20"
+        >
           <section aria-labelledby="course-topics" className="min-w-0">
             <p className="public-eyebrow">Course content</p>
             <h2 id="course-topics" className="public-title mt-3">

@@ -2,6 +2,8 @@ import { isCalendarDate } from "~/lib/course-format";
 
 export const MAX_COURSE_TOPICS = 40;
 export const MAX_TEST_QUESTIONS = 80;
+export const MAX_TEST_INSTRUCTIONS = 12;
+export const MAX_INSTRUCTION_LENGTH = 280;
 
 export type CourseDraft = {
   title: string;
@@ -20,7 +22,7 @@ export type TestQuestionDraft = {
 
 export type TestDraft = {
   title: string;
-  instructions: string;
+  instructions: readonly string[];
   timeLimitMinutes: string;
   published: boolean;
   questions: readonly TestQuestionDraft[];
@@ -66,7 +68,9 @@ export function courseSaveBlocked(draft: CourseDraft) {
 export function testSnapshot(draft: TestDraft) {
   return JSON.stringify({
     title: draft.title.trim(),
-    instructions: draft.instructions.trim(),
+    instructions: draft.instructions
+      .map((instruction) => instruction.trim())
+      .filter(Boolean),
     timeLimitMinutes: normalizeWholeNumber(draft.timeLimitMinutes),
     published: draft.published,
     questions: draft.questions.map((question) => ({

@@ -1,5 +1,6 @@
 import { COMMON_TEST_KEY } from "~/lib/diagnostics";
 import { ogContentType, ogSize, renderOgImage } from "~/lib/og";
+import { diagnosticSummary } from "~/lib/seo";
 import {
   readCommonDiagnosticPage,
   readDiagnosticPage,
@@ -34,9 +35,10 @@ export default async function Image({
     return renderOgImage({
       eyebrow: "Free diagnostic",
       title: result.test.title,
-      description:
-        result.test.instructions ||
+      description: diagnosticSummary(
+        result.test.instructions,
         "For students who are not sure which course to take.",
+      ),
       detail: detailFor(result.test.timeLimitMinutes),
     });
   }
@@ -53,9 +55,10 @@ export default async function Image({
   return renderOgImage({
     eyebrow: "Free diagnostic",
     title: result.test.title,
-    description:
-      result.test.instructions ||
+    description: diagnosticSummary(
+      result.test.instructions,
       `A free ${result.course.title} diagnostic from MathEncode.`,
+    ),
     detail: detailFor(result.test.timeLimitMinutes),
   });
 }
