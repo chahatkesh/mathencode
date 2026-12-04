@@ -2,6 +2,8 @@ import {
   ClassScene,
   CoursesArt,
   DiagnosticScene,
+  MatchScene,
+  PracticeScene,
   RateArt,
   ScoreScene,
   ScoresArt,
@@ -16,23 +18,39 @@ const steps = [
     index: "01",
     label: "Find",
     title: "Diagnostic",
-    text: "A free assessment shows what the student already understands, and which course fits.",
+    text: "A free assessment shows what the student already understands.",
     art: DiagnosticScene,
   },
   {
-    key: "learn",
+    key: "match",
     index: "02",
+    label: "Match",
+    title: "Course match",
+    text: "The result points to a course at the right level.",
+    art: MatchScene,
+  },
+  {
+    key: "learn",
+    index: "03",
     label: "Learn",
     title: "Live classes",
     text: "The matched course is taught live, in a small cohort with a teacher.",
     art: ClassScene,
   },
   {
+    key: "practice",
+    index: "04",
+    label: "Practice",
+    title: "AP-style practice",
+    text: "Students apply the concepts to questions in exam form.",
+    art: PracticeScene,
+  },
+  {
     key: "score",
-    index: "03",
+    index: "05",
     label: "Score",
     title: "The AP exam",
-    text: "Students practice AP-style questions, then sit the exam.",
+    text: "Students sit the exam that course prepares them for.",
     art: ScoreScene,
   },
 ];
@@ -73,27 +91,27 @@ export default function Founder({ courseCount }: { courseCount: number }) {
           About <span className="scribble">MathEncode.</span>
         </h2>
         <p className="public-lead about-intro">
-          Live small-group classes for AP mathematics.
+          Live small-group classes for AP/SAT mathematics.
         </p>
 
         <div id="how-it-works" className="about-path">
           <ol
-            className="path-grid"
+            className="path-road"
             aria-label="How a student goes from a diagnostic to the AP exam"
           >
             {steps.map((step) => (
-              <li key={step.key} className={`path-step path-step--${step.key}`}>
+              <li key={step.key} className={`path-stop path-stop--${step.key}`}>
                 <div className="path-stage" aria-hidden="true">
                   <step.art />
                 </div>
-                <div className="path-heading">
-                  <p className="path-kicker">
-                    <span>{step.index}</span>
-                    {step.label}
-                  </p>
-                  <h3>{step.title}</h3>
+                <div className="path-rail" aria-hidden="true">
+                  <span className="path-node">{step.index}</span>
                 </div>
-                <p className="path-caption">{step.text}</p>
+                <div className="path-copy">
+                  <p className="path-label">{step.label}</p>
+                  <h3>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
               </li>
             ))}
           </ol>

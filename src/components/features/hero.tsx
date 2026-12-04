@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeroScores from "~/components/features/hero-scores";
 
 const facts = [
   ["Live", "Online classes"],
@@ -20,7 +21,7 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
           <div className="hero-copy">
             <span className="public-pill">Live online math classes</span>
             <h1 id="hero-title">
-              Prepare for Math Exams
+              Prepare for AP/SAT Exams
               <br /> <span className="scribble">with a clear plan.</span>
             </h1>
             <p className="public-lead">
@@ -46,15 +47,18 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
             </div>
           </div>
 
-          <Image
-            className="hero-illustration"
-            src="/assets/learning/tangent-study.svg"
-            width={560}
-            height={420}
-            alt="A spiral notebook with a parabola and its orange tangent line, a pencil, and a set square."
-            loading="eager"
-            unoptimized
-          />
+          <div className="hero-art">
+            <Image
+              className="hero-illustration"
+              src="/assets/learning/tangent-study.svg"
+              width={560}
+              height={420}
+              alt="A spiral notebook with a parabola and its orange tangent line, a pencil, and a set square."
+              loading="eager"
+              unoptimized
+            />
+            <HeroScores />
+          </div>
         </div>
         <dl className="hero-facts">
           {facts.map(([value, label]) => (

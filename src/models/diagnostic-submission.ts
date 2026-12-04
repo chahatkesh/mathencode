@@ -56,6 +56,13 @@ const diagnosticSubmissionSchema = new mongoose.Schema(
       unique: true,
     },
     studentName: { type: String, required: true, trim: true, maxlength: 200 },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 200,
+      default: "",
+    },
     contactNumber: { type: String, required: true, trim: true, maxlength: 40 },
     countryCode: { type: String, required: true, trim: true, maxlength: 8 },
     country: { type: String, required: true, trim: true, maxlength: 80 },

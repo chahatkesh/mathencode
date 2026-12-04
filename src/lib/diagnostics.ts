@@ -1,12 +1,17 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import mongoose from "mongoose";
 import { cache } from "react";
-import { evaluateDiagnostic, isReadyTest } from "~/lib/diagnostic-eval";
+import {
+  evaluateDiagnostic,
+  isReadyTest,
+  type EvalAnswer,
+} from "~/lib/diagnostic-eval";
 import { ensureDb } from "~/lib/mongodb";
 import { toObjectId } from "~/lib/object-id";
 import { RequestError } from "~/lib/request-error";
 import {
+  diagnosticScoreSchema,
   diagnosticSubmitSchema,
   formatContactNumber,
   normalizeStudentName,
@@ -23,6 +28,7 @@ import DiagnosticTest from "~/models/diagnostic-test";
 import type {
   AdminTestCourseSummary,
   AdminTestListItem,
+  DiagnosticReport,
   DiagnosticResult,
   DiagnosticSubmissionDetail,
   DiagnosticSubmissionSummary,
@@ -77,6 +83,7 @@ type SubmissionLike = {
   course?: { toString(): string } | null;
   scope?: string;
   studentName: string;
+  email?: string;
   contactNumber: string;
   country: string;
   countryCode: string;
@@ -170,6 +177,42 @@ function toResult(submission: {
   };
 }
 
+function toReport(submission: {
+  courseTitle: string;
+  testTitle: string;
+  durationSeconds?: number | null;
+  timeLimitMinutes?: number | null;
+  results: {
+    totalQuestions: number;
+    correct: number;
+    incorrect: number;
+    unanswered: number;
+    percentage: number;
+  };
+  questions?: Array<{
+    questionId: string;
+    prompt: string;
+    options: string[];
+    correctIndex: number;
+    selectedIndex?: number | null;
+    explanation?: string;
+    isCorrect?: boolean;
+  }> | null;
+}): DiagnosticReport {
+  return {
+    ...toResult(submission),
+    questions: (submission.questions ?? []).map((question) => ({
+      questionId: question.questionId,
+      prompt: question.prompt,
+      options: [...question.options],
+      correctIndex: question.correctIndex,
+      selectedIndex: readIndex(question.selectedIndex),
+      explanation: question.explanation ?? "",
+      isCorrect: Boolean(question.isCorrect),
+    })),
+  };
+}
+
 function completionDuration(startedAt: Date | undefined, limitMinutes: number) {
   const started = startedAt ? new Date(startedAt).getTime() : Date.now();
   const elapsed = Math.max(0, Math.round((Date.now() - started) / 1000));
@@ -183,6 +226,7 @@ function toSummary(submission: SubmissionLike): DiagnosticSubmissionSummary {
       ? submission.course.toString()
       : COMMON_TEST_KEY,
     studentName: submission.studentName,
+    email: submission.email?.trim().toLowerCase() ?? "",
     contactNumber: submission.contactNumber,
     country: submission.country,
     countryCode: submission.countryCode,
@@ -558,6 +602,39 @@ export async function startDiagnosticAttempt(param: string) {
   return createAttempt(test, "course", course._id);
 }
 
+function shuffleQuestions(questions: TestLike["questions"]) {
+  const next = [...questions];
+  for (let index = next.length - 1; index > 0; index -= 1) {
+    const swap = randomInt(index + 1);
+    const current = next[index];
+    next[index] = next[swap];
+    next[swap] = current;
+  }
+  return next;
+}
+
+function questionsInOrder(test: TestLike, order: string[]) {
+  const byId = new Map(
+    test.questions.map((question) => [String(question._id), question]),
+  );
+  return order.flatMap((id) => {
+    const question = byId.get(id);
+    return question ? [question] : [];
+  });
+}
+
+function sameQuestionIds(left: string[], right: string[]) {
+  if (left.length !== right.length) return false;
+  const counts = new Map<string, number>();
+  for (const id of left) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const id of right) {
+    const count = counts.get(id) ?? 0;
+    if (count === 0) return false;
+    counts.set(id, count - 1);
+  }
+  return true;
+}
+
 async function createAttempt(
   test: TestLike,
   scope: "course" | "common",
@@ -565,12 +642,14 @@ async function createAttempt(
 ) {
   const startedAt = new Date();
   const expiresAt = new Date(Date.now() + ATTEMPT_TTL_MS);
+  const questions = shuffleQuestions(test.questions);
+  const questionIds = questions.map((question) => question._id.toString());
   const attempt = await DiagnosticAttempt.create({
     token: randomBytes(32).toString("hex"),
     scope,
     ...(courseId ? { course: courseId } : {}),
     test: new mongoose.Types.ObjectId(String(test._id)),
-    questionIds: test.questions.map((question) => question._id.toString()),
+    questionIds,
     startedAt,
     consumed: false,
     expiresAt,
@@ -580,68 +659,208 @@ async function createAttempt(
     attemptToken: attempt.token,
     startedAt: startedAt.toISOString(),
     expiresAt: expiresAt.toISOString(),
-    test: toPublicTest(test),
+    test: toPublicTest({ ...test, questions }),
   };
 }
 
-async function submitCommonDiagnostic(input: DiagnosticSubmitInput) {
-  const attempt = await DiagnosticAttempt.findOne({
-    token: input.attemptToken,
-    scope: "common",
-  });
-  if (!attempt || attempt.course) {
-    throw new RequestError(
-      "This attempt is no longer valid. Start the test again.",
-      409,
-    );
-  }
+function evalQuestions(
+  test: TestLike,
+  order: string[],
+): Parameters<typeof evaluateDiagnostic>[0] {
+  return questionsInOrder(test, order).map((question) => ({
+    id: String(question._id),
+    prompt: question.prompt ?? "",
+    options: question.options,
+    correctIndex: question.correctIndex,
+    explanation: question.explanation ?? "",
+  }));
+}
 
-  const existing = await DiagnosticSubmission.findOne({
-    attempt: attempt._id,
-  }).lean<SubmissionLike>();
-  if (existing) {
-    if (!attempt.consumed) {
-      await DiagnosticAttempt.updateOne(
-        { _id: attempt._id },
-        { $set: { consumed: true } },
-      );
-    }
-    return toResult(existing);
-  }
-
-  const test = await DiagnosticTest.findOne({
-    _id: attempt.test,
-    scope: "common",
-    published: true,
-  });
-  if (!test || !isReadyTest(test)) {
-    throw new RequestError("This diagnostic test is not available.", 404);
-  }
-
+function assertCurrentQuestions(
+  attempt: { questionIds: string[] },
+  test: TestLike,
+) {
   const currentIds = test.questions.map((question) => String(question._id));
-  if (currentIds.join("|") !== attempt.questionIds.join("|")) {
+  if (!sameQuestionIds(currentIds, attempt.questionIds)) {
     throw new RequestError(
       "This test was updated. Refresh the page and start again.",
       409,
     );
   }
+}
 
-  if (attempt.expiresAt.getTime() <= Date.now()) {
+function storedAnswers(attempt: {
+  scoredAt?: Date | null;
+  answers?: Array<{ questionId: string; selectedIndex?: number | null }> | null;
+}): EvalAnswer[] | null {
+  if (!attempt.scoredAt) return null;
+  return (attempt.answers ?? []).map((answer) => ({
+    questionId: answer.questionId,
+    selectedIndex: readIndex(answer.selectedIndex),
+  }));
+}
+
+function scoreFrom(
+  attempt: { startedAt: Date },
+  test: TestLike,
+  courseTitle: string,
+  evaluation: Extract<ReturnType<typeof evaluateDiagnostic>, { ok: true }>,
+): DiagnosticResult {
+  return {
+    courseTitle,
+    testTitle: test.title,
+    ...evaluation.results,
+    durationSeconds: completionDuration(
+      attempt.startedAt,
+      test.timeLimitMinutes ?? 1,
+    ),
+    timeLimitMinutes: test.timeLimitMinutes ?? 0,
+  };
+}
+
+async function loadSubmittableAttempt(param: string, token: string) {
+  if (isCommonTestParam(param)) {
+    const attempt = await DiagnosticAttempt.findOne({
+      token,
+      scope: "common",
+    });
+    if (!attempt || attempt.course) {
+      throw new RequestError(
+        "This attempt is no longer valid. Start the test again.",
+        409,
+      );
+    }
+    const test = await DiagnosticTest.findOne({
+      _id: attempt.test,
+      scope: "common",
+      published: true,
+    }).lean<TestLike | null>();
+    if (!test || !isReadyTest(test)) {
+      throw new RequestError("This diagnostic test is not available.", 404);
+    }
+    return {
+      attempt,
+      test,
+      scope: "common" as const,
+      courseId: null,
+      courseTitle: COMMON_COURSE_TITLE,
+    };
+  }
+
+  const course = await findCourseBySlug(param);
+  if (!course) {
+    throw new RequestError("This diagnostic test is not available.", 404);
+  }
+  const attempt = await DiagnosticAttempt.findOne({ token });
+  if (!attempt || String(attempt.course) !== String(course._id)) {
     throw new RequestError(
-      "This attempt has expired. Refresh the page and start again.",
+      "This attempt is no longer valid. Start the test again.",
       409,
     );
   }
+  const test = await DiagnosticTest.findOne({
+    _id: attempt.test,
+    course: course._id,
+    published: true,
+  }).lean<TestLike | null>();
+  if (!test || !isReadyTest(test)) {
+    throw new RequestError("This diagnostic test is not available.", 404);
+  }
+  return {
+    attempt,
+    test,
+    scope: "course" as const,
+    courseId: course._id,
+    courseTitle: course.title,
+  };
+}
+
+async function savedSubmission(attemptId: mongoose.Types.ObjectId) {
+  return DiagnosticSubmission.findOne({
+    attempt: attemptId,
+  }).lean<SubmissionLike | null>();
+}
+
+async function markConsumed(attempt: {
+  _id: mongoose.Types.ObjectId;
+  consumed?: boolean;
+}) {
+  if (attempt.consumed) return;
+  await DiagnosticAttempt.updateOne(
+    { _id: attempt._id },
+    { $set: { consumed: true } },
+  );
+}
+
+async function lockScore(
+  attemptId: mongoose.Types.ObjectId,
+  answers: EvalAnswer[],
+) {
+  await DiagnosticAttempt.updateOne(
+    { _id: attemptId, scoredAt: { $exists: false } },
+    { $set: { answers, scoredAt: new Date() } },
+  );
+  const fresh = await DiagnosticAttempt.findById(attemptId);
+  const saved = fresh ? storedAnswers(fresh) : null;
+  if (!fresh?.scoredAt || !saved) {
+    throw new RequestError("Could not save this attempt. Try again.", 409);
+  }
+  return { attempt: fresh, answers: saved };
+}
+
+export async function scoreDiagnostic(param: string, body: unknown) {
+  const parsed = diagnosticScoreSchema.safeParse(body);
+  if (!parsed.success) {
+    throw new RequestError(
+      parsed.error.issues[0]?.message ?? "Check the test and try again.",
+      400,
+    );
+  }
+
+  await ensureDb("score-diagnostic");
+  const loaded = await loadSubmittableAttempt(param, parsed.data.attemptToken);
+  const existing = await savedSubmission(loaded.attempt._id);
+  if (existing) {
+    await markConsumed(loaded.attempt);
+    return toResult(existing);
+  }
+
+  assertCurrentQuestions(loaded.attempt, loaded.test);
+  let answers = storedAnswers(loaded.attempt);
+  let startedAt = loaded.attempt.startedAt;
+  if (!answers) {
+    if (loaded.attempt.expiresAt.getTime() <= Date.now()) {
+      throw new RequestError(
+        "This attempt has expired. Refresh the page and start again.",
+        409,
+      );
+    }
+    const preview = evaluateDiagnostic(
+      evalQuestions(loaded.test, loaded.attempt.questionIds),
+      parsed.data.answers,
+    );
+    if (!preview.ok) throw new RequestError(preview.message, 409);
+    const locked = await lockScore(loaded.attempt._id, parsed.data.answers);
+    answers = locked.answers;
+    startedAt = locked.attempt.startedAt;
+  }
 
   const evaluation = evaluateDiagnostic(
-    test.questions.map((question) => ({
-      id: String(question._id),
-      prompt: question.prompt ?? "",
-      options: question.options,
-      correctIndex: question.correctIndex,
-      explanation: question.explanation ?? "",
-    })),
-    input.answers,
+    evalQuestions(loaded.test, loaded.attempt.questionIds),
+    answers,
+  );
+  if (!evaluation.ok) throw new RequestError(evaluation.message, 409);
+  return scoreFrom({ startedAt }, loaded.test, loaded.courseTitle, evaluation);
+}
+
+async function createSubmission(
+  loaded: Awaited<ReturnType<typeof loadSubmittableAttempt>>,
+  input: DiagnosticSubmitInput,
+  answers: EvalAnswer[],
+) {
+  const evaluation = evaluateDiagnostic(
+    evalQuestions(loaded.test, loaded.attempt.questionIds),
+    answers,
   );
   if (!evaluation.ok) throw new RequestError(evaluation.message, 409);
 
@@ -650,21 +869,23 @@ async function submitCommonDiagnostic(input: DiagnosticSubmitInput) {
 
   try {
     const submission = await DiagnosticSubmission.create({
-      scope: "common",
-      test: test._id,
-      attempt: attempt._id,
+      scope: loaded.scope,
+      ...(loaded.courseId ? { course: loaded.courseId } : {}),
+      test: loaded.attempt.test,
+      attempt: loaded.attempt._id,
       studentName: normalizeStudentName(input.studentName),
+      email: input.email.trim().toLowerCase(),
       contactNumber: formatContactNumber(country.code, input.contactNumber),
       countryCode: country.code,
       country: country.name,
-      courseTitle: COMMON_COURSE_TITLE,
-      testTitle: test.title,
+      courseTitle: loaded.courseTitle,
+      testTitle: loaded.test.title,
       durationSeconds: completionDuration(
-        attempt.startedAt,
-        test.timeLimitMinutes ?? 1,
+        loaded.attempt.startedAt,
+        loaded.test.timeLimitMinutes ?? 1,
       ),
-      timeLimitMinutes: test.timeLimitMinutes,
-      answers: input.answers.map((answer) => ({
+      timeLimitMinutes: loaded.test.timeLimitMinutes,
+      answers: answers.map((answer) => ({
         questionId: answer.questionId,
         selectedIndex: answer.selectedIndex,
       })),
@@ -672,11 +893,8 @@ async function submitCommonDiagnostic(input: DiagnosticSubmitInput) {
       questions: evaluation.questions,
       seen: false,
     });
-    await DiagnosticAttempt.updateOne(
-      { _id: attempt._id },
-      { $set: { consumed: true } },
-    );
-    return toResult(submission);
+    await markConsumed(loaded.attempt);
+    return toReport(submission);
   } catch (error) {
     const duplicate =
       typeof error === "object" &&
@@ -685,19 +903,14 @@ async function submitCommonDiagnostic(input: DiagnosticSubmitInput) {
       (error as { code?: unknown }).code === 11000;
     if (!duplicate) throw error;
 
-    const saved = await DiagnosticSubmission.findOne({
-      attempt: attempt._id,
-    }).lean<SubmissionLike>();
+    const saved = await savedSubmission(loaded.attempt._id);
     if (!saved) throw error;
-    await DiagnosticAttempt.updateOne(
-      { _id: attempt._id },
-      { $set: { consumed: true } },
-    );
-    return toResult(saved);
+    await markConsumed(loaded.attempt);
+    return toReport(saved);
   }
 }
 
-export async function submitDiagnostic(courseParam: string, body: unknown) {
+export async function submitDiagnostic(param: string, body: unknown) {
   const parsed = diagnosticSubmitSchema.safeParse(body);
   if (!parsed.success) {
     throw new RequestError(
@@ -710,127 +923,20 @@ export async function submitDiagnostic(courseParam: string, body: unknown) {
   if (contactError) throw new RequestError(contactError, 400);
 
   await ensureDb("submit-diagnostic");
-  if (isCommonTestParam(courseParam)) {
-    return submitCommonDiagnostic(parsed.data);
-  }
-  const course = await findCourseBySlug(courseParam);
-  if (!course) {
-    throw new RequestError("This diagnostic test is not available.", 404);
-  }
-
-  const attempt = await DiagnosticAttempt.findOne({
-    token: parsed.data.attemptToken,
-  });
-  if (!attempt || String(attempt.course) !== String(course._id)) {
-    throw new RequestError(
-      "This attempt is no longer valid. Start the test again.",
-      409,
-    );
-  }
-
-  const existing = await DiagnosticSubmission.findOne({
-    attempt: attempt._id,
-  }).lean<SubmissionLike>();
+  const loaded = await loadSubmittableAttempt(param, parsed.data.attemptToken);
+  const existing = await savedSubmission(loaded.attempt._id);
   if (existing) {
-    if (!attempt.consumed) {
-      await DiagnosticAttempt.updateOne(
-        { _id: attempt._id },
-        { $set: { consumed: true } },
-      );
-    }
-    return toResult(existing);
+    await markConsumed(loaded.attempt);
+    return toReport(existing);
   }
 
-  const test = await DiagnosticTest.findOne({
-    _id: attempt.test,
-    course: course._id,
-    published: true,
-  });
-  if (!test || !isReadyTest(test)) {
-    throw new RequestError("This diagnostic test is not available.", 404);
+  assertCurrentQuestions(loaded.attempt, loaded.test);
+  const answers = storedAnswers(loaded.attempt);
+  if (!answers) {
+    throw new RequestError("Finish the test before opening the report.", 409);
   }
 
-  const currentIds = test.questions.map((question) => String(question._id));
-  if (currentIds.join("|") !== attempt.questionIds.join("|")) {
-    throw new RequestError(
-      "This test was updated. Refresh the page and start again.",
-      409,
-    );
-  }
-
-  if (attempt.expiresAt.getTime() <= Date.now()) {
-    throw new RequestError(
-      "This attempt has expired. Refresh the page and start again.",
-      409,
-    );
-  }
-
-  const evaluation = evaluateDiagnostic(
-    test.questions.map((question) => ({
-      id: String(question._id),
-      prompt: question.prompt ?? "",
-      options: question.options,
-      correctIndex: question.correctIndex,
-      explanation: question.explanation ?? "",
-    })),
-    parsed.data.answers,
-  );
-  if (!evaluation.ok) throw new RequestError(evaluation.message, 409);
-
-  const country = findCountryByName(parsed.data.country.trim());
-  if (!country) throw new RequestError("Select your country", 400);
-
-  try {
-    const submission = await DiagnosticSubmission.create({
-      scope: "course",
-      course: course._id,
-      test: test._id,
-      attempt: attempt._id,
-      studentName: normalizeStudentName(parsed.data.studentName),
-      contactNumber: formatContactNumber(
-        country.code,
-        parsed.data.contactNumber,
-      ),
-      countryCode: country.code,
-      country: country.name,
-      courseTitle: course.title,
-      testTitle: test.title,
-      durationSeconds: completionDuration(
-        attempt.startedAt,
-        test.timeLimitMinutes ?? 1,
-      ),
-      timeLimitMinutes: test.timeLimitMinutes,
-      answers: parsed.data.answers.map((answer) => ({
-        questionId: answer.questionId,
-        selectedIndex: answer.selectedIndex,
-      })),
-      results: evaluation.results,
-      questions: evaluation.questions,
-      seen: false,
-    });
-    await DiagnosticAttempt.updateOne(
-      { _id: attempt._id },
-      { $set: { consumed: true } },
-    );
-    return toResult(submission);
-  } catch (error) {
-    const duplicate =
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      (error as { code?: unknown }).code === 11000;
-    if (!duplicate) throw error;
-
-    const saved = await DiagnosticSubmission.findOne({
-      attempt: attempt._id,
-    }).lean<SubmissionLike>();
-    if (!saved) throw error;
-    await DiagnosticAttempt.updateOne(
-      { _id: attempt._id },
-      { $set: { consumed: true } },
-    );
-    return toResult(saved);
-  }
+  return createSubmission(loaded, parsed.data, answers);
 }
 
 function escapeRegex(value: string) {
@@ -937,7 +1043,7 @@ export async function listSubmissions(params: URLSearchParams) {
   const page = Math.min(requestedPage, pageCount);
   const items = await DiagnosticSubmission.find(filter)
     .select(
-      "studentName contactNumber country countryCode course courseTitle testTitle durationSeconds timeLimitMinutes results seen createdAt",
+      "studentName email contactNumber country countryCode course courseTitle testTitle durationSeconds timeLimitMinutes results seen createdAt",
     )
     .sort({ createdAt: -1 })
     .skip((page - 1) * pageSize)
@@ -963,15 +1069,7 @@ export async function getSubmission(id: string) {
 
   return {
     ...toSummary(submission),
-    questions: (submission.questions ?? []).map((question) => ({
-      questionId: question.questionId,
-      prompt: question.prompt,
-      options: [...question.options],
-      correctIndex: question.correctIndex,
-      selectedIndex: readIndex(question.selectedIndex),
-      explanation: question.explanation ?? "",
-      isCorrect: Boolean(question.isCorrect),
-    })),
+    questions: toReport(submission).questions,
   } satisfies DiagnosticSubmissionDetail;
 }
 

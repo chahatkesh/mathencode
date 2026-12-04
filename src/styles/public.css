@@ -483,11 +483,132 @@
   gap: 16px;
   margin-top: 48px;
 }
+.public-site .hero-art {
+  position: relative;
+  place-self: center;
+  width: min(100%, 35rem);
+  min-width: 0;
+}
 .public-site .hero-illustration {
   display: block;
-  width: min(100%, 35rem);
+  width: 100%;
   height: auto;
-  place-self: center;
+}
+.public-site .hero-score-rotator {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  bottom: 3%;
+  width: 12.5rem;
+  aspect-ratio: 220 / 280;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.public-site .hero-score-rotator:focus-visible {
+  outline: 3px solid #a64000;
+  outline-offset: 6px;
+}
+.public-site .hero-score-card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transform: rotate(-6deg);
+  transition: opacity 700ms ease;
+}
+.public-site .hero-score-card.is-shown {
+  z-index: 1;
+  opacity: 1;
+}
+.public-site .hero-score-award {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.public-site .hero-score-value,
+.public-site .hero-score-name,
+.public-site .hero-score-exam {
+  position: absolute;
+  left: 23%;
+  right: 23%;
+  margin: 0;
+  text-align: center;
+}
+.public-site .hero-score-value {
+  top: 20%;
+  color: var(--orange);
+  font-family: var(--font-display), sans-serif;
+  font-size: 2.55rem;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+.public-site .hero-score-kicker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.public-site .hero-score-name {
+  top: 39%;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.public-site .hero-score-exam {
+  top: 48%;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .hero-score-rotator {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 4px;
+    width: min(100%, 28rem);
+    height: auto;
+    margin-top: 8px;
+    aspect-ratio: auto;
+  }
+  .public-site .hero-score-card {
+    position: relative;
+    inset: auto;
+    opacity: 1;
+    transform: none;
+    aspect-ratio: 220 / 280;
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .public-site .hero-score-rotator {
+    width: 12rem;
+  }
+}
+@media (max-width: 767px) {
+  .public-site .hero-score-value {
+    font-size: 2.2rem;
+  }
+  .public-site .hero-score-name {
+    font-size: 13px;
+  }
+  .public-site .hero-score-exam {
+    font-size: 10px;
+  }
 }
 .public-site .hero-facts {
   display: grid;
@@ -797,32 +918,45 @@
   letter-spacing: -0.045em;
   line-height: 1.15;
 }
-.public-site .path-grid {
+.public-site .path-road {
+  --path-gap: 28px;
   display: grid;
-  gap: 36px;
+  gap: var(--path-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.public-site .path-step {
+.public-site .path-stop {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 14px;
+  grid-template-areas:
+    "rail stage"
+    "rail copy";
   min-width: 0;
 }
 .public-site .path-stage {
-  aspect-ratio: 1.2;
+  grid-area: stage;
   overflow: hidden;
   border-radius: 28px;
   background: var(--sky);
 }
-.public-site .path-step--learn .path-stage {
+.public-site .path-stop--match .path-stage {
+  background: var(--lime);
+}
+.public-site .path-stop--learn .path-stage {
   background: var(--pink);
 }
-.public-site .path-step--score .path-stage {
-  background: var(--lime);
+.public-site .path-stop--practice .path-stage {
+  background: var(--peach);
+}
+.public-site .path-stop--score .path-stage {
+  background: #ffe4cf;
 }
 .public-site .path-stage svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 .public-site .path-stage .scene-kicker {
   fill: #586164;
@@ -843,60 +977,85 @@
   fill: var(--orange);
   font-size: 92px;
 }
-.public-site .path-stage .scene-row {
+.public-site .path-stage .scene-row,
+.public-site .path-stage .scene-choice {
   fill: #3e4c52;
   font-family: var(--font-reddit-sans), sans-serif;
   font-size: 15px;
   font-weight: 600;
 }
-.public-site .path-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-  margin-top: 16px;
-}
-.public-site .path-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  height: 36px;
-  padding: 4px 13px 4px 4px;
-  border-radius: 999px;
-  background: #fffdf8;
-  box-shadow: inset 0 0 0 1px rgba(38, 50, 56, 0.08);
-  font-size: 14.5px;
+.public-site .path-stage .scene-choice {
+  font-size: 14px;
   font-weight: 650;
-  line-height: 1;
 }
-.public-site .path-kicker span {
+.public-site .path-stage .scene-choice--on {
+  fill: #211c18;
+}
+.public-site .path-rail {
+  grid-area: rail;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.public-site .path-rail::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: calc(var(--path-gap) * -1);
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(38, 50, 56, 0.16);
+}
+.public-site .path-stop:last-child .path-rail::before {
+  display: none;
+}
+.public-site .path-node {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  min-width: 44px;
   height: 28px;
   padding: 0 8px;
   border-radius: 999px;
   background: var(--ink);
+  box-shadow: 0 0 0 4px var(--paper);
   color: var(--paper);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
+  line-height: 1;
 }
-.public-site .path-step--score .path-kicker span {
+.public-site .path-stop--score .path-node {
   background: var(--orange);
   color: #211c18;
 }
-.public-site .path-heading h3 {
+.public-site .path-copy {
+  grid-area: copy;
+  min-width: 0;
+  padding-top: 14px;
+}
+.public-site .path-label {
   margin: 0;
-  font-size: 1.15rem;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.public-site .path-copy h3 {
+  margin: 8px 0 0;
+  font-size: 1.35rem;
   font-weight: 650;
   letter-spacing: -0.03em;
   line-height: 1.15;
+  text-wrap: balance;
 }
-.public-site .path-caption {
-  margin: 10px 0 0;
+.public-site .path-copy p:last-child {
+  margin: 8px 0 0;
   color: #5c686d;
   font-size: 15px;
   line-height: 1.5;
@@ -906,11 +1065,63 @@
   width: 100%;
   height: auto;
 }
+@media (min-width: 760px) and (max-width: 1079px) {
+  .public-site .path-stop {
+    grid-template-columns: 44px minmax(180px, 240px) minmax(0, 1fr);
+    column-gap: 18px;
+    grid-template-areas: "rail stage copy";
+    align-items: center;
+  }
+  .public-site .path-copy {
+    padding-top: 0;
+  }
+  .public-site .path-rail {
+    align-self: stretch;
+    align-items: center;
+  }
+  .public-site .path-rail::before {
+    top: 0;
+  }
+}
 @media (min-width: 1080px) {
-  .public-site .path-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+  .public-site .path-road {
+    --path-gap: 16px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: start;
+  }
+  .public-site .path-stop {
+    display: flex;
+    flex-direction: column;
+  }
+  .public-site .path-rail {
+    align-items: center;
+    height: 28px;
+    margin-top: 16px;
+  }
+  .public-site .path-rail::before {
+    top: 50%;
+    bottom: auto;
+    left: calc(var(--path-gap) / -2);
+    width: auto;
+    height: 2px;
+    right: calc(var(--path-gap) / -2);
+    transform: translateY(-50%);
+  }
+  .public-site .path-stop:first-child .path-rail::before {
+    left: 50%;
+  }
+  .public-site .path-stop:last-child .path-rail::before {
+    display: block;
+    right: 50%;
+  }
+  .public-site .path-copy {
+    padding-top: 14px;
+  }
+  .public-site .path-copy h3 {
+    font-size: 1.15rem;
+  }
+  .public-site .path-copy p:last-child {
+    font-size: 14.5px;
   }
 }
 .public-site .about-trust {

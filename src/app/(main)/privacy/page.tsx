@@ -12,7 +12,7 @@ const sections = [
     paragraphs: [
       "When you book a demo, we ask for your name, email, phone number, and an optional note about the course or topic.",
       "When you request one-on-one mentorship, we ask for your name, email, mobile number, country, what you want to learn, and what you are hoping for.",
-      "When a student takes a diagnostic test, we ask for the student’s name, phone number, and country. We also store the answers, the score, and how long the test took.",
+      "When a student takes a diagnostic test, we ask for the student’s name, email, phone number, and country. We also store the answers, the score, and how long the test took.",
       "When you apply to teach, we ask for your name, email, phone number, the subject you teach, and a note about your teaching.",
     ],
   },

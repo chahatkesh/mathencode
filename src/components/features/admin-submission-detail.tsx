@@ -110,6 +110,7 @@ export default function AdminSubmissionDetail({
         <CardContent>
           <dl className="grid gap-5 sm:grid-cols-3">
             {[
+              ["Email", submission.email || "Not provided"],
               ["Contact", submission.contactNumber],
               ["Country", submission.country],
               ["Submitted", formatWhen(submission.createdAt)],

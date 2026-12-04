@@ -109,6 +109,7 @@ export default async function DiagnosticPage({ params }: DiagnosticPageProps) {
             storageKey: COMMON_TEST_KEY,
             title: "Common test",
             attemptPath: `/api/diagnostic/${COMMON_TEST_KEY}/attempt`,
+            scorePath: `/api/diagnostic/${COMMON_TEST_KEY}/score`,
             submitPath: `/api/diagnostic/${COMMON_TEST_KEY}/submit`,
           }}
           test={result.test}
@@ -152,6 +153,7 @@ export default async function DiagnosticPage({ params }: DiagnosticPageProps) {
           storageKey: result.course.slug,
           title: result.course.title,
           attemptPath: `/api/diagnostic/${result.course.slug}/attempt`,
+          scorePath: `/api/diagnostic/${result.course.slug}/score`,
           submitPath: `/api/diagnostic/${result.course.slug}/submit`,
         }}
         test={result.test}

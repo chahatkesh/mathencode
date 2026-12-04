@@ -176,6 +176,14 @@ export default function AdminTestSubmissions({
                       >
                         {item.studentName}
                       </p>
+                      {item.email ? (
+                        <p
+                          className="truncate text-xs text-admin-muted-foreground"
+                          title={item.email}
+                        >
+                          {item.email}
+                        </p>
+                      ) : null}
                     </TableCell>
                     <TableCell className="py-3">
                       <p

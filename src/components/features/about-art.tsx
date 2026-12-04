@@ -150,6 +150,92 @@ function CheckRow({
   );
 }
 
+export function MatchScene() {
+  return (
+    <svg viewBox="0 0 360 300" fill="none" aria-hidden="true">
+      <SceneSheet />
+      <text className="scene-kicker" x="120" y="78">
+        Best fit
+      </text>
+      <text className="scene-title" x="120" y="108">
+        Calc AB
+      </text>
+      <path
+        d="M120 140h108M120 162h84M120 184h62"
+        stroke="#263238"
+        strokeOpacity="0.16"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <circle cx="214" cy="216" r="22" fill="#ff6700" />
+      <path
+        d="M203 216.5 210.5 224 226 206"
+        stroke="#211c18"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function AnswerRow({
+  y,
+  label,
+  selected,
+}: {
+  y: number;
+  label: string;
+  selected?: boolean;
+}) {
+  return (
+    <g>
+      <rect
+        x="120"
+        y={y}
+        width="128"
+        height="30"
+        rx="15"
+        fill={selected ? "#ff6700" : "#263238"}
+        fillOpacity={selected ? 1 : 0.07}
+      />
+      <text
+        className={selected ? "scene-choice scene-choice--on" : "scene-choice"}
+        x="136"
+        y={y + 20}
+      >
+        {label}
+      </text>
+      <rect
+        x="160"
+        y={y + 12}
+        width={selected ? 68 : 46}
+        height="6"
+        rx="3"
+        fill={selected ? "#211c18" : "#263238"}
+        fillOpacity={selected ? 0.45 : 0.2}
+      />
+    </g>
+  );
+}
+
+export function PracticeScene() {
+  return (
+    <svg viewBox="0 0 360 300" fill="none" aria-hidden="true">
+      <SceneSheet />
+      <text className="scene-kicker" x="120" y="74">
+        AP style
+      </text>
+      <text className="scene-title" x="120" y="102">
+        Question 4
+      </text>
+      <AnswerRow y={122} label="A" />
+      <AnswerRow y={160} label="B" selected />
+      <AnswerRow y={198} label="C" />
+    </svg>
+  );
+}
+
 export function ScoreScene() {
   return (
     <svg viewBox="0 0 360 300" fill="none" aria-hidden="true">

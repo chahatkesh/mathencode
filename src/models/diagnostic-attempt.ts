@@ -1,5 +1,13 @@
 import mongoose, { type InferSchemaType } from "mongoose";
 
+const attemptAnswerSchema = new mongoose.Schema(
+  {
+    questionId: { type: String, required: true },
+    selectedIndex: { type: Number, default: null },
+  },
+  { _id: false },
+);
+
 const diagnosticAttemptSchema = new mongoose.Schema(
   {
     token: { type: String, required: true, unique: true },
@@ -24,6 +32,8 @@ const diagnosticAttemptSchema = new mongoose.Schema(
     startedAt: { type: Date, required: true },
     consumed: { type: Boolean, default: false },
     expiresAt: { type: Date, required: true },
+    answers: { type: [attemptAnswerSchema] },
+    scoredAt: { type: Date },
   },
   { timestamps: true },
 );

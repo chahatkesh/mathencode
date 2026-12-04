@@ -188,31 +188,37 @@ export function publishBlockReason(input: {
   return null;
 }
 
+const diagnosticAttemptTokenSchema = z
+  .string()
+  .trim()
+  .regex(
+    /^[a-f0-9]{64}$/,
+    "This attempt is no longer valid. Start the test again.",
+  );
+
+const diagnosticAnswerSchema = z.object({
+  questionId: z.string().trim().min(1).max(40),
+  selectedIndex: z.number().int().min(0).max(3).nullable(),
+});
+
+export const diagnosticScoreSchema = z.object({
+  attemptToken: diagnosticAttemptTokenSchema,
+  answers: z.array(diagnosticAnswerSchema).max(80),
+});
+
 export const diagnosticSubmitSchema = z.object({
-  attemptToken: z
-    .string()
-    .trim()
-    .regex(
-      /^[a-f0-9]{64}$/,
-      "This attempt is no longer valid. Start the test again.",
-    ),
+  attemptToken: diagnosticAttemptTokenSchema,
   studentName: z.string().trim().min(1, "Enter your full name").max(200),
+  email: z.string().trim().email("Enter a valid email").max(200),
   country: z.string().trim().min(1, "Select your country").max(80),
   countryCode: z
     .string()
     .trim()
     .regex(/^\+\d{1,4}$/, "Select a valid country code"),
   contactNumber: z.string().trim().min(1, "Contact number is required").max(24),
-  answers: z
-    .array(
-      z.object({
-        questionId: z.string().trim().min(1).max(40),
-        selectedIndex: z.number().int().min(0).max(3).nullable(),
-      }),
-    )
-    .max(80),
 });
 
+export type DiagnosticScoreInput = z.infer<typeof diagnosticScoreSchema>;
 export type DiagnosticSubmitInput = z.infer<typeof diagnosticSubmitSchema>;
 
 export function normalizeStudentName(name: string) {
@@ -224,10 +230,18 @@ export function studentContactError(input: {
   country: string;
   countryCode: string;
   contactNumber: string;
+  email?: string;
 }) {
   const name = normalizeStudentName(input.studentName);
   if (!/^\p{L}[\p{L}\s.'-]{1,199}$/u.test(name)) {
     return "Enter your full name";
+  }
+
+  if (input.email !== undefined) {
+    const email = input.email.trim();
+    if (email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return "Enter a valid email";
+    }
   }
 
   const country = findCountryByName(input.country.trim());

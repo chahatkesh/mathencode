@@ -110,9 +110,14 @@ export interface DiagnosticResult {
   timeLimitMinutes: number;
 }
 
+export interface DiagnosticReport extends DiagnosticResult {
+  questions: DiagnosticAnswerReview[];
+}
+
 export interface DiagnosticSubmissionSummary extends DiagnosticResult {
   id: string;
   studentName: string;
+  email: string;
   contactNumber: string;
   country: string;
   countryCode: string;

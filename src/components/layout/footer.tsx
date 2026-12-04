@@ -60,11 +60,11 @@ const Footer = () => {
               Find the right <span className="scribble">AP Math course.</span>
             </h2>
             <p className="public-lead">
-              Book a free demo and tell us what you want to prepare for.
+              Unlock a parent session and tell us what you want to prepare for.
             </p>
           </div>
           <BookDemoButton className="public-button public-button--dark">
-            Book a free demo
+            Unlock Parent session
           </BookDemoButton>
         </div>
       </div>
