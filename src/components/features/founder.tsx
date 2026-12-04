@@ -1,16 +1,13 @@
 import {
   ClassScene,
-  CoursesArt,
   DiagnosticScene,
   MatchScene,
   PracticeScene,
-  RateArt,
   ScoreScene,
-  ScoresArt,
-  StudentsArt,
-  YearsArt,
 } from "~/components/features/about-art";
-import { outcomeStats } from "~/data/public-facts";
+// In numbers art, kept with the commented section below:
+// CoursesArt, RateArt, ScoresArt, StudentsArt, YearsArt
+// import { outcomeStats } from "~/data/public-facts";
 
 const steps = [
   {
@@ -55,34 +52,38 @@ const steps = [
   },
 ];
 
-function statKey(label: string) {
-  if (label === "Students taught") return "students";
-  if (label === "Teaching experience") return "years";
-  if (label === "Qualifying AP scores") return "scores";
-  if (label === "AP success rate") return "rate";
-  return "courses";
-}
+// function statKey(label: string) {
+//   if (label === "Students taught") return "students";
+//   if (label === "Teaching experience") return "years";
+//   if (label === "Qualifying AP scores") return "scores";
+//   if (label === "AP success rate") return "rate";
+//   return "courses";
+// }
+//
+// function StatArt({ statKey: key, value }: { statKey: string; value: string }) {
+//   if (key === "students") return <StudentsArt />;
+//   if (key === "years") return <YearsArt value={value} />;
+//   if (key === "scores") return <ScoresArt />;
+//   if (key === "rate") return <RateArt value={value} />;
+//   return <CoursesArt />;
+// }
 
-function StatArt({ statKey: key, value }: { statKey: string; value: string }) {
-  if (key === "students") return <StudentsArt />;
-  if (key === "years") return <YearsArt value={value} />;
-  if (key === "scores") return <ScoresArt />;
-  if (key === "rate") return <RateArt value={value} />;
-  return <CoursesArt />;
-}
-
-export default function Founder({ courseCount }: { courseCount: number }) {
-  const facts = [
-    ...outcomeStats,
-    ...(courseCount > 0
-      ? [
-          {
-            value: String(courseCount),
-            label: courseCount === 1 ? "Course open now" : "Courses open now",
-          },
-        ]
-      : []),
-  ];
+export default function Founder({
+  courseCount: _courseCount,
+}: {
+  courseCount: number;
+}) {
+  // const facts = [
+  //   ...outcomeStats,
+  //   ...(courseCount > 0
+  //     ? [
+  //         {
+  //           value: String(courseCount),
+  //           label: courseCount === 1 ? "Course open now" : "Courses open now",
+  //         },
+  //       ]
+  //     : []),
+  // ];
 
   return (
     <section id="about-us" className="public-section">
@@ -117,6 +118,7 @@ export default function Founder({ courseCount }: { courseCount: number }) {
           </ol>
         </div>
 
+        {/* In numbers.
         <div className="about-trust" aria-labelledby="about-trust-title">
           <h3 id="about-trust-title" className="how-title">
             In numbers.
@@ -138,6 +140,7 @@ export default function Founder({ courseCount }: { courseCount: number }) {
             })}
           </dl>
         </div>
+        */}
       </div>
     </section>
   );

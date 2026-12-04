@@ -1,5 +1,5 @@
 /**
- * Public figures shown in About.
+ * Public figures shown on the home hero.
  *
  * `outcomeStats` are temporary stand-in numbers, published at the founder's
  * request until real counts are confirmed. Replace `value` here. Do not

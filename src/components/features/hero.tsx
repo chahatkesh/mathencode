@@ -1,13 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import HeroScores from "~/components/features/hero-scores";
-
-const facts = [
-  ["Live", "Online classes"],
-  ["Small", "Learning cohorts"],
-  ["Free", "Diagnostic to start"],
-  ["Practice", "AP-style questions"],
-];
+import { outcomeStats } from "~/data/public-facts";
 
 export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
   const diagnosticHref = hasCommonTest
@@ -61,10 +55,10 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
           </div>
         </div>
         <dl className="hero-facts">
-          {facts.map(([value, label]) => (
-            <div key={label}>
-              <dt>{value}</dt>
-              <dd>{label}</dd>
+          {outcomeStats.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.value}</dt>
+              <dd>{fact.label}</dd>
             </div>
           ))}
         </dl>
