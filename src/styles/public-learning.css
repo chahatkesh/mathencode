@@ -46,19 +46,33 @@
   overflow-wrap: anywhere;
 }
 
+.public-site .diagnostic-shell:has(.diagnostic-intro-page) {
+  display: flex;
+  flex-direction: column;
+}
+
 .public-site .public-section.diagnostic-intro-page {
-  padding-top: clamp(2.75rem, 5vw, 4.25rem);
-  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: clamp(1.75rem, 4vh, 3rem);
+  padding-bottom: max(clamp(1.75rem, 4vh, 3rem), env(safe-area-inset-bottom));
 }
 
 .public-site .diagnostic-intro {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-areas:
+    "copy art"
+    "launch launch";
   align-items: start;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
+  column-gap: clamp(2rem, 4vw, 3.5rem);
+  row-gap: clamp(1.75rem, 3vw, 2.5rem);
 }
 
 .public-site .diagnostic-intro-copy {
+  grid-area: copy;
   min-width: 0;
 }
 
@@ -73,9 +87,8 @@
 }
 
 .public-site .diagnostic-brief {
-  max-width: 40rem;
-  margin-top: 1.15rem;
-  padding: 1.1rem 1.2rem 1.2rem;
+  margin-top: 1.5rem;
+  padding: 1.35rem 1.5rem 1.45rem;
   border-radius: 1.35rem;
   background: #fffdf7;
 }
@@ -90,12 +103,13 @@
 
 .public-site .diagnostic-launch {
   display: flex;
+  grid-area: launch;
   flex-shrink: 0;
   flex-direction: column;
   align-items: center;
-  gap: 0.65rem;
-  margin-top: 0.75rem;
-  padding-top: 0.35rem;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
 }
 
 .public-site .diagnostic-launch .public-button {
@@ -110,13 +124,13 @@
 
 .public-site .diagnostic-instructions {
   display: grid;
-  gap: 0.45rem;
-  margin: 0.7rem 0 0;
+  gap: 0.7rem;
+  margin: 0.85rem 0 0;
   padding: 0;
   list-style: none;
   color: #263238;
   font-size: 1.02rem;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .public-site .diagnostic-instructions li {
@@ -140,7 +154,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  margin-top: 1.15rem;
+  margin-top: 1.5rem;
 }
 
 .public-site .diagnostic-facts .public-pill {
@@ -160,8 +174,9 @@
 
 .public-site .diagnostic-intro-art {
   position: relative;
+  grid-area: art;
   min-width: 0;
-  padding: 6.25rem 1.5rem 1.5rem;
+  padding: 6.25rem 1.75rem 1.75rem;
   border-radius: 2rem;
   background: #c9e0f2;
 }
@@ -229,11 +244,10 @@
 }
 
 .public-site .diagnostic-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  max-width: 26rem;
-  margin-top: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 2.25rem;
+  margin-top: 1.5rem;
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -1142,6 +1156,34 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .public-site .public-section.diagnostic-intro-page {
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+  }
+
+  .public-site .diagnostic-intro {
+    grid-template-areas:
+      "copy"
+      "launch"
+      "art";
+    row-gap: 1.5rem;
+  }
+
+  .public-site .diagnostic-brief {
+    margin-top: 1.15rem;
+    padding: 1.15rem 1.2rem 1.25rem;
+  }
+
+  .public-site .diagnostic-instructions {
+    gap: 0.6rem;
+  }
+
+  .public-site .diagnostic-facts,
+  .public-site .diagnostic-steps {
+    margin-top: 1.15rem;
+  }
+
   .public-site .diagnostic-intro-art {
     width: 100%;
     max-width: 36rem;
@@ -1160,8 +1202,27 @@
 }
 
 @media (max-width: 639px) {
+  .public-site .public-section.diagnostic-intro-page {
+    padding-top: 1.15rem;
+  }
+
+  .public-site .diagnostic-brief {
+    margin-top: 1rem;
+    padding: 1.05rem 1.1rem 1.15rem;
+  }
+
+  .public-site .diagnostic-instructions {
+    gap: 0.55rem;
+    margin-top: 0.7rem;
+  }
+
+  .public-site .diagnostic-facts,
+  .public-site .diagnostic-steps {
+    margin-top: 1rem;
+  }
+
   .public-site .diagnostic-intro {
-    gap: 2.5rem;
+    row-gap: 1.15rem;
   }
 
   .public-site .diagnostic-intro-art {

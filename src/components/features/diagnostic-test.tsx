@@ -976,25 +976,22 @@ export default function DiagnosticTest({
                 </p>
               </div>
             </div>
+            <div className="diagnostic-launch">
+              {error ? (
+                <p role="alert" className="diagnostic-error">
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => void startFromIntro()}
+                disabled={test.questions.length === 0}
+                className="public-button public-button--orange"
+              >
+                Unlock Free Session
+              </button>
+            </div>
           </section>
-        ) : null}
-
-        {!paused && !starting && phase === "intro" ? (
-          <div className="diagnostic-launch">
-            {error ? (
-              <p role="alert" className="diagnostic-error">
-                {error}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => void startFromIntro()}
-              disabled={test.questions.length === 0}
-              className="public-button public-button--orange"
-            >
-              Unlock Free Session
-            </button>
-          </div>
         ) : null}
 
         {!paused && phase === "question" && question ? (

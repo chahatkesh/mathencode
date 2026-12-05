@@ -2164,7 +2164,7 @@
   box-shadow: 0 4px 0 #6d777b;
 }
 .public-site .footer-invitation {
-  background: var(--paper);
+  background: #f4f0e5;
   padding: 12px 0 40px;
 }
 .public-site .footer-banner {

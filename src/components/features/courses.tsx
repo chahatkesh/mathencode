@@ -112,7 +112,12 @@ export function CourseBoard({
             <FeaturedCourse course={featured} diagnosticHref={diagnosticHref} />
           ) : null}
           {rest.map((course, index) => (
-            <CourseTile key={course.id} course={course} index={index + 1} />
+            <CourseTile
+              key={course.id}
+              course={course}
+              index={index + 1}
+              diagnosticHref={diagnosticHref}
+            />
           ))}
           {showPrivate ? <PrivatePlanCard /> : null}
         </div>
@@ -189,12 +194,21 @@ function FeaturedCourse({
   );
 }
 
+function diagnosticFor(course: MarketingCourse, fallback: string) {
+  if (course.hasDiagnosticTest) {
+    return `/diagnostic/${course.slug || course.publicId}`;
+  }
+  return fallback;
+}
+
 export function CourseTile({
   course,
   index = 1,
+  diagnosticHref = "/courses#diagnostic",
 }: {
   course: MarketingCourse;
   index?: number;
+  diagnosticHref?: string;
 }) {
   const href = courseHref(course);
   const start = formatCourseDate(course.startDate);
@@ -223,13 +237,12 @@ export function CourseTile({
         )}
         <div className="me-tile-foot">
           <Link href={href}>Outline →</Link>
-          {start ? (
-            <Link href={href} className="me-notify">
-              View course
-            </Link>
-          ) : (
-            <BookDemoButton className="me-notify">Join waitlist</BookDemoButton>
-          )}
+          <Link
+            href={diagnosticFor(course, diagnosticHref)}
+            className="me-notify"
+          >
+            Join waitlist
+          </Link>
         </div>
       </div>
     </article>
