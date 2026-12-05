@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BookDemoButton } from "~/components/layout/book-demo-button";
+import { readHomeCatalog } from "~/lib/public-reads";
 
 const sectionHref = (id: string) => {
   if (id === "career") return "/career";
@@ -50,116 +50,130 @@ function MailIcon() {
   );
 }
 
-const Footer = () => {
+const Footer = async () => {
+  const { hasCommonTest } = await readHomeCatalog();
+  const diagnosticHref = hasCommonTest
+    ? "/diagnostic/common"
+    : "/courses#diagnostic";
+
   return (
     <footer className="site-footer">
-      <div className="footer-invitation text-[#263238]">
+      <div className="footer-invitation">
         <div className="site-container">
-          <div>
-            <h2 className="public-title">
-              Find the right <span className="scribble">AP Math course.</span>
-            </h2>
-            <p className="public-lead">
-              Unlock a parent session and tell us what you want to prepare for.
-            </p>
+          <div className="footer-banner">
+            <div className="footer-banner-copy">
+              <h2>
+                <span>January seats are limited.</span>
+                <em>Start with a free diagnostic.</em>
+              </h2>
+              <p>
+                See exactly where you stand, then talk it through with us. No
+                commitment.
+              </p>
+            </div>
+            <Link
+              href={diagnosticHref}
+              className="public-button public-button--paper"
+            >
+              Take the free diagnostic
+            </Link>
           </div>
-          <BookDemoButton className="public-button public-button--dark">
-            Unlock Parent session
-          </BookDemoButton>
         </div>
       </div>
-      <div className="site-container">
-        <div className="footer-main">
-          <div className="footer-brand">
-            <Link href="/" className="brand" aria-label="MathEncode home">
-              <Image
-                src="/logo_white.svg"
-                alt=""
-                width={34}
-                height={38}
-                unoptimized
-              />
-              <span>
-                Math<em>Encode</em>
-              </span>
-            </Link>
-            <p>
-              Live classes for AP Precalculus, Calculus AB, and Calculus BC.
-            </p>
-          </div>
-          <div>
-            <h3>Explore</h3>
-            <ul>
-              {[
-                ["hero", "Home"],
-                ["about-us", "About us"],
-                ["career", "Careers"],
-              ].map(([id, label]) => (
-                <li key={id}>
-                  <Link href={sectionHref(id!)}>{label}</Link>
+      <div className="footer-body">
+        <div className="site-container">
+          <div className="footer-main">
+            <div className="footer-brand">
+              <Link href="/" className="brand" aria-label="MathEncode home">
+                <Image
+                  src="/logo_white.svg"
+                  alt=""
+                  width={34}
+                  height={38}
+                  unoptimized
+                />
+                <span>
+                  Math<em>Encode</em>
+                </span>
+              </Link>
+              <p>
+                Live classes for AP Precalculus, Calculus AB, and Calculus BC.
+              </p>
+            </div>
+            <div>
+              <h3>Explore</h3>
+              <ul>
+                {[
+                  ["hero", "Home"],
+                  ["about-us", "About us"],
+                  ["career", "Careers"],
+                ].map(([id, label]) => (
+                  <li key={id}>
+                    <Link href={sectionHref(id!)}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Learn with us</h3>
+              <ul>
+                <li>
+                  <Link href="/courses">Courses</Link>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <Link href="/courses#diagnostic">Free diagnostic</Link>
+                </li>
+                <li>
+                  <Link href="/premium">Private classes</Link>
+                </li>
+                <li>
+                  <Link href="/#how-it-works">How it works</Link>
+                </li>
+                <li>
+                  <Link href="/#testimonials">Success stories</Link>
+                </li>
+              </ul>
+            </div>
+            <div className="footer-contact">
+              <h3>Say hello</h3>
+              <ul>
+                <li>
+                  <a
+                    href="https://wa.me/918287357311"
+                    aria-label="Chat on WhatsApp at +91-8287357311"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <WhatsAppIcon />
+                    +91-8287357311
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:learn@mathencode.com">
+                    <MailIcon />
+                    learn@mathencode.com
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div>
-            <h3>Learn with us</h3>
-            <ul>
-              <li>
-                <Link href="/courses">Courses</Link>
-              </li>
-              <li>
-                <Link href="/courses#diagnostic">Free diagnostic</Link>
-              </li>
-              <li>
-                <Link href="/premium">Private classes</Link>
-              </li>
-              <li>
-                <Link href="/#how-it-works">How it works</Link>
-              </li>
-              <li>
-                <Link href="/#testimonials">Success stories</Link>
-              </li>
-            </ul>
-          </div>
-          <div className="footer-contact">
-            <h3>Say hello</h3>
-            <ul>
-              <li>
-                <a
-                  href="https://wa.me/918287357311"
-                  aria-label="Chat on WhatsApp at +91-8287357311"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <WhatsAppIcon />
-                  +91-8287357311
-                </a>
-              </li>
-              <li>
-                <a href="mailto:learn@mathencode.com">
-                  <MailIcon />
-                  learn@mathencode.com
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <p className="footer-wordmark" aria-hidden="true">
-          MathEncode.
-        </p>
-        <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} MathEncode</p>
-          <p>
-            Developed by{" "}
-            <a
-              href="https://chahatkesh.me"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              chahatkesh.me
-            </a>
+          <p className="footer-wordmark" aria-hidden="true">
+            MathEncode.
           </p>
-          <Link href="/privacy">Privacy Policy</Link>
+          <div className="footer-bottom">
+            <p>© {new Date().getFullYear()} MathEncode</p>
+            <p>
+              Developed by{" "}
+              <a
+                href="https://chahatkesh.me"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                chahatkesh.me
+              </a>
+            </p>
+            <Link href="/privacy">Privacy Policy</Link>
+          </div>
         </div>
       </div>
     </footer>

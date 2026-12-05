@@ -1,4 +1,3 @@
-import { Bricolage_Grotesque } from "next/font/google";
 import JsonLd from "~/components/seo/json-ld";
 import "~/styles/public.css";
 import DemoHelpButton from "~/components/layout/demo-help-button";
@@ -12,12 +11,6 @@ import {
   websiteJsonLd,
 } from "~/lib/seo";
 
-const displayFont = Bricolage_Grotesque({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-display",
-});
-
 export const metadata = publicSiteMetadata;
 
 export default async function MainLayout({
@@ -28,7 +21,7 @@ export default async function MainLayout({
   const launch = await readNextCourseLaunch();
 
   return (
-    <div className={`public-site ${displayFont.variable}`}>
+    <div className="public-site">
       <JsonLd data={jsonLdGraph([organizationJsonLd(), websiteJsonLd()])} />
       <a href="#main-content" className="skip-link">
         Skip to content

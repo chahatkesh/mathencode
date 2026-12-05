@@ -1,13 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Reddit_Sans } from "next/font/google";
+import { Bitter, Fira_Sans } from "next/font/google";
 import "~/env";
 import { HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, siteOrigin } from "~/lib/seo";
 import "~/styles/globals.css";
 
-const redditSans = Reddit_Sans({
+const firaSans = Fira_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
-  variable: "--font-reddit-sans",
+  variable: "--font-fira-sans",
+});
+
+const bitter = Bitter({
+  subsets: ["latin"],
+  weight: "variable",
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const viewport: Viewport = {
@@ -44,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={redditSans.variable}
+      className={`${firaSans.variable} ${bitter.variable}`}
       data-scroll-behavior="smooth"
     >
       <body className="min-h-screen bg-white font-sans text-dark antialiased">

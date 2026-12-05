@@ -13,15 +13,9 @@ export type OgCard = {
   detail?: string;
 };
 
-const semiBoldUrl = new URL(
-  "../assets/og/reddit-sans-600.ttf",
-  import.meta.url,
-);
-const boldUrl = new URL("../assets/og/reddit-sans-700.ttf", import.meta.url);
-const displayUrl = new URL(
-  "../assets/og/bricolage-grotesque-700.ttf",
-  import.meta.url,
-);
+const semiBoldUrl = new URL("../assets/og/fira-sans-600.ttf", import.meta.url);
+const boldUrl = new URL("../assets/og/fira-sans-700.ttf", import.meta.url);
+const displayUrl = new URL("../assets/og/bitter-700.ttf", import.meta.url);
 
 function fontData(buffer: Buffer): ArrayBuffer {
   return buffer.buffer.slice(
@@ -50,25 +44,25 @@ let fontsPromise: Promise<OgFont[]> | null = null;
 function loadFonts() {
   if (!fontsPromise) {
     fontsPromise = Promise.all([
-      readFont(semiBoldUrl, "reddit-sans-600.ttf"),
-      readFont(boldUrl, "reddit-sans-700.ttf"),
-      readFont(displayUrl, "bricolage-grotesque-700.ttf"),
+      readFont(semiBoldUrl, "fira-sans-600.ttf"),
+      readFont(boldUrl, "fira-sans-700.ttf"),
+      readFont(displayUrl, "bitter-700.ttf"),
     ])
       .then(([semiBold, bold, display]) => [
         {
-          name: "Bricolage Grotesque",
+          name: "Bitter",
           data: fontData(display),
           weight: 700 as const,
           style: "normal" as const,
         },
         {
-          name: "Reddit Sans",
+          name: "Fira Sans",
           data: fontData(semiBold),
           weight: 600 as const,
           style: "normal" as const,
         },
         {
-          name: "Reddit Sans",
+          name: "Fira Sans",
           data: fontData(bold),
           weight: 700 as const,
           style: "normal" as const,
@@ -187,7 +181,7 @@ export async function renderOgImage(card: OgCard) {
         padding: "38px 48px 30px",
         backgroundColor: "#f4f0e5",
         color: "#263238",
-        fontFamily: "Reddit Sans",
+        fontFamily: "Fira Sans",
       }}
     >
       <div
@@ -255,7 +249,7 @@ export async function renderOgImage(card: OgCard) {
               width: "100%",
               display: "block",
               lineClamp: 3,
-              fontFamily: "Bricolage Grotesque",
+              fontFamily: "Bitter",
               fontSize: size,
               fontWeight: 700,
               lineHeight: 1.04,

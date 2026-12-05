@@ -23,7 +23,7 @@
   --admin-radius: 10px;
   color: hsl(var(--admin-foreground));
   background-color: hsl(var(--admin-background));
-  font-family: var(--font-reddit-sans), system-ui, sans-serif;
+  font-family: var(--font-fira-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
 }

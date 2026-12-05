@@ -16,7 +16,7 @@
   }
 
   html {
-    font-family: var(--font-reddit-sans), system-ui, sans-serif;
+    font-family: var(--font-fira-sans), system-ui, sans-serif;
     color: theme("colors.dark");
     overflow-x: clip;
     scroll-padding-top: var(--site-header);
@@ -43,13 +43,13 @@
   h4,
   h5,
   h6 {
-    font-family: var(--font-reddit-sans), sans-serif;
+    font-family: var(--font-display), var(--font-fira-sans), sans-serif;
     font-weight: 700;
   }
 
   button,
   .cta {
-    font-family: var(--font-reddit-sans), sans-serif;
+    font-family: var(--font-fira-sans), sans-serif;
     font-weight: 600;
   }
 }

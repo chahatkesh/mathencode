@@ -1,303 +1,205 @@
-// In numbers art, kept with the commented section below:
-// CoursesArt, RateArt, ScoresArt, StudentsArt, YearsArt
-// import { outcomeStats } from "~/data/public-facts";
-
-function LevelMark() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect
-        x="16"
-        y="10"
-        width="32"
-        height="44"
-        rx="8"
-        fill="#fffdf8"
-        stroke="#263238"
-        strokeWidth="2.5"
-      />
-      <rect x="24" y="22" width="18" height="4.5" rx="2.25" fill="#ff6700" />
-      <rect
-        x="24"
-        y="32"
-        width="14"
-        height="4.5"
-        rx="2.25"
-        fill="#263238"
-        fillOpacity="0.28"
-      />
-      <rect
-        x="24"
-        y="42"
-        width="9"
-        height="4.5"
-        rx="2.25"
-        fill="#263238"
-        fillOpacity="0.16"
-      />
-    </svg>
-  );
-}
-
-function CourseMark() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect
-        x="12"
-        y="16"
-        width="30"
-        height="36"
-        rx="8"
-        fill="#fffdf8"
-        stroke="#263238"
-        strokeWidth="2.5"
-      />
-      <circle cx="44" cy="40" r="12" fill="#ff6700" />
-      <path
-        d="M38.5 40.2 42.2 44l7.2-8"
-        stroke="#211c18"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ClassMark() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <circle cx="18" cy="26" r="6" fill="#263238" fillOpacity="0.35" />
-      <rect
-        x="10"
-        y="34"
-        width="16"
-        height="16"
-        rx="8"
-        fill="#263238"
-        fillOpacity="0.35"
-      />
-      <circle cx="46" cy="26" r="6" fill="#263238" fillOpacity="0.35" />
-      <rect
-        x="38"
-        y="34"
-        width="16"
-        height="16"
-        rx="8"
-        fill="#263238"
-        fillOpacity="0.35"
-      />
-      <circle cx="32" cy="22" r="8" fill="#ff6700" />
-      <rect x="21" y="32" width="22" height="20" rx="11" fill="#ff6700" />
-    </svg>
-  );
-}
-
-function PracticeMark() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <rect
-        x="14"
-        y="14"
-        width="36"
-        height="10"
-        rx="5"
-        fill="#263238"
-        fillOpacity="0.22"
-      />
-      <rect x="14" y="28" width="36" height="10" rx="5" fill="#ff6700" />
-      <rect
-        x="14"
-        y="42"
-        width="36"
-        height="10"
-        rx="5"
-        fill="#263238"
-        fillOpacity="0.22"
-      />
-    </svg>
-  );
-}
-
-function ExamMark() {
-  return (
-    <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path
-        d="M16 14h22l12 12v26a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z"
-        fill="#fffdf8"
-        stroke="#263238"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M38 14v12h12"
-        stroke="#263238"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      <circle cx="28" cy="40" r="7" fill="#ff6700" />
-    </svg>
-  );
-}
-
-const widePath =
-  "M 14 32 C 23 32 23 68 32 68 C 41 68 41 32 50 32 C 59 32 59 68 68 68 C 77 68 77 32 86 32";
-const narrowPath =
-  "M 24 12 C 24 20 76 23 76 31 C 76 39 24 42 24 50 C 24 58 76 61 76 69 C 76 77 24 80 24 88";
+import Link from "next/link";
 
 const steps = [
   {
-    key: "level",
+    n: "1",
+    label: "Step 01",
     title: "Free diagnostic",
-    note: "See the level.",
-    tone: "sky",
-    side: "above",
-    icon: LevelMark,
+    note: "Short MCQ test, auto-scored, showing strengths and gaps.",
+    node: { left: "9.91%", top: "76.45%" },
+    copy: { left: "6.47%", top: "81.71%" },
   },
   {
-    key: "course",
-    title: "The right course",
-    note: "A class that fits.",
-    tone: "lime",
-    side: "below",
-    icon: CourseMark,
+    n: "2",
+    label: "Step 02",
+    title: "Parent call",
+    note: "We go through the results together and agree on a plan.",
+    node: { left: "31.03%", top: "65.52%" },
+    copy: { left: "27.59%", top: "70.79%" },
   },
   {
-    key: "class",
-    title: "Live class",
-    note: "With a teacher.",
-    tone: "pink",
-    side: "above",
-    icon: ClassMark,
+    n: "3",
+    label: "Step 03",
+    title: "Free demo class",
+    note: "Sit in on a real live class before you enroll.",
+    node: { left: "53.02%", top: "51.18%" },
+    copy: { left: "49.57%", top: "56.45%" },
   },
   {
-    key: "practice",
-    title: "Exam practice",
-    note: "Like the real test.",
-    tone: "peach",
-    side: "below",
-    icon: PracticeMark,
+    n: "4",
+    label: "Step 04",
+    title: "Live classes",
+    note: "Concepts first, then AP-style practice every week.",
+    node: { left: "74.57%", top: "32.89%" },
+    copy: { left: "71.12%", top: "38.16%" },
   },
   {
-    key: "exam",
-    title: "The Exam",
-    note: "Sit the AP/SAT.",
-    tone: "cream",
-    side: "above",
-    icon: ExamMark,
+    n: "5",
+    label: "Step 05",
+    title: "Exam day",
+    note: "Mock exams, then the real exam in May.",
+    goal: true,
+    node: { left: "95.26%", top: "10.39%" },
+    copy: { right: "9.2%", top: "3.2%" },
   },
 ];
 
-function RouteLine({ d, className }: { d: string; className: string }) {
+function Curve() {
   return (
     <svg
-      className={className}
-      viewBox="0 0 100 100"
+      className="journey-curve"
+      viewBox="0 0 1160 640"
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <path className="route-road" d={d} />
-      <path className="route-trace" d={d} />
+      <defs>
+        <linearGradient id="journey-stroke" x1="0" x2="1">
+          <stop offset="0" stopColor="#ff7a50" stopOpacity="0.35" />
+          <stop offset="0.5" stopColor="#ff7a50" />
+          <stop offset="1" stopColor="#ffb397" />
+        </linearGradient>
+        <linearGradient id="journey-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#e0532c" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#e0532c" stopOpacity="0" />
+        </linearGradient>
+        <filter id="journey-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+      </defs>
+      <path
+        d="M20 590 C 200 585, 300 520, 460 455 S 760 330, 900 225 S 1060 95, 1150 60 L1150 610 L20 610 Z"
+        fill="url(#journey-fill)"
+      />
+      <path
+        d="M20 590 C 200 585, 300 520, 460 455 S 760 330, 900 225 S 1060 95, 1150 60"
+        fill="none"
+        stroke="#ff7a50"
+        strokeWidth="10"
+        opacity="0.35"
+        filter="url(#journey-glow)"
+      />
+      <path
+        d="M20 590 C 200 585, 300 520, 460 455 S 760 330, 900 225 S 1060 95, 1150 60"
+        fill="none"
+        stroke="url(#journey-stroke)"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
 
-// function statKey(label: string) {
-//   if (label === "Students taught") return "students";
-//   if (label === "Teaching experience") return "years";
-//   if (label === "Qualifying AP scores") return "scores";
-//   if (label === "AP success rate") return "rate";
-//   return "courses";
-// }
-//
-// function StatArt({ statKey: key, value }: { statKey: string; value: string }) {
-//   if (key === "students") return <StudentsArt />;
-//   if (key === "years") return <YearsArt value={value} />;
-//   if (key === "scores") return <ScoresArt />;
-//   if (key === "rate") return <RateArt value={value} />;
-//   return <CoursesArt />;
-// }
+function Spark() {
+  return (
+    <svg className="journey-spark" viewBox="0 0 160 160" aria-hidden="true">
+      <g fill="#ffb397">
+        <path d="M140 20 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" />
+        <path
+          d="M146 120 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z"
+          fill="#ff7a50"
+        />
+      </g>
+      <circle cx="122" cy="58" r="2.4" fill="#ffd2c0" />
+      <circle cx="110" cy="150" r="2.6" fill="#ffb397" />
+      <rect
+        x="128"
+        y="88"
+        width="9"
+        height="4"
+        rx="1.5"
+        fill="#ffb397"
+        transform="rotate(35 132 90)"
+      />
+      <rect
+        x="84"
+        y="4"
+        width="8"
+        height="3.5"
+        rx="1.5"
+        fill="#ffd2c0"
+        transform="rotate(60 88 6)"
+      />
+    </svg>
+  );
+}
 
 export default function About({
   courseCount: _courseCount,
+  hasCommonTest = false,
 }: {
   courseCount: number;
+  hasCommonTest?: boolean;
 }) {
-  // const facts = [
-  //   ...outcomeStats,
-  //   ...(courseCount > 0
-  //     ? [
-  //         {
-  //           value: String(courseCount),
-  //           label: courseCount === 1 ? "Course open now" : "Courses open now",
-  //         },
-  //       ]
-  //     : []),
-  // ];
+  const diagnosticHref = hasCommonTest
+    ? "/diagnostic/common"
+    : "/courses#diagnostic";
 
   return (
     <section id="about-us" className="public-section">
       <div className="site-container">
-        <h2 className="about-statement">
-          About <span className="scribble">MathEncode.</span>
-        </h2>
-        <p className="public-lead about-intro">
-          From the first check to exam day.
-        </p>
+        <div className="journey" id="how-it-works">
+          <div className="journey-head">
+            <div>
+              <p className="journey-kicker">How it works</p>
+              <h2>
+                <span className="journey-line">Five steps from first test</span>
+                <span className="journey-line">
+                  to <em>a 5 on exam day.</em>
+                </span>
+              </h2>
+            </div>
+          </div>
 
-        <div id="how-it-works" className="about-path">
-          <div className="route">
-            <RouteLine d={widePath} className="route-line route-line--wide" />
-            <RouteLine
-              d={narrowPath}
-              className="route-line route-line--narrow"
-            />
-            <ol aria-label="How a student goes from a diagnostic to the AP or SAT exam">
-              {steps.map((step, index) => (
+          <div className="journey-plot">
+            <Curve />
+            <span className="journey-rule journey-rule--y" aria-hidden="true" />
+            <span className="journey-rule journey-rule--x" aria-hidden="true" />
+            <p className="journey-axis journey-axis--y">
+              Confidence &amp; score ↑
+            </p>
+            <p className="journey-axis journey-axis--x">Jan → May</p>
+            <Spark />
+            <ol className="journey-steps">
+              {steps.map((step) => (
                 <li
-                  key={step.key}
-                  className={`route-stop route-stop--${step.side} route-stop--${step.key}`}
+                  key={step.n}
+                  className={
+                    step.goal
+                      ? "journey-step journey-step--goal"
+                      : "journey-step"
+                  }
                 >
-                  <span className="route-node" aria-hidden="true">
-                    {index + 1}
+                  <span
+                    className={
+                      step.goal
+                        ? "journey-node journey-node--end"
+                        : "journey-node"
+                    }
+                    style={step.node}
+                    aria-hidden="true"
+                  >
+                    {step.n}
                   </span>
-                  <div className="route-card">
-                    <span className={`route-mark route-mark--${step.tone}`}>
-                      <step.icon />
-                    </span>
-                    <span className="route-copy">
-                      <p className="route-title">{step.title}</p>
-                      <p className="route-note">{step.note}</p>
-                    </span>
+                  <div className="journey-copy" style={step.copy}>
+                    <p className="journey-label">{step.label}</p>
+                    <h3>{step.title}</h3>
+                    <p>{step.note}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
-        </div>
 
-        {/* In numbers.
-        <div className="about-trust" aria-labelledby="about-trust-title">
-          <h3 id="about-trust-title" className="how-title">
-            In numbers.
-          </h3>
-          <dl className={`stat-grid stat-grid--${facts.length}`}>
-            {facts.map((fact) => {
-              const key = statKey(fact.label);
-              return (
-                <div key={fact.label} className={`stat-card stat-card--${key}`}>
-                  <div className="stat-art">
-                    <StatArt statKey={key} value={fact.value} />
-                  </div>
-                  <div className="stat-copy">
-                    <dt>{fact.value}</dt>
-                    <dd>{fact.label}</dd>
-                  </div>
-                </div>
-              );
-            })}
-          </dl>
+          <div className="journey-foot">
+            <p>
+              Steps <strong>1–3 are free</strong>. Enroll only when you&apos;re
+              sure.
+            </p>
+            <Link className="journey-cta" href={diagnosticHref}>
+              Start step 1: free diagnostic <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
-        */}
       </div>
     </section>
   );

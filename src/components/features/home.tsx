@@ -24,7 +24,7 @@ export default function Home({
         unavailable={coursesUnavailable}
         hasCommonTest={hasCommonTest}
       />
-      <About courseCount={courses.length} />
+      <About courseCount={courses.length} hasCommonTest={hasCommonTest} />
       <Testimonial />
       <ContactForm />
     </div>

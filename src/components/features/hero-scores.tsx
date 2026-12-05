@@ -3,65 +3,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { heroScores } from "~/data/hero-scores";
 
-const sealPoints = (() => {
-  const cx = 110;
-  const cy = 108;
-  const spikes = 14;
-  const points: string[] = [];
-  for (let index = 0; index < spikes * 2; index += 1) {
-    const radius = index % 2 === 0 ? 98 : 86;
-    const angle = (Math.PI * index) / spikes - Math.PI / 2;
-    points.push(
-      `${(cx + radius * Math.cos(angle)).toFixed(1)},${(cy + radius * Math.sin(angle)).toFixed(1)}`,
-    );
-  }
-  return points.join(" ");
-})();
-
-function AwardSeal() {
-  return (
-    <svg className="hero-score-award" viewBox="0 0 220 280" aria-hidden="true">
-      <path
-        d="M76 156c-6 34-20 72-16 108l26-18 12 24 14-92"
-        fill="#ff8532"
-        stroke="#263238"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M144 156c6 34 20 72 16 108l-26-18-12 24-14-92"
-        fill="#ffb15d"
-        stroke="#263238"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <polygon
-        points={sealPoints}
-        fill="#ffe1bd"
-        stroke="#263238"
-        strokeWidth="3.5"
-        strokeLinejoin="round"
-      />
-      <circle
-        cx="110"
-        cy="108"
-        r="78"
-        fill="#fffaf0"
-        stroke="#263238"
-        strokeWidth="3.5"
-      />
-      <circle
-        cx="110"
-        cy="108"
-        r="70"
-        fill="none"
-        stroke="#ff6700"
-        strokeWidth="2.5"
-      />
-    </svg>
-  );
-}
-
 const subscribe = () => () => {};
 
 function subscribeReduced(onStoreChange: () => void) {
@@ -98,34 +39,73 @@ export default function HeroScores() {
 
   if (heroScores.length !== 4) return null;
 
+  const score = heroScores[index];
+  if (!score) return null;
+
   return (
-    <ul
-      className="hero-score-rotator"
-      aria-label="Student AP scores"
-      tabIndex={0}
+    <div
+      className="hero-panel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {heroScores.map((score, scoreIndex) => (
-        <li
-          key={score.name}
-          className={
-            scoreIndex === index
-              ? "hero-score-card is-shown"
-              : "hero-score-card"
-          }
-        >
-          <AwardSeal />
-          <p className="hero-score-name">{score.name}</p>
-          <p className="hero-score-exam">{score.exam}</p>
-          <p className="hero-score-value">
-            <span className="hero-score-kicker">AP score </span>
-            {score.score}
-          </p>
-        </li>
-      ))}
-    </ul>
+      <svg
+        className="hero-panel-curve"
+        viewBox="0 0 480 420"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="hero-panel-stroke" x1="0" x2="1" y1="1" y2="0">
+            <stop offset="0" stopColor="#ff7a50" stopOpacity="0.2" />
+            <stop offset="1" stopColor="#ffb397" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M8 300 C 110 286, 170 190, 248 128 S 370 36, 446 22"
+          fill="none"
+          stroke="url(#hero-panel-stroke)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <circle cx="446" cy="22" r="7" fill="#e0532c" />
+        <circle
+          cx="446"
+          cy="22"
+          r="16"
+          fill="none"
+          stroke="#e0532c"
+          strokeOpacity="0.4"
+        />
+      </svg>
+
+      <p className="hero-panel-kicker">AP scores</p>
+      <div className="hero-panel-feature" key={score.name}>
+        <p className="hero-panel-score">
+          {score.score}
+          <span>/5</span>
+        </p>
+        <p className="hero-panel-name">{score.name}</p>
+        <p className="hero-panel-exam">{score.exam}</p>
+      </div>
+
+      <div
+        className="hero-panel-switch"
+        role="group"
+        aria-label="Student AP scores"
+      >
+        {heroScores.map((item, itemIndex) => (
+          <button
+            key={item.name}
+            type="button"
+            className={itemIndex === index ? "is-active" : undefined}
+            aria-pressed={itemIndex === index}
+            onClick={() => setIndex(itemIndex)}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

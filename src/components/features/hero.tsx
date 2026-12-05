@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import HeroScores from "~/components/features/hero-scores";
 import { outcomeStats } from "~/data/public-facts";
@@ -13,17 +12,22 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
       <div className="site-container">
         <div className="hero-layout">
           <div className="hero-copy">
-            <span className="public-pill">Live online math classes</span>
+            <p className="hero-pill">
+              <span className="hero-pill-tag">Live online</span>
+              <span className="hero-pill-label">AP & SAT Math</span>
+            </p>
             <h1 id="hero-title">
-              Prepare for AP/SAT Exams
-              <br /> <span className="scribble">with a clear plan.</span>
+              The complete path
+              <br />
+              <span className="scribble scribble--plain">
+                to a top score in
+              </span>
+              <br />
+              <span className="scribble">APs and SATs.</span>
             </h1>
             <p className="public-lead">
-              A live class that teaches the ideas first, then practices them the
-              way the AP, SAT exam asks.{" "}
-              {hasCommonTest
-                ? "Take a free diagnostic, or explore the courses."
-                : "Explore the courses to see what is open."}
+              Small live classes that build real understanding, then practice it
+              the way the exam asks.
             </p>
             <div className="hero-actions">
               <Link
@@ -42,15 +46,6 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
           </div>
 
           <div className="hero-art">
-            <Image
-              className="hero-illustration"
-              src="/assets/learning/tangent-study.svg"
-              width={560}
-              height={420}
-              alt="A spiral notebook with a parabola and its orange tangent line, a pencil, and a set square."
-              loading="eager"
-              unoptimized
-            />
             <HeroScores />
           </div>
         </div>

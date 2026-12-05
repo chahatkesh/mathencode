@@ -57,7 +57,8 @@ const config: Config = {
         "dark-blue": "#1E3A8A",
       },
       fontFamily: {
-        sans: ["var(--font-reddit-sans)", "system-ui", "sans-serif"],
+        sans: ["var(--font-fira-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-fira-sans)", "sans-serif"],
       },
       boxShadow: {
         custom:
