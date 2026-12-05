@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import SectionHeading from "~/components/layout/section-heading";
 
 const subscribe = () => () => {};
 
@@ -92,23 +91,24 @@ function StoryCard({
   }, [loaded, onPause, playing, video.videoUrl]);
 
   return (
-    <article className="story-card">
-      <div className="story-player">
+    <article className="me-pin">
+      <Binder />
+      <div className="me-pin-video">
         {!loaded ? (
           <Image
             src={video.posterUrl}
             alt=""
             fill
-            className="story-poster"
+            className="object-cover"
             style={{ objectPosition: video.posterPosition }}
-            sizes="(max-width: 767px) 90vw, 400px"
+            sizes="(max-width: 767px) 80vw, 240px"
           />
         ) : null}
         {showVideo && loaded ? (
           <video
             id={`video-${instanceKey}`}
             ref={videoRef}
-            className="h-full w-full bg-primary object-cover"
+            className="h-full w-full bg-[#23252b] object-cover"
             controls
             playsInline
             preload="none"
@@ -118,30 +118,47 @@ function StoryCard({
             onEnded={onEnded}
           />
         ) : null}
-
         {playing ? null : (
           <button
             type="button"
             onClick={onRequestPlay}
-            className="story-play"
+            className="me-pin-play"
             tabIndex={tabIndex}
             aria-label={`Play ${video.name}'s story`}
           >
-            <span className="story-label">Student story</span>
-            <span className="story-action">
-              <span className="play-circle">
-                <Play className="ml-0.5 h-5 w-5" aria-hidden />
-              </span>
-              <span>Watch {video.name}'s story</span>
+            <span>
+              <Play className="ml-0.5 h-3.5 w-3.5" aria-hidden />
             </span>
+            <b>{video.name}</b>
           </button>
         )}
       </div>
-      <div className="story-caption">
-        <h3>{video.name}</h3>
-        <p>{video.grade}</p>
+      <div className="me-pin-cap">
+        <b>{video.name}</b>
+        <small>{video.grade}</small>
       </div>
     </article>
+  );
+}
+
+function Binder() {
+  return (
+    <svg
+      className="me-binder"
+      width="52"
+      height="50"
+      viewBox="0 0 58 56"
+      aria-hidden="true"
+    >
+      <path
+        d="M17 26 C14 10, 20 2, 29 2 C38 2, 44 10, 41 26"
+        fill="none"
+        stroke="#b8bdc4"
+        strokeWidth="2.6"
+      />
+      <path d="M8 24 h42 l-5 24 h-32 z" fill="#1f2126" />
+      <path d="M8 24 h42 l-1.2 5 h-39.6z" fill="#3b3e46" />
+    </svg>
   );
 }
 
@@ -153,24 +170,12 @@ function quoteScale(text: string) {
 
 function NoteCard({ note }: { note: Note }) {
   return (
-    <article className="story-card">
-      <div className={`story-player quote-stage ${quoteScale(note.text)}`}>
-        <span className="story-label">
-          {note.isParent ? "Parent note" : "Student note"}
-        </span>
-        <div className="quote-copy">
-          <blockquote>{note.text}</blockquote>
-        </div>
-      </div>
-      <div className="story-caption">
-        <h3>
-          {note.name}
-          {note.isParent ? " · Parent" : ""}
-        </h3>
-        <p>
-          {note.grade} · {note.location}
-        </p>
-      </div>
+    <article className={`me-pin me-pin-note ${quoteScale(note.text)}`}>
+      <Binder />
+      <blockquote>{note.text}</blockquote>
+      <p className="me-pin-by">
+        <b>{note.name}</b> · {note.grade} · {note.location}
+      </p>
     </article>
   );
 }
@@ -211,7 +216,11 @@ const storyReel: ReelItem[] = (() => {
   return items;
 })();
 
-const Testimonial = () => {
+const Testimonial = ({
+  diagnosticHref = "/courses#diagnostic",
+}: {
+  diagnosticHref?: string;
+}) => {
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
   const [loadedIds, setLoadedIds] = useState<string[]>([]);
   // Playback-speed extensions rewrite <video> in the server HTML before
@@ -239,60 +248,44 @@ const Testimonial = () => {
   };
 
   return (
-    <section id="testimonials" className="public-section testimonials-section">
-      <div className="site-container">
-        <SectionHeading
-          title={
-            <>
-              Students, in their <span className="scribble">own words.</span>
-            </>
+    <section id="testimonials" className="me-stories">
+      <div className="me-stories-head">
+        <div>
+          <p className="me-kicker">Success stories</p>
+          <h2>
+            Students, in their <em>own words.</em>
+          </h2>
+        </div>
+        <p>Video stories and notes from students who study with us.</p>
+      </div>
+      <div className="me-wall">
+        {storyReel.map((item) => {
+          if (item.kind === "video") {
+            return (
+              <StoryCard
+                key={item.key}
+                instanceKey={item.key}
+                video={item.video}
+                playing={playingVideo === item.key}
+                showVideo={showVideos}
+                loaded={loadedIds.includes(item.key)}
+                onRequestPlay={() => requestPlay(item.key)}
+                onPause={() => handleVideoPause(item.key)}
+                onEnded={() => handleVideoPause(item.key)}
+              />
+            );
           }
-          subtitle="Video stories and notes from students who study here."
-        />
+          return <NoteCard key={item.key} note={item.note} />;
+        })}
       </div>
-
-      <div
-        className="story-marquee"
-        data-paused={playingVideo ? "true" : "false"}
-      >
-        <div className="story-track">
-          {[0, 1].map((copy) => (
-            <div
-              className="story-set"
-              key={copy}
-              aria-hidden={copy === 1 ? true : undefined}
-            >
-              {storyReel.map((item) => {
-                const instanceKey = `${copy}-${item.key}`;
-                if (item.kind === "video") {
-                  return (
-                    <StoryCard
-                      key={instanceKey}
-                      instanceKey={instanceKey}
-                      video={item.video}
-                      playing={playingVideo === instanceKey}
-                      showVideo={showVideos}
-                      loaded={loadedIds.includes(instanceKey)}
-                      onRequestPlay={() => requestPlay(instanceKey)}
-                      onPause={() => handleVideoPause(instanceKey)}
-                      onEnded={() => handleVideoPause(instanceKey)}
-                      tabIndex={copy === 1 ? -1 : undefined}
-                    />
-                  );
-                }
-                return <NoteCard key={instanceKey} note={item.note} />;
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="site-container">
-        <div className="stories-cta">
-          <Link href="/#join" className="public-button public-button--dark">
-            Book a free demo
-          </Link>
-        </div>
+      <div className="me-stories-foot">
+        <span>Every note and video is from a real MathEncode student.</span>
+        <Link
+          href={diagnosticHref}
+          className="public-button public-button--orange"
+        >
+          Take the free diagnostic <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   );

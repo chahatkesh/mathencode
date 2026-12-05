@@ -1,19 +1,23 @@
 .public-site {
-  --site-header: calc(5.5rem + env(safe-area-inset-top, 0px));
-  --paper: #f4f0e5;
-  --ink: #263238;
-  --muted: #586164;
-  --orange: #ff6700;
-  --sky: #c9e0f2;
+  --site-header: calc(4.75rem + env(safe-area-inset-top, 0px));
+  --cream: #f7f2ea;
+  --paper: #fffdf9;
+  --ink: #23252b;
+  --ink-2: #4a4d56;
+  --muted: #7b7f89;
+  --orange: #e0532c;
+  --orange-d: #c8431f;
+  --line: #e7dfd3;
+  --sky: #dbe7f7;
   --lime: #d6e59a;
-  --pink: #f6d7e8;
-  --peach: #f9d8c0;
-  background: var(--paper);
+  --pink: #f6dbe6;
+  --peach: #fbe3d4;
+  background: var(--cream);
   color: var(--ink);
   min-height: 100vh;
 }
 .public-site:has(.announce-bar) {
-  --site-header: calc(5.5rem + 2rem + env(safe-area-inset-top, 0px));
+  --site-header: calc(4.75rem + 42px + env(safe-area-inset-top, 0px));
 }
 .public-site:has(.announce-bar) .site-header {
   padding-top: 0;
@@ -22,7 +26,7 @@
   font-family: var(--font-display), var(--font-fira-sans), sans-serif;
 }
 .public-site :is(button, a, summary):focus-visible {
-  outline: 3px solid #a64000;
+  outline: 3px solid var(--orange-d);
   outline-offset: 5px;
 }
 .public-site :is(input, textarea, select):focus-visible {
@@ -30,7 +34,7 @@
   outline-offset: 0;
 }
 .public-site :is(section[id], div[id], main[id]) {
-  scroll-margin-top: 2rem;
+  scroll-margin-top: calc(var(--site-header) + 12px);
 }
 .public-site .site-container {
   width: min(100% - 80px, 1280px);
@@ -87,30 +91,28 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  min-height: 52px;
-  border: 1.5px solid var(--ink);
-  padding: 13px 26px;
+  gap: 10px;
+  min-height: 0;
+  border: 0;
+  padding: 14px 24px;
   border-radius: 999px;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.2;
   font-weight: 600;
   color: var(--ink);
   background: transparent;
-  box-shadow: 0 5px 0 var(--ink);
+  box-shadow: none;
   transition:
     transform 0.2s,
-    box-shadow 0.2s,
-    background 0.2s;
+    background 0.2s,
+    box-shadow 0.2s;
   text-align: center;
 }
 .public-site .public-button:hover {
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 var(--ink);
+  transform: translateY(-1px);
 }
 .public-site .public-button:active {
-  transform: translateY(5px);
-  box-shadow: none;
+  transform: none;
 }
 .public-site .public-button:disabled {
   cursor: wait;
@@ -119,26 +121,28 @@
 }
 .public-site .public-button--orange {
   background: var(--orange);
-  border-color: #ca560a;
-  box-shadow: 0 5px 0 #b94d06;
-  color: #211c18;
+  border-color: transparent;
+  box-shadow: 0 10px 24px -10px rgba(224, 83, 44, 0.7);
+  color: #fff;
 }
 .public-site .public-button--orange:hover {
-  background: #ff7b22;
-  box-shadow: 0 3px 0 #b94d06;
+  background: var(--orange-d);
+  box-shadow: 0 10px 24px -10px rgba(224, 83, 44, 0.7);
 }
 .public-site .public-button--dark {
   background: var(--ink);
-  color: var(--paper);
-  border-color: #526166;
-  box-shadow: 0 5px 0 #637278;
+  color: #fff;
+  border-color: transparent;
+  box-shadow: none;
 }
 .public-site .public-button--dark:hover {
-  background: #36474f;
-  box-shadow: 0 3px 0 #637278;
+  background: #1b1d22;
+  box-shadow: none;
 }
 .public-site .public-button--outline {
-  background: transparent;
+  border: 1.5px solid #cfc6b8;
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink);
 }
 .public-site .public-button svg {
   width: 18px;
@@ -146,21 +150,25 @@
   flex-shrink: 0;
 }
 .public-site .public-button--compact {
-  min-height: 44px;
+  min-height: 0;
   gap: 8px;
-  padding: 8px 16px;
-  font-size: 14px;
-  box-shadow: 0 3px 0 var(--ink);
-}
-.public-site .public-button--compact:hover {
-  box-shadow: 0 2px 0 var(--ink);
-}
-.public-site .public-button--compact:active {
-  transform: translateY(3px);
+  padding: 10px 16px;
+  font-size: 13.5px;
   box-shadow: none;
 }
+.public-site .public-button--compact:hover {
+  box-shadow: none;
+}
+.public-site .public-button--compact:active {
+  transform: none;
+  box-shadow: none;
+}
+.public-site .public-button--orange.public-button--compact {
+  box-shadow: 0 8px 18px -10px rgba(224, 83, 44, 0.7);
+}
 .public-site .public-button--paper {
-  background: #fffdf8;
+  background: #fff;
+  color: var(--ink);
 }
 .public-site .public-panel {
   border: 1px solid #26323820;
@@ -244,8 +252,8 @@
 .public-site .site-header nav {
   position: relative;
   z-index: 1;
-  background: #f4f0e5f5;
-  border-bottom: 1px solid #2632380c;
+  background: rgba(247, 242, 234, 0.92);
+  border-bottom: 1px solid transparent;
   backdrop-filter: blur(12px);
   transition: transform 280ms ease;
 }
@@ -264,11 +272,11 @@
   display: flex;
   align-items: stretch;
   box-sizing: border-box;
-  height: calc(2rem + env(safe-area-inset-top, 0px));
+  height: calc(42px + env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
   overflow: hidden;
   background: var(--ink);
-  color: var(--paper);
+  color: #f3ede4;
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
@@ -280,8 +288,8 @@
   flex-shrink: 0;
   margin: 0;
   padding-inline: 14px 12px;
-  background: #1b262b;
-  color: #ffd7bc;
+  background: transparent;
+  color: #f3ede4;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -293,16 +301,16 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--orange);
-  box-shadow: 0 0 0 0 #ff670080;
+  background: #ff7a50;
+  box-shadow: 0 0 0 4px rgba(255, 122, 80, 0.18);
   animation: announce-live 2.2s ease-out infinite;
 }
 @keyframes announce-live {
   70% {
-    box-shadow: 0 0 0 6px #ff670000;
+    box-shadow: 0 0 0 8px rgba(255, 122, 80, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 #ff670000;
+    box-shadow: 0 0 0 4px rgba(255, 122, 80, 0.18);
   }
 }
 .public-site .announce-viewport {
@@ -386,7 +394,7 @@
   outline-offset: -3px;
 }
 .public-site .header-inner {
-  height: 88px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -407,7 +415,7 @@
 }
 .public-site .brand em {
   font-style: normal;
-  color: #bb4800;
+  color: var(--orange);
 }
 .public-site .desktop-nav {
   display: flex;
@@ -423,9 +431,9 @@
 }
 .public-site .desktop-nav a:hover,
 .public-site .desktop-nav a[aria-current] {
-  color: #ad4300;
-  text-decoration: underline;
-  text-underline-offset: 7px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
 }
 .public-site .header-actions {
   display: flex;
@@ -444,9 +452,9 @@
   border-radius: 50%;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  color: #fff;
   background: var(--ink);
-  box-shadow: 0 4px 0 #64747b;
+  box-shadow: none;
 }
 .public-site .mobile-nav {
   display: none;
@@ -693,8 +701,8 @@
   margin-top: 8px;
 }
 .public-site .courses-page {
-  background: #eae4d3;
-  color: #263238;
+  background: var(--cream);
+  color: var(--ink);
 }
 .public-site .courses-catalog {
   padding-top: calc(var(--site-header) + clamp(2.75rem, 5vw, 4.25rem));
@@ -1134,13 +1142,13 @@
   padding: 12px 18px;
   border-radius: 999px;
   background: var(--orange);
-  box-shadow: 0 10px 24px -10px rgba(255, 103, 0, 0.75);
-  color: #211c18;
+  box-shadow: 0 10px 24px -10px rgba(224, 83, 44, 0.75);
+  color: #fff;
   font-size: 15px;
   font-weight: 650;
 }
 .public-site .journey-cta:hover {
-  background: #ff7b22;
+  background: var(--orange-d);
 }
 @container (min-width: 1101px) {
   .public-site .journey-line {
@@ -2219,7 +2227,7 @@
   line-height: 1.45;
 }
 .public-site .site-footer {
-  background: var(--paper);
+  background: var(--cream);
   color: var(--ink);
 }
 .public-site .footer-body {
@@ -2320,7 +2328,7 @@
     font-size: 22px;
   }
   .public-site .mobile-nav a:hover {
-    color: #a64000;
+    color: var(--orange);
   }
   .public-site .mobile-nav a.public-button {
     margin-top: 16px;
@@ -2330,7 +2338,7 @@
     font-size: 15px;
   }
   .public-site .mobile-nav a.public-button:hover {
-    color: #211c18;
+    color: #fff;
   }
   .public-site .course-grid,
   .public-site .course-grid.course-grid--catalog {
@@ -2397,7 +2405,7 @@
     --site-header: calc(4.5rem + env(safe-area-inset-top, 0px));
   }
   .public-site:has(.announce-bar) {
-    --site-header: calc(4.5rem + 2rem + env(safe-area-inset-top, 0px));
+    --site-header: calc(4.5rem + 42px + env(safe-area-inset-top, 0px));
   }
   .public-site .site-container {
     width: calc(100% - 40px);

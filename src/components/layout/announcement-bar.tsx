@@ -85,7 +85,7 @@ const AnnouncementBar = ({ launch }: { launch: CourseLaunch }) => {
       </div>
       <p className="announce-kicker">
         <span className="announce-kicker-dot" aria-hidden="true" />
-        Next up
+        Now enrolling
       </p>
       <div className="announce-viewport" ref={viewportRef}>
         <div className="announce-set">

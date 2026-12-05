@@ -1,111 +1,91 @@
-"use client";
+import { heroScores, type HeroScore } from "~/data/hero-scores";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { heroScores } from "~/data/hero-scores";
-
-const subscribe = () => () => {};
-
-function subscribeReduced(onStoreChange: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
+function CameraIcon() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+      <circle cx="12" cy="13" r="3.4" />
+    </svg>
+  );
 }
 
-function prefersReducedMotion() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ScoreCard({
+  score,
+  large = false,
+  className,
+}: {
+  score: HeroScore;
+  large?: boolean;
+  className: string;
+}) {
+  return (
+    <article className={className}>
+      {large ? (
+        <div className="me-stamp">
+          <b>{score.score}</b>
+          AP SCORE
+        </div>
+      ) : null}
+      <div className="me-score-top">
+        <div className={large ? "me-photo me-photo-lg" : "me-photo"}>
+          <CameraIcon />
+        </div>
+        <div className="me-score-name">
+          {score.name}
+          <small>{score.exam} · 2026</small>
+        </div>
+      </div>
+      <div className="me-score-row">
+        <span>AP Score</span>
+        <span className="me-big-score">
+          {score.score}
+          <sub>/5</sub>
+        </span>
+      </div>
+    </article>
+  );
 }
 
 export default function HeroScores() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const reduced = useSyncExternalStore(
-    subscribeReduced,
-    prefersReducedMotion,
-    () => false,
-  );
-  const mounted = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-
-  useEffect(() => {
-    if (!mounted || reduced || paused || heroScores.length < 2) return;
-    const id = window.setInterval(() => {
-      setIndex((current) => (current + 1) % heroScores.length);
-    }, 5000);
-    return () => window.clearInterval(id);
-  }, [mounted, paused, reduced]);
-
-  if (heroScores.length !== 4) return null;
-
-  const score = heroScores[index];
-  if (!score) return null;
+  const [top, hero, bottom] = [heroScores[0], heroScores[1], heroScores[3]];
+  if (!top || !hero || !bottom) return null;
 
   return (
-    <div
-      className="hero-panel"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
+    <div className="me-scores" id="results" aria-label="Student AP scores">
+      <div className="me-score-glow" aria-hidden="true" />
       <svg
-        className="hero-panel-curve"
-        viewBox="0 0 480 420"
+        className="me-score-spark"
+        viewBox="0 0 600 600"
+        preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id="hero-panel-stroke" x1="0" x2="1" y1="1" y2="0">
-            <stop offset="0" stopColor="#ff7a50" stopOpacity="0.2" />
-            <stop offset="1" stopColor="#ffb397" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M8 300 C 110 286, 170 190, 248 128 S 370 36, 446 22"
-          fill="none"
-          stroke="url(#hero-panel-stroke)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx="446" cy="22" r="7" fill="#e0532c" />
-        <circle
-          cx="446"
-          cy="22"
-          r="16"
-          fill="none"
-          stroke="#e0532c"
-          strokeOpacity="0.4"
-        />
+        <g fill="#ffb397">
+          <path d="M80 90 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" />
+          <path
+            d="M540 140 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"
+            fill="#e0532c"
+          />
+          <path d="M500 560 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" />
+          <path
+            d="M40 470 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"
+            fill="#e0532c"
+          />
+        </g>
+        <circle cx="300" cy="40" r="5" fill="#e0532c" />
+        <circle cx="580" cy="330" r="4" fill="#ffb397" />
+        <circle cx="20" cy="260" r="4" fill="#f6b5d0" />
       </svg>
-
-      <p className="hero-panel-kicker">AP scores</p>
-      <div className="hero-panel-feature" key={score.name}>
-        <p className="hero-panel-score">
-          {score.score}
-          <span>/5</span>
-        </p>
-        <p className="hero-panel-name">{score.name}</p>
-        <p className="hero-panel-exam">{score.exam}</p>
-      </div>
-
-      <div
-        className="hero-panel-switch"
-        role="group"
-        aria-label="Student AP scores"
-      >
-        {heroScores.map((item, itemIndex) => (
-          <button
-            key={item.name}
-            type="button"
-            className={itemIndex === index ? "is-active" : undefined}
-            aria-pressed={itemIndex === index}
-            onClick={() => setIndex(itemIndex)}
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
+      <ScoreCard score={top} className="me-rcard me-rcard-1" />
+      <ScoreCard score={hero} large className="me-rcard me-rcard-2" />
+      <ScoreCard score={bottom} className="me-rcard me-rcard-3" />
     </div>
   );
 }

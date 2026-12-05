@@ -1,5 +1,6 @@
 import JsonLd from "~/components/seo/json-ld";
 import "~/styles/public.css";
+import "~/styles/public-home.css";
 import DemoHelpButton from "~/components/layout/demo-help-button";
 import Footer from "~/components/layout/footer";
 import Navbar from "~/components/layout/navbar";

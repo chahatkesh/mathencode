@@ -139,7 +139,14 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
 
       if (!isHomePage) return;
 
-      const sections = ["hero", "about-us", "testimonials", "join"];
+      const sections = [
+        "hero",
+        "courses",
+        "how-it-works",
+        "about-us",
+        "testimonials",
+        "join",
+      ];
       const viewportHeight = window.innerHeight;
       const scrollPosition = currentScrollY + viewportHeight * 0.3;
       let currentSection = "hero";
@@ -213,15 +220,6 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
       return;
     }
 
-    if (sectionId === "courses") {
-      closeMenu();
-      router.push("/courses");
-      setTimeout(() => {
-        scrollToPosition(0);
-      }, 100);
-      return;
-    }
-
     if (!isHomePage) {
       closeMenu();
       router.push(`/#${sectionId}`);
@@ -247,16 +245,17 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
   const navItems = [
     { id: "hero", label: "Home" },
     { id: "courses", label: "Courses" },
-    { id: "premium", label: "Premium" },
+    { id: "results", label: "Results" },
     { id: "about-us", label: "About Us" },
     { id: "testimonials", label: "Success Stories" },
-    { id: "career", label: "Career" },
+    { id: "career", label: "Careers" },
   ];
 
   const itemHref = (id: string) => {
     if (id === "career") return "/career";
     if (id === "premium") return "/premium";
-    if (id === "courses") return "/courses";
+    if (id === "courses") return "/#courses";
+    if (id === "results") return "/#results";
     return `/#${id}`;
   };
 
@@ -311,11 +310,21 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
           </div>
           <div className="header-actions">
             <Link
+              href="/#join"
+              className="header-talk"
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToSection("join");
+              }}
+            >
+              Talk to us
+            </Link>
+            <Link
               href="/courses#diagnostic"
               className="public-button public-button--dark"
               onClick={closeMenu}
             >
-              Free diagnostic
+              Free diagnostic <span aria-hidden="true">→</span>
             </Link>
             <button
               type="button"
@@ -346,6 +355,15 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/#join"
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToSection("join");
+              }}
+            >
+              Talk to us
+            </Link>
             <Link
               href="/courses#diagnostic"
               onClick={closeMenu}
