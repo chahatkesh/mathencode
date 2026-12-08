@@ -14,15 +14,22 @@ import {
   MAX_COURSE_TOPICS,
   courseSaveBlocked,
   courseSnapshot,
+  normalizedCoursePricing,
   normalizeWholeNumber,
   type CourseDraft,
 } from "~/lib/admin-form-state";
+import {
+  emptyPricingDraft,
+  pricingDraftFromCourse,
+  type CoursePricingDraft,
+} from "~/lib/course-pricing";
 import { courseInputSchema } from "~/lib/validations";
 import {
   AdminErrorState,
   AdminPageHeader,
 } from "~/components/admin/admin-page";
 import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
@@ -44,7 +51,9 @@ const EMPTY = {
   description: "",
   startDate: "",
   batchSize: "5",
+  enrolling: false,
   topics: [] as TopicDraft[],
+  pricing: emptyPricingDraft(),
 };
 
 function topicDraft(value = ""): TopicDraft {
@@ -57,7 +66,9 @@ function toCourseDraft(form: typeof EMPTY): CourseDraft {
     description: form.description,
     startDate: form.startDate,
     batchSize: form.batchSize,
+    enrolling: form.enrolling,
     topics: form.topics.map((topic) => topic.value),
+    pricing: form.pricing,
   };
 }
 
@@ -73,16 +84,33 @@ function commitTrimmed(
   if (next !== event.target.value) apply(next);
 }
 
+function pricingPayload(draft: CourseDraft) {
+  const pricing = normalizedCoursePricing(draft);
+  if (!pricing) return null;
+  return {
+    listPrice: Number(pricing.listPrice),
+    foundingPrice: Number(pricing.foundingPrice),
+    instalments: Number(pricing.instalments),
+    periodLabel: pricing.periodLabel,
+    priceNote: pricing.priceNote,
+    foundingSeats: Number(pricing.foundingSeats),
+    badges: pricing.badges,
+    included: pricing.included,
+  };
+}
+
 function formFromCourse(course: AdminCourse) {
   return {
     title: course.title,
     description: course.description,
     startDate: course.startDate ?? "",
     batchSize: String(course.batchSize),
+    enrolling: course.enrolling,
     topics: course.topics.map((topic, index) => ({
       key: `seed-${index}`,
       value: topic,
     })),
+    pricing: pricingDraftFromCourse(course.pricing),
   };
 }
 
@@ -144,6 +172,13 @@ export default function AdminCourseForm({
     setForm((current) => ({ ...current, [key]: value }));
   }
 
+  function updatePricing(patch: Partial<CoursePricingDraft>) {
+    setForm((current) => ({
+      ...current,
+      pricing: { ...current.pricing, ...patch },
+    }));
+  }
+
   function updateTopic(key: string, value: string) {
     setForm((current) => ({
       ...current,
@@ -178,12 +213,15 @@ export default function AdminCourseForm({
       return;
     }
 
+    const pricing = pricingPayload(toCourseDraft(form));
     const payload = {
       title: form.title,
       description: form.description,
       startDate: form.startDate.trim() ? form.startDate.trim() : null,
       topics: form.topics.map((topic) => topic.value.trim()).filter(Boolean),
       batchSize: Number(form.batchSize),
+      enrolling: form.enrolling,
+      pricing,
     };
     const parsed = courseInputSchema.safeParse(payload);
     if (!parsed.success) {
@@ -225,7 +263,9 @@ export default function AdminCourseForm({
         description: parsed.data.description,
         startDate: parsed.data.startDate ?? "",
         batchSize: String(parsed.data.batchSize),
+        enrolling: parsed.data.enrolling,
         topics: parsed.data.topics.map((value) => topicDraft(value)),
+        pricing: pricingDraftFromCourse(parsed.data.pricing),
       };
       setForm(nextForm);
       setSavedSnapshot(courseDraftSnapshot(nextForm));
@@ -457,6 +497,155 @@ export default function AdminCourseForm({
                 ) : null}
               </CardContent>
             </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Pricing</CardTitle>
+                <CardDescription>
+                  Optional. Leave the prices blank for a course that is not
+                  enrolling yet. Amounts are monthly, in whole dollars.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="list-price">List price</Label>
+                    <Input
+                      id="list-price"
+                      inputMode="numeric"
+                      value={form.pricing.listPrice}
+                      onChange={(event) =>
+                        updatePricing({ listPrice: event.target.value })
+                      }
+                      onBlur={(event) =>
+                        updatePricing({
+                          listPrice: normalizeWholeNumber(event.target.value),
+                        })
+                      }
+                      placeholder="199"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="founding-price">Founding price</Label>
+                    <Input
+                      id="founding-price"
+                      inputMode="numeric"
+                      value={form.pricing.foundingPrice}
+                      onChange={(event) =>
+                        updatePricing({ foundingPrice: event.target.value })
+                      }
+                      onBlur={(event) =>
+                        updatePricing({
+                          foundingPrice: normalizeWholeNumber(
+                            event.target.value,
+                          ),
+                        })
+                      }
+                      placeholder="159"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="instalments">Monthly instalments</Label>
+                    <Input
+                      id="instalments"
+                      inputMode="numeric"
+                      value={form.pricing.instalments}
+                      onChange={(event) =>
+                        updatePricing({ instalments: event.target.value })
+                      }
+                      onBlur={(event) =>
+                        updatePricing({
+                          instalments: normalizeWholeNumber(event.target.value),
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="founding-seats">Founding seats</Label>
+                    <Input
+                      id="founding-seats"
+                      inputMode="numeric"
+                      value={form.pricing.foundingSeats}
+                      onChange={(event) =>
+                        updatePricing({ foundingSeats: event.target.value })
+                      }
+                      onBlur={(event) =>
+                        updatePricing({
+                          foundingSeats: normalizeWholeNumber(
+                            event.target.value,
+                          ),
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="period-label">Course period</Label>
+                  <Input
+                    id="period-label"
+                    value={form.pricing.periodLabel}
+                    onChange={(event) =>
+                      updatePricing({ periodLabel: event.target.value })
+                    }
+                    onBlur={(event) =>
+                      commitTrimmed(event, (value) =>
+                        updatePricing({ periodLabel: value }),
+                      )
+                    }
+                    maxLength={80}
+                    placeholder="Full course (Jan–May)"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price-note">Price note</Label>
+                  <Input
+                    id="price-note"
+                    value={form.pricing.priceNote}
+                    onChange={(event) =>
+                      updatePricing({ priceNote: event.target.value })
+                    }
+                    onBlur={(event) =>
+                      commitTrimmed(event, (value) =>
+                        updatePricing({ priceNote: value }),
+                      )
+                    }
+                    maxLength={40}
+                    placeholder="founding price"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price-badges">Badges</Label>
+                  <Textarea
+                    id="price-badges"
+                    value={form.pricing.badges.join("\n")}
+                    onChange={(event) =>
+                      updatePricing({ badges: event.target.value.split("\n") })
+                    }
+                    className="min-h-20"
+                    placeholder={"Founding pricing\nScholarship eligible"}
+                  />
+                  <p className="text-xs text-admin-muted-foreground">
+                    One badge per line. Up to 4.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="price-included">Everything included</Label>
+                  <Textarea
+                    id="price-included"
+                    value={form.pricing.included.join("\n")}
+                    onChange={(event) =>
+                      updatePricing({
+                        included: event.target.value.split("\n"),
+                      })
+                    }
+                    className="min-h-28"
+                    placeholder={"2 live classes a week\nFull AP mock exams"}
+                  />
+                  <p className="text-xs text-admin-muted-foreground">
+                    One item per line. Up to 8.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
           <Card className="h-fit">
             <CardHeader>
@@ -466,6 +655,22 @@ export default function AdminCourseForm({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="course-enrolling"
+                  checked={form.enrolling}
+                  onCheckedChange={(checked) =>
+                    update("enrolling", checked === true)
+                  }
+                />
+                <div className="space-y-1">
+                  <Label htmlFor="course-enrolling">Enrolling now</Label>
+                  <p className="text-xs text-admin-muted-foreground">
+                    Highlight this course on the courses page. Only one course
+                    can be enrolling; saving this one clears the others.
+                  </p>
+                </div>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="course-start">
                   Start date{" "}

@@ -103,6 +103,60 @@ const courseStartDateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid start date")
   .refine(isCalendarDate, "Enter a valid start date");
 
+const dollars = z
+  .number()
+  .int("Prices must be whole dollar amounts")
+  .min(1, "Enter a price of at least $1")
+  .max(10000, "A price cannot be more than $10,000");
+
+export const coursePricingSchema = z
+  .object({
+    listPrice: dollars,
+    foundingPrice: dollars,
+    instalments: z
+      .number()
+      .int("Instalments must be a whole number")
+      .min(1, "A course needs at least 1 instalment")
+      .max(12, "A course cannot have more than 12 instalments"),
+    periodLabel: z
+      .string()
+      .trim()
+      .min(1, "Enter the course period")
+      .max(80, "The course period cannot be longer than 80 characters"),
+    priceNote: z
+      .string()
+      .trim()
+      .min(1, "Enter the price note")
+      .max(40, "The price note cannot be longer than 40 characters"),
+    foundingSeats: z
+      .number()
+      .int("Founding seats must be a whole number")
+      .min(1, "Founding seats must be at least 1")
+      .max(30, "Founding seats cannot be more than 30"),
+    badges: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1, "A badge cannot be empty")
+          .max(40, "A badge cannot be longer than 40 characters"),
+      )
+      .max(4, "A course can have at most 4 price badges"),
+    included: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1, "An included item cannot be empty")
+          .max(140, "An included item cannot be longer than 140 characters"),
+      )
+      .max(8, "A course can list at most 8 included items"),
+  })
+  .refine((pricing) => pricing.foundingPrice <= pricing.listPrice, {
+    message: "Founding price cannot be higher than the list price",
+    path: ["foundingPrice"],
+  });
+
 export const courseInputSchema = z.object({
   title: z.string().trim().min(1, "Course name is required").max(200),
   description: z
@@ -119,6 +173,8 @@ export const courseInputSchema = z.object({
     .int("Cohort size must be a whole number")
     .min(1, "Cohort size must be at least 1")
     .max(30, "Cohort size cannot be more than 30"),
+  enrolling: z.boolean(),
+  pricing: coursePricingSchema.nullable(),
 });
 
 export const testQuestionInputSchema = z.object({

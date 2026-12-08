@@ -1,4 +1,9 @@
 import { isCalendarDate } from "~/lib/course-format";
+import {
+  cleanLines,
+  emptyPricingDraft,
+  type CoursePricingDraft,
+} from "~/lib/course-pricing";
 
 export const MAX_COURSE_TOPICS = 40;
 export const MAX_TEST_QUESTIONS = 80;
@@ -11,6 +16,8 @@ export type CourseDraft = {
   startDate: string;
   batchSize: string;
   topics: string[];
+  enrolling?: boolean;
+  pricing?: CoursePricingDraft;
 };
 
 export type TestQuestionDraft = {
@@ -35,6 +42,40 @@ export function normalizeWholeNumber(value: string) {
   return String(Number(trimmed));
 }
 
+function whole(value: string) {
+  return normalizeWholeNumber(value.trim());
+}
+
+export function normalizedCoursePricing(draft: CourseDraft) {
+  const pricing = draft.pricing ?? emptyPricingDraft();
+  const listPrice = whole(pricing.listPrice);
+  const foundingPrice = whole(pricing.foundingPrice);
+  const badges = cleanLines(pricing.badges);
+  const included = cleanLines(pricing.included);
+  const periodLabel = pricing.periodLabel.trim();
+  const priceNote = pricing.priceNote.trim();
+  if (
+    !listPrice &&
+    !foundingPrice &&
+    !periodLabel &&
+    !priceNote &&
+    badges.length === 0 &&
+    included.length === 0
+  ) {
+    return null;
+  }
+  return {
+    listPrice,
+    foundingPrice,
+    instalments: whole(pricing.instalments),
+    periodLabel,
+    priceNote,
+    foundingSeats: whole(pricing.foundingSeats),
+    badges,
+    included,
+  };
+}
+
 export function courseSnapshot(draft: CourseDraft) {
   return JSON.stringify({
     title: draft.title.trim(),
@@ -42,6 +83,8 @@ export function courseSnapshot(draft: CourseDraft) {
     startDate: draft.startDate.trim(),
     batchSize: normalizeWholeNumber(draft.batchSize),
     topics: draft.topics.map((topic) => topic.trim()).filter(Boolean),
+    enrolling: draft.enrolling === true,
+    pricing: normalizedCoursePricing(draft),
   });
 }
 
@@ -62,6 +105,43 @@ export function courseSaveBlocked(draft: CourseDraft) {
     return "A course can have at most 40 topics.";
   if (topics.some((topic) => topic.length > 200))
     return "A topic cannot be longer than 200 characters.";
+
+  const pricing = normalizedCoursePricing(draft);
+  if (!pricing) return "";
+  if (!/^\d+$/.test(pricing.listPrice))
+    return "List price must be a whole dollar amount.";
+  if (!/^\d+$/.test(pricing.foundingPrice))
+    return "Founding price must be a whole dollar amount.";
+  const list = Number(pricing.listPrice);
+  const founding = Number(pricing.foundingPrice);
+  if (list < 1 || list > 10000 || founding < 1 || founding > 10000)
+    return "Prices must be between $1 and $10,000.";
+  if (founding > list)
+    return "Founding price cannot be higher than the list price.";
+  if (!/^\d+$/.test(pricing.instalments))
+    return "Instalments must be a whole number from 1 to 12.";
+  const instalments = Number(pricing.instalments);
+  if (instalments < 1 || instalments > 12)
+    return "Instalments must be a whole number from 1 to 12.";
+  if (!/^\d+$/.test(pricing.foundingSeats))
+    return "Founding seats must be a whole number from 1 to 30.";
+  const seats = Number(pricing.foundingSeats);
+  if (seats < 1 || seats > 30)
+    return "Founding seats must be a whole number from 1 to 30.";
+  if (!pricing.periodLabel) return "Enter the course period.";
+  if (pricing.periodLabel.length > 80)
+    return "The course period cannot be longer than 80 characters.";
+  if (!pricing.priceNote) return "Enter the price note.";
+  if (pricing.priceNote.length > 40)
+    return "The price note cannot be longer than 40 characters.";
+  if (pricing.badges.length > 4)
+    return "A course can have at most 4 price badges.";
+  if (pricing.badges.some((badge) => badge.length > 40))
+    return "A badge cannot be longer than 40 characters.";
+  if (pricing.included.length > 8)
+    return "A course can list at most 8 included items.";
+  if (pricing.included.some((item) => item.length > 140))
+    return "An included item cannot be longer than 140 characters.";
   return "";
 }
 

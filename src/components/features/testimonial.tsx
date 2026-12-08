@@ -141,6 +141,24 @@ function StoryCard({
   );
 }
 
+function OpenSlot() {
+  return (
+    <article className="me-pin me-pin-slot" aria-label="Story coming soon">
+      <Binder />
+    </article>
+  );
+}
+
+function OpenSeat({ href }: { href: string }) {
+  return (
+    <Link href={href} className="me-pin me-pin-seat">
+      <Binder />
+      <p>Your story could be next.</p>
+      <span>Start with the free diagnostic.</span>
+    </Link>
+  );
+}
+
 function Binder() {
   return (
     <svg
@@ -215,6 +233,7 @@ const storyReel: ReelItem[] = (() => {
   }
   return items;
 })();
+const openSlots = Math.max(0, 9 - storyReel.length);
 
 const Testimonial = ({
   diagnosticHref = "/courses#diagnostic",
@@ -277,6 +296,10 @@ const Testimonial = ({
           }
           return <NoteCard key={item.key} note={item.note} />;
         })}
+        {Array.from({ length: openSlots }, (_, index) => (
+          <OpenSlot key={`open-${index}`} />
+        ))}
+        <OpenSeat href={diagnosticHref} />
       </div>
       <div className="me-stories-foot">
         <span>Every note and video is from a real MathEncode student.</span>

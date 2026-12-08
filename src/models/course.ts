@@ -1,5 +1,44 @@
 import mongoose, { type InferSchemaType } from "mongoose";
 
+const lineList = (maxItems: number, maxLength: number, label: string) => ({
+  type: [String],
+  default: [],
+  validate: {
+    validator(items: string[]) {
+      return (
+        items.length <= maxItems &&
+        items.every(
+          (item) => item.trim().length > 0 && item.length <= maxLength,
+        )
+      );
+    },
+    message: `${label} can have at most ${maxItems} lines, each up to ${maxLength} characters`,
+  },
+});
+
+const pricingSchema = new mongoose.Schema(
+  {
+    listPrice: { type: Number, required: true, min: 1, max: 10000 },
+    foundingPrice: { type: Number, required: true, min: 1, max: 10000 },
+    instalments: { type: Number, required: true, min: 1, max: 12 },
+    periodLabel: { type: String, required: true, trim: true, maxlength: 80 },
+    priceNote: { type: String, required: true, trim: true, maxlength: 40 },
+    foundingSeats: { type: Number, required: true, min: 1, max: 30 },
+    badges: lineList(4, 40, "Price badges"),
+    included: lineList(8, 140, "Included items"),
+  },
+  { _id: false },
+);
+
+pricingSchema.pre("validate", function () {
+  if (this.foundingPrice > this.listPrice) {
+    this.invalidate(
+      "foundingPrice",
+      "Founding price cannot be higher than the list price",
+    );
+  }
+});
+
 const courseSchema = new mongoose.Schema(
   {
     publicId: { type: Number, required: true, unique: true },
@@ -30,6 +69,8 @@ const courseSchema = new mongoose.Schema(
       max: 30,
       default: 5,
     },
+    enrolling: { type: Boolean, default: false },
+    pricing: { type: pricingSchema, default: null },
   },
   { timestamps: true },
 );

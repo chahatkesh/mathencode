@@ -1,38 +1,40 @@
 import Link from "next/link";
 import { outcomeStats } from "~/data/public-facts";
+import JourneyName from "~/components/features/journey-name";
 
 const steps = [
   {
     n: "1",
     label: "Step 01",
-    title: "Free diagnostic",
+    title: "Free Scholarship Test",
     note: "Short MCQ test, auto-scored, showing strengths and gaps.",
-    node: { left: "9.91%", top: "76.45%" },
-    copy: { left: "6.47%", top: "81.71%" },
+    chip: "Can unlock up to 25% off",
+    node: { left: "9.91%", top: "80.35%" },
+    copy: { left: "6.47%", top: "85%" },
   },
   {
     n: "2",
     label: "Step 02",
     title: "Parent call",
     note: "We go through the results together and agree on a plan.",
-    node: { left: "31.03%", top: "65.52%" },
-    copy: { left: "27.59%", top: "70.79%" },
+    node: { left: "31.03%", top: "70.7%" },
+    copy: { left: "27.59%", top: "75.35%" },
   },
   {
     n: "3",
     label: "Step 03",
     title: "Free demo class",
     note: "Sit in on a real live class before you enroll.",
-    node: { left: "53.02%", top: "51.18%" },
-    copy: { left: "49.57%", top: "56.45%" },
+    node: { left: "53.02%", top: "58.02%" },
+    copy: { left: "49.57%", top: "62.67%" },
   },
   {
     n: "4",
     label: "Step 04",
     title: "Live classes",
-    note: "Concepts first, then AP-style practice every week.",
-    node: { left: "74.57%", top: "32.89%" },
-    copy: { left: "71.12%", top: "38.16%" },
+    note: "Concepts first, then a worksheet after every class.",
+    node: { left: "74.57%", top: "41.86%" },
+    copy: { left: "71.12%", top: "46.51%" },
   },
   {
     n: "5",
@@ -40,8 +42,8 @@ const steps = [
     title: "The next 5",
     note: "Full mock exams and timed FRQs, then the real AP exam in May.",
     goal: true,
-    node: { left: "95.26%", top: "10.39%" },
-    copy: { right: "9.2%", top: "3.2%" },
+    node: { left: "95.26%", top: "21.98%" },
+    copy: { left: "67.67%", top: "10%" },
   },
 ];
 
@@ -67,6 +69,22 @@ function Curve() {
           <feGaussianBlur stdDeviation="6" />
         </filter>
       </defs>
+      <line
+        x1="20"
+        y1="610"
+        x2="1150"
+        y2="610"
+        stroke="#3a3c43"
+        strokeWidth="1.2"
+      />
+      <line
+        x1="20"
+        y1="20"
+        x2="20"
+        y2="610"
+        stroke="#3a3c43"
+        strokeWidth="1.2"
+      />
       <path
         d="M20 590 C 200 585, 300 520, 460 455 S 760 330, 900 225 S 1060 95, 1150 60 L1150 610 L20 610 Z"
         fill="url(#journey-fill)"
@@ -164,14 +182,6 @@ export default function About({
 
             <div className="journey-plot">
               <Curve />
-              <span
-                className="journey-rule journey-rule--y"
-                aria-hidden="true"
-              />
-              <span
-                className="journey-rule journey-rule--x"
-                aria-hidden="true"
-              />
               <p className="journey-axis journey-axis--y">
                 Confidence &amp; score ↑
               </p>
@@ -187,21 +197,38 @@ export default function About({
                         : "journey-step"
                     }
                   >
-                    <span
-                      className={
-                        step.goal
-                          ? "journey-node journey-node--end"
-                          : "journey-node"
-                      }
-                      style={step.node}
-                      aria-hidden="true"
-                    >
-                      {step.n}
-                    </span>
+                    {step.goal ? (
+                      <span
+                        className="journey-node journey-node--end"
+                        style={step.node}
+                        aria-hidden="true"
+                      >
+                        {step.n}
+                      </span>
+                    ) : (
+                      <Link
+                        href={diagnosticHref}
+                        className="journey-node"
+                        style={step.node}
+                        aria-label={`Step ${step.n}, free diagnostic`}
+                      >
+                        {step.n}
+                      </Link>
+                    )}
                     <div className="journey-copy" style={step.copy}>
                       <p className="journey-label">{step.label}</p>
-                      <h3>{step.title}</h3>
+                      {step.goal ? (
+                        <h3>
+                          The next 5: <JourneyName />
+                        </h3>
+                      ) : (
+                        <h3>{step.title}</h3>
+                      )}
                       <p>{step.note}</p>
+                      {"chip" in step ? (
+                        <span className="journey-chip">{step.chip}</span>
+                      ) : null}
+                      {step.goal ? <GoalClub /> : null}
                     </div>
                   </li>
                 ))}
@@ -214,7 +241,8 @@ export default function About({
                 you&apos;re sure.
               </p>
               <Link className="journey-cta" href={diagnosticHref}>
-                Start step 1: free diagnostic <span aria-hidden="true">→</span>
+                Start step 1: free Scholarship Test{" "}
+                <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -360,6 +388,30 @@ export default function About({
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+function GoalClub() {
+  return (
+    <>
+      <p className="journey-perks">
+        5 Club perks: certificate + a spot on our results wall
+      </p>
+      <div className="journey-club">
+        <span className="journey-avs" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>
+          <b>
+            Join the <em>5 Club</em>
+          </b>
+          <small>Our students who scored a 5</small>
+        </span>
+      </div>
     </>
   );
 }

@@ -126,6 +126,11 @@ export default function AdminCourses({ initial }: { initial: AdminCourse[] }) {
                         >
                           {course.title}
                         </p>
+                        {course.enrolling ? (
+                          <p className="text-xs font-medium text-admin-primary">
+                            Enrolling now
+                          </p>
+                        ) : null}
                       </TableCell>
                       <TableCell className="py-3">
                         <p className="truncate text-sm">

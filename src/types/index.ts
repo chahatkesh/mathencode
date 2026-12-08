@@ -1,3 +1,7 @@
+import type { CoursePricing } from "~/lib/course-pricing";
+
+export type { CoursePricing } from "~/lib/course-pricing";
+
 export type FormRequestKind = "demo" | "mentorship";
 
 export interface FormSubmission {
@@ -40,6 +44,8 @@ export interface MarketingCourse {
   startDate: string | null;
   topics: string[];
   batchSize: number;
+  enrolling: boolean;
+  pricing: CoursePricing | null;
   hasDiagnosticTest: boolean;
 }
 

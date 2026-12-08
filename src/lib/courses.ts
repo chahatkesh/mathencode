@@ -13,7 +13,19 @@ import Course from "~/models/course";
 import DiagnosticAttempt from "~/models/diagnostic-attempt";
 import DiagnosticSubmission from "~/models/diagnostic-submission";
 import DiagnosticTest from "~/models/diagnostic-test";
+import type { CoursePricing } from "~/lib/course-pricing";
 import type { AdminCourse, MarketingCourse } from "~/types";
+
+type StoredPricing = {
+  listPrice?: number;
+  foundingPrice?: number;
+  instalments?: number;
+  periodLabel?: string;
+  priceNote?: string;
+  foundingSeats?: number;
+  badges?: string[];
+  included?: string[];
+};
 
 type CourseLike = {
   _id: { toString(): string };
@@ -24,6 +36,8 @@ type CourseLike = {
   startDate?: Date | string | null;
   topics?: string[];
   batchSize: number;
+  enrolling?: boolean;
+  pricing?: StoredPricing | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;
 };
@@ -34,6 +48,43 @@ function iso(value?: Date | string) {
   return Number.isNaN(date.getTime())
     ? new Date(0).toISOString()
     : date.toISOString();
+}
+
+function lines(values?: string[]) {
+  return (values ?? []).map((value) => value.trim()).filter(Boolean);
+}
+
+function toPricing(pricing?: StoredPricing | null): CoursePricing | null {
+  const listPrice = pricing?.listPrice;
+  const foundingPrice = pricing?.foundingPrice;
+  const instalments = pricing?.instalments;
+  const foundingSeats = pricing?.foundingSeats;
+  const periodLabel = pricing?.periodLabel?.trim();
+  const priceNote = pricing?.priceNote?.trim();
+  if (
+    !Number.isInteger(listPrice) ||
+    !Number.isInteger(foundingPrice) ||
+    !Number.isInteger(instalments) ||
+    !Number.isInteger(foundingSeats) ||
+    !periodLabel ||
+    !priceNote ||
+    listPrice === undefined ||
+    foundingPrice === undefined ||
+    instalments === undefined ||
+    foundingSeats === undefined
+  ) {
+    return null;
+  }
+  return {
+    listPrice,
+    foundingPrice,
+    instalments,
+    periodLabel,
+    priceNote,
+    foundingSeats,
+    badges: lines(pricing?.badges),
+    included: lines(pricing?.included),
+  };
 }
 
 function toMarketing(
@@ -49,6 +100,8 @@ function toMarketing(
     startDate: courseDateToInput(course.startDate),
     topics: (course.topics ?? []).map((topic) => topic.trim()).filter(Boolean),
     batchSize: course.batchSize,
+    enrolling: course.enrolling === true,
+    pricing: toPricing(course.pricing),
     hasDiagnosticTest,
   };
 }
@@ -68,6 +121,8 @@ function courseFields(input: CourseInput) {
     startDate: courseDateFromInput(input.startDate),
     topics: input.topics,
     batchSize: input.batchSize,
+    enrolling: input.enrolling,
+    pricing: input.pricing,
   };
 }
 
@@ -244,6 +299,17 @@ export async function getAdminCourse(param: string) {
   );
 }
 
+async function clearOtherEnrollments(
+  courseId: mongoose.Types.ObjectId,
+  enrolling: boolean,
+) {
+  if (!enrolling) return;
+  await Course.updateMany(
+    { _id: { $ne: courseId } },
+    { $set: { enrolling: false } },
+  );
+}
+
 async function allocatePublicId() {
   const latest = await Course.findOne()
     .sort({ publicId: -1 })
@@ -264,6 +330,7 @@ export async function createCourse(input: CourseInput) {
         slug,
         ...courseFields(input),
       });
+      await clearOtherEnrollments(course._id, input.enrolling);
       revalidatePublicCatalog();
       return toAdmin(course.toObject() as CourseLike);
     } catch (error) {
@@ -290,6 +357,7 @@ export async function updateCourse(param: string, input: CourseInput) {
     slug: await allocateSlug(input.title, String(course._id)),
   });
   await course.save();
+  await clearOtherEnrollments(course._id, input.enrolling);
   revalidatePublicCatalog();
   return toAdmin(course.toObject() as CourseLike);
 }

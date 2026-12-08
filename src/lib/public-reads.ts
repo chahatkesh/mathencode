@@ -5,7 +5,6 @@ import {
   PUBLIC_CATALOG_REVALIDATE_SECONDS,
   PUBLIC_CATALOG_TAG,
 } from "~/lib/catalog-cache";
-import { nextCourseLaunch, utcToday } from "~/lib/course-launch";
 import { getMarketingCourses, getPublicCourse } from "~/lib/courses";
 import {
   getCommonDiagnosticPage,
@@ -27,7 +26,7 @@ async function readHomeCatalogUncached() {
 
 const loadHomeCatalog = unstable_cache(
   readHomeCatalogUncached,
-  ["home-catalog", "course-topics"],
+  ["home-catalog", "enrolling"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_TAG] },
 );
 
@@ -52,7 +51,7 @@ const loadPublicCourse = unstable_cache(
     if (result.status === "error") throw new Error("Course unavailable");
     return result;
   },
-  ["public-course", "course-topics"],
+  ["public-course", "enrolling"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_TAG] },
 );
 
@@ -97,12 +96,6 @@ const loadCommonDiagnosticPage = unstable_cache(
   ["common-diagnostic"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_TAG] },
 );
-
-export async function readNextCourseLaunch() {
-  const catalog = await readHomeCatalog();
-  if (catalog.coursesUnavailable) return null;
-  return nextCourseLaunch(catalog.courses, utcToday());
-}
 
 export async function readCommonDiagnosticPage() {
   try {

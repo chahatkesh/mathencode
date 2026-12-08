@@ -5,9 +5,15 @@ import Link from "next/link";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
 import { courseBlurb } from "~/lib/course-copy";
 import { formatCourseDate } from "~/lib/course-format";
+import {
+  formatDollars,
+  pricingSummary,
+  type CoursePricing,
+} from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
+import { CourseArt } from "./course-art";
 
-const filters = ["All courses", "AP", "Algebra"] as const;
+const filters = ["All courses", "AP", "SAT", "Algebra"] as const;
 
 const Courses = ({
   courses,
@@ -62,12 +68,10 @@ export function CourseBoard({
     () => filterCourses(courses, filter),
     [courses, filter],
   );
-  const featuredIndex = visible.findIndex((course) =>
-    Boolean(formatCourseDate(course.startDate)),
-  );
-  const leadIndex = featuredIndex >= 0 ? featuredIndex : 0;
-  const featured = visible[leadIndex] ?? null;
-  const rest = visible.filter((_, index) => index !== leadIndex);
+  const featured = visible.find((course) => course.enrolling) ?? null;
+  const rest = featured
+    ? visible.filter((course) => course.id !== featured.id)
+    : visible;
 
   return (
     <>
@@ -107,7 +111,11 @@ export function CourseBoard({
             : "No courses in this group yet."}
         </p>
       ) : (
-        <div className="me-course-grid">
+        <div
+          className={
+            featured ? "me-course-grid" : "me-course-grid me-course-grid--tiles"
+          }
+        >
           {featured ? (
             <FeaturedCourse course={featured} diagnosticHref={diagnosticHref} />
           ) : null}
@@ -126,15 +134,23 @@ export function CourseBoard({
   );
 }
 
+function courseLabel(course: MarketingCourse) {
+  return `${course.slug} ${course.title}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 function filterCourses(
   courses: MarketingCourse[],
   filter: (typeof filters)[number],
 ) {
   if (filter === "All courses") return courses;
-  const needle = filter.toLowerCase();
   return courses.filter((course) => {
-    const haystack = `${course.title} ${course.slug}`.toLowerCase();
-    return haystack.includes(needle);
+    const label = courseLabel(course);
+    if (filter === "AP") return /(^| )ap( |$)/.test(label);
+    if (filter === "SAT") return /(^| )sat( |$)/.test(label);
+    return label.includes(filter.toLowerCase());
   });
 }
 
@@ -145,6 +161,7 @@ function courseHref(course: MarketingCourse) {
 function courseLevel(course: MarketingCourse) {
   const title = course.title.toLowerCase();
   if (title.includes("algebra")) return "Foundations";
+  if (title.includes("sat")) return "SAT";
   if (title.includes("ap")) return "AP";
   return "Course";
 }
@@ -163,8 +180,8 @@ function FeaturedCourse({
   return (
     <article className="me-feature">
       <div className="me-feature-art" aria-hidden="true">
-        <CourseArt index={0} dark />
-        {start ? <span className="me-live">Enrolling now</span> : null}
+        <CourseArt course={course} />
+        <span className="me-live">Enrolling now</span>
       </div>
       <div className="me-feature-body">
         <p className="me-level">
@@ -173,7 +190,9 @@ function FeaturedCourse({
         </p>
         <h3>{course.title}</h3>
         <p>{courseBlurb(course)}</p>
-        {topics.length > 0 ? (
+        {course.pricing ? (
+          <CoursePrice pricing={course.pricing} />
+        ) : topics.length > 0 ? (
           <ul className="me-pills">
             {topics.map((topic) => (
               <li key={topic}>{topic}</li>
@@ -191,6 +210,44 @@ function FeaturedCourse({
         </div>
       </div>
     </article>
+  );
+}
+
+function CoursePrice({ pricing }: { pricing: CoursePricing }) {
+  return (
+    <>
+      {pricing.badges.length > 0 ? (
+        <ul className="me-price-badges">
+          {pricing.badges.map((badge) => (
+            <li key={badge}>
+              {badge === "Founding pricing" ? `★ ${badge}` : badge}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="me-price">
+        <span className="me-price-start">Starting at</span>
+        <span className="me-price-was">{formatDollars(pricing.listPrice)}</span>
+        <span className="me-price-now">
+          {formatDollars(pricing.foundingPrice)}
+        </span>
+        <span className="me-price-per">
+          /month
+          <small>{pricing.priceNote}</small>
+        </span>
+        <span className="me-price-note">{pricingSummary(pricing)}</span>
+      </div>
+      {pricing.included.length > 0 ? (
+        <>
+          <p className="me-included-label">Everything included</p>
+          <ul className="me-included">
+            {pricing.included.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </>
   );
 }
 
@@ -217,7 +274,7 @@ export function CourseTile({
   return (
     <article className="me-tile">
       <div className="me-tile-art" aria-hidden="true">
-        <CourseArt index={index} />
+        <CourseArt course={course} index={index} />
         {start ? null : <span className="me-soon">Coming soon</span>}
       </div>
       <div className="me-tile-body">
@@ -321,55 +378,6 @@ export function CourseCard({
   priority?: boolean;
 }) {
   return <CourseTile course={course} index={index} />;
-}
-
-function CourseArt({ index, dark = false }: { index: number; dark?: boolean }) {
-  const fill = dark
-    ? "#2a2c33"
-    : ["#dbe7f7", "#f6dbe8", "#fbe3d1", "#f3ede4"][index % 4];
-  const line = dark
-    ? "#33363e"
-    : ["#c5d6ee", "#ecc6d8", "#f2cfb6", "#e7dfd3"][index % 4];
-  return (
-    <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice">
-      <rect width="400" height="220" fill={fill} />
-      <g stroke={line} strokeWidth="1">
-        {Array.from({ length: 17 }, (_, step) => (
-          <line
-            key={`v${step}`}
-            x1={step * 24}
-            y1="0"
-            x2={step * 24}
-            y2="220"
-          />
-        ))}
-        {Array.from({ length: 10 }, (_, step) => (
-          <line
-            key={`h${step}`}
-            x1="0"
-            y1={step * 24}
-            x2="400"
-            y2={step * 24}
-          />
-        ))}
-      </g>
-      <path
-        d="M30 180 C 120 176, 160 120, 220 90 S 320 36, 380 28"
-        fill="none"
-        stroke={dark ? "#f3ede4" : "#23252b"}
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="220"
-        cy="90"
-        r="6"
-        fill={dark ? "#1f2126" : "#fff"}
-        stroke="#e0532c"
-        strokeWidth="3"
-      />
-    </svg>
-  );
 }
 
 export default Courses;

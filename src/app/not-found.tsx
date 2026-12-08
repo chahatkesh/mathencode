@@ -3,7 +3,6 @@ import NotFoundContent from "~/components/features/not-found-content";
 import DemoHelpButton from "~/components/layout/demo-help-button";
 import Footer from "~/components/layout/footer";
 import Navbar from "~/components/layout/navbar";
-import { readNextCourseLaunch } from "~/lib/public-reads";
 import "~/styles/public.css";
 
 export const metadata: Metadata = {
@@ -12,15 +11,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function NotFound() {
-  const launch = await readNextCourseLaunch();
-
+export default function NotFound() {
   return (
     <div className="public-site">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <Navbar launch={launch} />
+      <Navbar />
       <main id="main-content" tabIndex={-1}>
         <NotFoundContent />
       </main>

@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import AnnouncementBar from "~/components/layout/announcement-bar";
-import type { CourseLaunch } from "~/lib/course-launch";
 
 function headerOffset() {
   return (
@@ -35,7 +34,7 @@ function scrollOffset() {
   );
 }
 
-const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
+const Navbar = () => {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [scrollSection, setScrollSection] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
@@ -265,7 +264,7 @@ const Navbar = ({ launch }: { launch: CourseLaunch | null }) => {
       data-scrolled={scrolled}
       data-hidden={!isMenuOpen && hidden ? "true" : "false"}
     >
-      {launch ? <AnnouncementBar launch={launch} /> : null}
+      <AnnouncementBar />
       <nav
         aria-label="Main navigation"
         onFocusCapture={() => {

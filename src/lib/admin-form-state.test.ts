@@ -37,6 +37,10 @@ test("course edits that do not change the stored course stay clean", () => {
     courseSnapshot(course),
     courseSnapshot({ ...course, topics: [] }),
   );
+  assert.notEqual(
+    courseSnapshot(course),
+    courseSnapshot({ ...course, enrolling: true }),
+  );
 });
 
 test("course save explains which required detail is missing", () => {

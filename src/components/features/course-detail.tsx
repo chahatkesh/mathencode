@@ -4,6 +4,7 @@ import { BookOpen, CalendarDays, Users } from "lucide-react";
 import ScrollForDetails from "~/components/features/scroll-for-details";
 import { courseBlurb } from "~/lib/course-copy";
 import { formatCourseDate } from "~/lib/course-format";
+import { formatDollars, pricingSummary } from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
 
 const CourseDetail = ({ course }: { course: MarketingCourse }) => {
@@ -152,6 +153,21 @@ const CourseDetail = ({ course }: { course: MarketingCourse }) => {
             >
               At a glance
             </h2>
+            {course.pricing ? (
+              <div className="mt-6">
+                <p className="text-sm text-[#263238]/75">Starting at</p>
+                <p className="mt-1 text-3xl font-semibold tracking-tight">
+                  <span className="mr-2 text-lg text-[#263238]/45 line-through">
+                    {formatDollars(course.pricing.listPrice)}
+                  </span>
+                  {formatDollars(course.pricing.foundingPrice)}
+                  <span className="text-base font-medium">/month</span>
+                </p>
+                <p className="mt-2 text-sm text-[#263238]/75">
+                  {pricingSummary(course.pricing)}
+                </p>
+              </div>
+            ) : null}
             <dl className="mt-8 divide-y divide-[#263238]/15">
               {facts.map(({ label, value, icon: Icon }) => (
                 <div
