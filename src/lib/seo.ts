@@ -7,7 +7,7 @@ import type { MarketingCourse } from "~/types";
 export const SITE_NAME = "MathEncode";
 
 export const SITE_DESCRIPTION =
-  "Live classes for the AP and SAT. Start with a free diagnostic, join the right course, and practice before exam day.";
+  "Live classes for the AP and SAT. Start with the Scholarship Test, join the right course, and practice before exam day.";
 
 export const HOME_TITLE = "MathEncode | AP/SAT Math Preparation";
 
@@ -255,7 +255,7 @@ export const privacyMetadata = pageMetadata({
 });
 
 export const COURSES_DESCRIPTION =
-  "Explore MathEncode courses in AP Precalculus, AP Calculus AB, AP Calculus BC, and algebra. A free diagnostic can help you choose.";
+  "Explore MathEncode courses in AP Precalculus, AP Calculus AB, AP Calculus BC, and algebra. The Scholarship Test can help you choose.";
 
 export const coursesMetadata = pageMetadata({
   title: "AP courses",
@@ -265,7 +265,7 @@ export const coursesMetadata = pageMetadata({
     ...SITE_KEYWORDS,
     "AP courses",
     "AP exam preparation",
-    "free diagnostic",
+    "scholarship test",
   ],
 });
 
@@ -348,9 +348,10 @@ export function diagnosticMetadata(input: {
   instructions: readonly string[] | string | null | undefined;
   fallback: string;
   keywords?: string[];
+  suffix?: string;
 }): Metadata {
   return pageMetadata({
-    title: metaTitle(input.title, "Diagnostic test"),
+    title: metaTitle(input.title, input.suffix ?? "Diagnostic test"),
     description: diagnosticSummary(input.instructions, input.fallback),
     path: input.path,
     keywords: input.keywords ?? [...SITE_KEYWORDS, "diagnostic test"],
@@ -550,7 +551,7 @@ export function diagnosticGraph(input: {
 }
 
 const COMMON_DIAGNOSTIC_DESCRIPTION =
-  "A free diagnostic for students who are not sure which MathEncode course to take.";
+  "The free Scholarship Test for students who are not sure which MathEncode course to take.";
 
 export function homeGraph(input: {
   courses: Pick<
@@ -569,9 +570,9 @@ export function homeGraph(input: {
       "@type": "HowTo",
       name: "From the first check to exam day",
       description:
-        "How a MathEncode student goes from a free diagnostic to the AP or SAT.",
+        "How a MathEncode student goes from the Scholarship Test to the AP or SAT.",
       step: [
-        ["Free diagnostic", "See the level."],
+        ["Scholarship Test", "See the level."],
         ["The right course", "A class that fits."],
         ["Live class", "With a teacher."],
         ["Exam practice", "Like the real test."],
@@ -607,7 +608,7 @@ export function homeGraph(input: {
     nodes.push(
       diagnosticJsonLd({
         path: "/diagnostic/common",
-        name: "Common diagnostic test",
+        name: "Scholarship Test",
         description: COMMON_DIAGNOSTIC_DESCRIPTION,
       }),
     );
@@ -658,7 +659,7 @@ export function coursesPageGraph(input: {
     nodes.push(
       diagnosticJsonLd({
         path: "/diagnostic/common",
-        name: "Common diagnostic test",
+        name: "Scholarship Test",
         description: COMMON_DIAGNOSTIC_DESCRIPTION,
       }),
     );

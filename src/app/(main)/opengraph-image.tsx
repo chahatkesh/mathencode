@@ -10,7 +10,7 @@ export default function Image() {
     eyebrow: "AP/SAT math preparation",
     title: "Prepare for AP/SAT exams with a clear plan",
     description:
-      "A free diagnostic, the right course, then practice before exam day.",
+      "The Scholarship Test, the right course, then practice before exam day.",
     detail: "Explore courses",
   });
 }

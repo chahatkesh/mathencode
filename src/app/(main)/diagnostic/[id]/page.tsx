@@ -4,10 +4,13 @@ import DiagnosticTest from "~/components/features/diagnostic-test";
 import JsonLd from "~/components/seo/json-ld";
 import { unavailableCatalog } from "~/lib/catalog-cache";
 import { COMMON_TEST_KEY, listIndexableDiagnostics } from "~/lib/diagnostics";
+import { formatCourseDate } from "~/lib/course-format";
 import {
   readCommonDiagnosticPage,
   readDiagnosticPage,
+  readHomeCatalog,
 } from "~/lib/public-reads";
+import type { ScholarshipOffer } from "~/lib/scholarship";
 import {
   diagnosticGraph,
   diagnosticMetadata,
@@ -29,7 +32,23 @@ export async function generateStaticParams() {
 }
 
 const COMMON_DIAGNOSTIC_DESCRIPTION =
-  "A free diagnostic for students who are not sure which MathEncode course to take.";
+  "The free Scholarship Test for students who are not sure which MathEncode course to take.";
+
+async function scholarshipOffer(): Promise<ScholarshipOffer | null> {
+  const catalog = await readHomeCatalog();
+  const featured =
+    catalog.courses.find((course) => course.enrolling && course.pricing) ??
+    catalog.courses.find((course) => course.enrolling) ??
+    catalog.courses.find((course) => course.pricing) ??
+    null;
+  if (!featured) return null;
+  return {
+    courseTitle: featured.title,
+    courseHref: `/course/${featured.slug || featured.publicId}`,
+    startLabel: formatCourseDate(featured.startDate),
+    pricing: featured.pricing,
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -40,17 +59,18 @@ export async function generateMetadata({
     if (result.status === "error") return unavailableCatalog();
     if (result.status !== "ok") {
       return missingMetadata(
-        "Diagnostic test",
+        "Scholarship Test",
         COMMON_DIAGNOSTIC_DESCRIPTION,
         `/diagnostic/${id}`,
       );
     }
     return diagnosticMetadata({
       path: `/diagnostic/${COMMON_TEST_KEY}`,
-      title: result.test.title,
+      title: "Scholarship Test",
       instructions: result.test.instructions,
       fallback: COMMON_DIAGNOSTIC_DESCRIPTION,
-      keywords: ["math diagnostic test", "MathEncode", result.test.title],
+      keywords: ["Scholarship Test", "MathEncode", result.test.title],
+      suffix: "MathEncode",
     });
   }
 
@@ -105,9 +125,11 @@ export default async function DiagnosticPage({ params }: DiagnosticPageProps) {
           })}
         />
         <DiagnosticTest
+          mode="scholarship"
+          offer={await scholarshipOffer()}
           context={{
             storageKey: COMMON_TEST_KEY,
-            title: "Common test",
+            title: "Scholarship Test",
             attemptPath: `/api/diagnostic/${COMMON_TEST_KEY}/attempt`,
             scorePath: `/api/diagnostic/${COMMON_TEST_KEY}/score`,
             submitPath: `/api/diagnostic/${COMMON_TEST_KEY}/submit`,
@@ -149,6 +171,13 @@ export default async function DiagnosticPage({ params }: DiagnosticPageProps) {
         })}
       />
       <DiagnosticTest
+        mode="course"
+        offer={{
+          courseTitle: result.course.title,
+          courseHref: `/course/${result.course.slug}`,
+          startLabel: formatCourseDate(result.course.startDate),
+          pricing: result.course.pricing,
+        }}
         context={{
           storageKey: result.course.slug,
           title: result.course.title,

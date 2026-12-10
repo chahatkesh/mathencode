@@ -1,209 +1,313 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CalendarDays, Users } from "lucide-react";
-import ScrollForDetails from "~/components/features/scroll-for-details";
+import { CourseArt } from "~/components/features/course-art";
+import { BookDemoButton } from "~/components/layout/book-demo-button";
+import { outcomeStats } from "~/data/public-facts";
 import { courseBlurb } from "~/lib/course-copy";
 import { formatCourseDate } from "~/lib/course-format";
 import { formatDollars, pricingSummary } from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
+import "~/styles/scholarship.css";
 
-const CourseDetail = ({ course }: { course: MarketingCourse }) => {
-  const testHref = `/diagnostic/${course.slug || course.publicId}`;
-  const customizeHref = `/premium?from=${encodeURIComponent(course.slug || String(course.publicId))}`;
-  const start = formatCourseDate(course.startDate);
+function monthLabel(start: string | null, offset: number) {
+  const iso = start?.slice(0, 10);
+  if (!iso) return String(offset + 1).padStart(2, "0");
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return String(offset + 1).padStart(2, "0");
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1 + offset, 1)));
+}
 
-  const facts = [
+function topicGroups(topics: string[]) {
+  if (topics.length === 0) return [];
+  const columns = Math.min(5, topics.length);
+  const size = Math.ceil(topics.length / columns);
+  const groups: string[][] = [];
+  for (let index = 0; index < topics.length; index += size) {
+    groups.push(topics.slice(index, index + size));
+  }
+  return groups;
+}
+
+function CourseFaq({ course }: { course: MarketingCourse }) {
+  const instalments = course.pricing?.instalments ?? 4;
+  const noun = instalments === 1 ? "instalment" : "instalments";
+  const items = [
     {
-      label: "Format",
-      value:
-        course.batchSize <= 1 ? "One student" : "Small cohort, live online",
-      icon: Users,
+      q: "How does payment work?",
+      a: course.pricing
+        ? `One course fee, paid in ${instalments} monthly ${noun}. ${pricingSummary(course.pricing)} Your exact price, with any scholarship, is shared in the free parent session.`
+        : "Your exact price is shared in the free parent session.",
     },
     {
-      label: "Start date",
-      value: start ?? "To be announced",
-      icon: CalendarDays,
+      q: "What time are classes?",
+      a: "Class times are built around US after-school hours. Tell us your time zone when you register, and the batch is set to fit.",
+    },
+    {
+      q: "How big is each group?",
+      a:
+        course.batchSize <= 1
+          ? "This class is one student with the teacher."
+          : `Each group is kept to ${course.batchSize} students.`,
+    },
+    {
+      q: "Can we try a class first?",
+      a: "Yes. The free parent session includes a demo class before you enroll.",
+    },
+    {
+      q: "Does the scholarship stack with founding pricing?",
+      a: "Yes. A Scholarship Test score can come off the founding price. We confirm the combined price in the parent session.",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#f4f0e5] pt-[var(--site-header)] text-[#263238]">
-      <ScrollForDetails />
-      <div className="site-container">
-        <nav aria-label="Course navigation" className="pb-2 pt-8 sm:pt-10">
-          <Link
-            href="/courses"
-            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline"
-          >
-            All courses
-          </Link>
-        </nav>
+    <div className="cd-faq">
+      {items.map((item, index) => (
+        <details key={item.q} open={index === 0}>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
 
-        <section
-          aria-labelledby="course-title"
-          className="grid items-center gap-10 pb-16 pt-6 sm:gap-14 sm:pb-24 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 lg:pt-10"
-        >
-          <div className="min-w-0">
-            <h1 id="course-title" className="public-display break-words">
-              {course.title}
+const CourseDetail = ({
+  course,
+  scholarshipHref = "/diagnostic/common",
+}: {
+  course: MarketingCourse;
+  scholarshipHref?: string;
+}) => {
+  const ownTest = course.hasDiagnosticTest
+    ? `/diagnostic/${course.slug || course.publicId}`
+    : null;
+  const testHref = ownTest ?? scholarshipHref;
+  const testLabel = ownTest
+    ? "Take the diagnostic test"
+    : "Take the Scholarship Test";
+  const saveLabel = ownTest
+    ? "See where you stand on the diagnostic test →"
+    : "Save up to 25% with the Scholarship Test →";
+  const start = formatCourseDate(course.startDate);
+  const groups = topicGroups(course.topics);
+  const chips = (course.pricing?.included ?? []).slice(0, 3);
+
+  return (
+    <div className="cd-page">
+      <div className="site-container">
+        <section className="cd-hero" aria-labelledby="course-title">
+          <div>
+            <p className="sk-kick">
+              Live online
+              {start ? ` · ${start}` : ""}
+            </p>
+            <h1 id="course-title">
+              {course.title.includes(" ") ? (
+                <>
+                  {course.title.slice(0, course.title.lastIndexOf(" "))}{" "}
+                  <em>
+                    {course.title.slice(course.title.lastIndexOf(" ") + 1)}.
+                  </em>
+                </>
+              ) : (
+                <em>{course.title}</em>
+              )}
             </h1>
             {courseBlurb(course) ? (
-              <p className="public-lead mt-6 max-w-2xl break-words">
-                {courseBlurb(course)}
-              </p>
+              <p className="cd-lede">{courseBlurb(course)}</p>
             ) : null}
-            <div className="mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
-              {course.hasDiagnosticTest ? (
-                <Link
-                  href={testHref}
-                  className="public-button public-button--orange"
-                >
-                  Take the free diagnostic
-                </Link>
-              ) : null}
+            {course.pricing && course.pricing.badges.length > 0 ? (
+              <ul className="cd-tags">
+                {course.pricing.badges.map((badge, index) => (
+                  <li
+                    key={badge}
+                    className={index === 0 ? "is-dark" : undefined}
+                  >
+                    {index === 0 ? `★ ${badge}` : badge}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {course.pricing ? (
+              <div className="cd-price">
+                <div>
+                  <small>Starting at</small>
+                  <s>{formatDollars(course.pricing.listPrice)}</s>
+                </div>
+                <b>{formatDollars(course.pricing.foundingPrice)}</b>
+                <span>
+                  /month
+                  {course.pricing.priceNote
+                    ? ` · ${course.pricing.priceNote}`
+                    : ""}
+                </span>
+              </div>
+            ) : null}
+            <Link className="cd-save" href={testHref}>
+              {saveLabel}
+            </Link>
+            <div className="cd-ctas">
               <Link
-                href={customizeHref}
-                className="public-button public-button--outline public-button--compact"
+                href={testHref}
+                className="public-button public-button--orange"
               >
-                Ask for a private class
+                {testLabel} <span aria-hidden="true">→</span>
               </Link>
+              <BookDemoButton className="public-button public-button--outline">
+                Book a free parent call
+              </BookDemoButton>
             </div>
           </div>
-
-          <div className="relative mx-auto w-full max-w-xl rounded-[2rem] bg-[#c9e0f2] p-5 pt-14 sm:rounded-[3rem] sm:p-7 sm:pt-16">
-            <span
-              aria-hidden="true"
-              className="absolute left-7 top-3 -rotate-12 text-3xl font-semibold sm:left-10 sm:top-4 sm:text-4xl"
-            >
-              x² + y²
-            </span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 90 90"
-              fill="none"
-              className="absolute right-6 top-3 size-16 rotate-12 text-[#263238] sm:size-20"
-            >
-              <path
-                d="m45 7 5 24 23-12-14 21 24 5-24 6 14 22-23-13-5 24-6-24-22 13 13-22-24-6 24-5-13-21 22 12 6-24Z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <div className="relative aspect-[5/4] overflow-hidden rounded-[1.5rem] sm:rounded-[2rem]">
-              <Image
-                src="/assets/learning/mathematics.svg"
-                alt=""
-                fill
-                sizes="(max-width: 1023px) 90vw, 42vw"
-                className="bg-[#fffdf8] object-contain p-4"
-                priority
-              />
-            </div>
-            <div className="relative mx-auto -mt-7 flex w-fit max-w-full -rotate-3 items-center gap-3 rounded-2xl border border-[#263238]/10 bg-[#d6e59a] px-5 py-4 shadow-[0_4px_0_#263238] sm:px-6">
-              <BookOpen size={23} aria-hidden="true" className="shrink-0" />
-              <p className="text-sm font-semibold sm:text-base">
-                A live class with a teacher.
-              </p>
-            </div>
+          <div className="cd-art">
+            <CourseArt course={course} />
+            {course.enrolling ? (
+              <span className="cd-live">Enrolling now</span>
+            ) : null}
+            {chips.map((chip, index) => (
+              <div
+                key={chip}
+                className={
+                  index === 0
+                    ? "cd-chip cd-chip-a"
+                    : index === 1
+                      ? "cd-chip cd-chip-b"
+                      : "cd-chip cd-chip-c"
+                }
+              >
+                <div>
+                  <b>{chip}</b>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        <div
-          id="course-details"
-          className="grid scroll-mt-[calc(var(--site-header)+1.5rem)] gap-10 border-t border-[#263238]/15 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)] lg:gap-20"
-        >
-          <section aria-labelledby="course-topics" className="min-w-0">
-            <p className="public-eyebrow">Course content</p>
-            <h2 id="course-topics" className="public-title mt-3">
-              What this course covers
-            </h2>
-            <p className="public-lead mt-4">The topics taught in this class.</p>
-            {course.topics.length > 0 ? (
-              <ol className="mt-8 space-y-3 sm:mt-10">
-                {course.topics.map((topic, index) => (
-                  <li
-                    key={`${topic}-${index}`}
-                    className="flex items-start gap-4 rounded-2xl bg-[#fffdf7] p-5 sm:gap-5 sm:p-6"
-                  >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#f9d8c0] text-sm font-bold">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="min-w-0 break-words pt-1.5 text-base font-medium leading-relaxed sm:text-lg">
-                      {topic}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <div className="public-empty-state mt-8">
-                Topics for this course have not been added yet.
-              </div>
-            )}
-          </section>
-
-          <aside
-            aria-labelledby="course-facts"
-            className="h-fit rounded-[2rem] bg-[#d6e59a] p-7 sm:p-9 lg:sticky lg:top-[calc(var(--site-header)+1.5rem)]"
-          >
-            <p className="public-eyebrow">The essentials</p>
-            <h2
-              id="course-facts"
-              className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"
-            >
-              At a glance
-            </h2>
-            {course.pricing ? (
-              <div className="mt-6">
-                <p className="text-sm text-[#263238]/75">Starting at</p>
-                <p className="mt-1 text-3xl font-semibold tracking-tight">
-                  <span className="mr-2 text-lg text-[#263238]/45 line-through">
-                    {formatDollars(course.pricing.listPrice)}
-                  </span>
-                  {formatDollars(course.pricing.foundingPrice)}
-                  <span className="text-base font-medium">/month</span>
-                </p>
-                <p className="mt-2 text-sm text-[#263238]/75">
-                  {pricingSummary(course.pricing)}
-                </p>
-              </div>
+        <div className="cd-zone">
+          <div>
+            <b>Class times built around your time zone.</b>
+            <span>
+              Tell us your preferred time when you register. Each batch is set
+              to fit US after-school hours.
+            </span>
+          </div>
+          <div className="cd-zone-pills">
+            {(course.pricing?.included ?? []).slice(0, 3).map((item) => (
+              <span key={item}>{item}</span>
+            ))}
+            {course.batchSize > 1 ? (
+              <span>{course.batchSize} students per group</span>
             ) : null}
-            <dl className="mt-8 divide-y divide-[#263238]/15">
-              {facts.map(({ label, value, icon: Icon }) => (
-                <div
-                  key={label}
-                  className="flex items-start gap-4 py-5 first:pt-0"
-                >
-                  <Icon
-                    size={22}
-                    aria-hidden="true"
-                    className="mt-1 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <dt className="text-sm text-[#263238]/75">{label}</dt>
-                    <dd className="mt-1 break-words text-lg font-semibold">
-                      {value}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-            {course.hasDiagnosticTest ? (
-              <Link
-                href={testHref}
-                className="public-button public-button--dark mt-5 w-full"
-              >
-                Take the free diagnostic
-              </Link>
-            ) : null}
-            <Link
-              href={customizeHref}
-              className="public-button public-button--outline public-button--compact public-button--paper mt-4 w-full"
-            >
-              Ask for a private class
-            </Link>
-          </aside>
+          </div>
         </div>
+
+        {groups.length > 0 ? (
+          <>
+            <div className="cd-head">
+              <h2>
+                {start
+                  ? `${monthLabel(course.startDate, 0)} onward.`
+                  : "What this course covers."}
+              </h2>
+              <p>
+                {groups.length === 1
+                  ? "The topics taught in this class."
+                  : `${course.topics.length} topics, in the order the class teaches them.`}
+              </p>
+            </div>
+            <div className="cd-road">
+              {groups.map((group, index) => (
+                <article key={group.join("|")} className="cd-month">
+                  <b>{monthLabel(course.startDate, index)}</b>
+                  <small>
+                    {group.length === 1 ? "Topic" : `${group.length} topics`}
+                  </small>
+                  <ul>
+                    {group.map((topic) => (
+                      <li key={topic}>{topic}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </>
+        ) : null}
+
+        <div className="cd-split">
+          <div className="cd-teacher">
+            <div className="cd-photo">Teacher photo</div>
+            <div>
+              <p className="sk-kick">Your teacher</p>
+              <h3>Chirag</h3>
+              <p className="cd-role">Founder &amp; Lead Math Teacher</p>
+              <div className="cd-stats">
+                {outcomeStats.map((stat) => (
+                  <div key={stat.label}>
+                    <b>{stat.value}</b>
+                    <span>{stat.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+          {course.pricing && course.pricing.included.length > 0 ? (
+            <ul className="cd-include">
+              {course.pricing.included.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <div className="cd-teacher">
+              <div>
+                <p className="sk-kick">Format</p>
+                <h3>
+                  {course.batchSize <= 1
+                    ? "One student"
+                    : `${course.batchSize} students`}
+                </h3>
+                <p className="cd-role">
+                  {start ? `Starts ${start}` : "Start date to be announced"}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="cd-head">
+          <h2>
+            Questions <em>parents ask.</em>
+          </h2>
+        </div>
+        <CourseFaq course={course} />
+
+        <section className="cd-final">
+          <div>
+            <h2>
+              {ownTest ? (
+                <>
+                  Start with the
+                  <br />
+                  <em>diagnostic test.</em>
+                </>
+              ) : (
+                <>
+                  Start with the free
+                  <br />
+                  <em>Scholarship Test.</em>
+                </>
+              )}
+            </h2>
+            <p>
+              {ownTest
+                ? `A timed check for ${course.title}, then a parent call.`
+                : "Score 85% or higher and unlock 25% off."}
+            </p>
+          </div>
+          <Link href={testHref} className="public-button public-button--orange">
+            {testLabel} <span aria-hidden="true">→</span>
+          </Link>
+        </section>
       </div>
     </div>
   );

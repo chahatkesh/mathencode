@@ -205,7 +205,7 @@ function FeaturedCourse({
             href={diagnosticHref}
             className="public-button public-button--orange public-button--compact"
           >
-            Free diagnostic →
+            Scholarship Test →
           </Link>
         </div>
       </div>
@@ -327,8 +327,8 @@ export function CourseGuidance({
         <Title id={titleId}>Not sure which course fits?</Title>
         <span>
           {demoFallback
-            ? "The free diagnostic is not open right now. Book a demo and we will help you choose a course."
-            : "A free MCQ diagnostic shows the level and recommends the right one."}
+            ? "The Scholarship Test is not open right now. Book a demo and we will help you choose a course."
+            : "The Scholarship Test shows the level and recommends the right course."}
         </span>
       </div>
       {demoFallback ? (
@@ -340,7 +340,7 @@ export function CourseGuidance({
           href={href ?? "/courses#diagnostic"}
           className="public-button public-button--dark public-button--compact"
         >
-          Take the free diagnostic <span aria-hidden="true">→</span>
+          Take the Scholarship Test <span aria-hidden="true">→</span>
         </Link>
       )}
     </aside>

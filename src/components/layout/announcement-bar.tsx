@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-const AnnouncementBar = () => {
+const AnnouncementBar = ({
+  href = "/diagnostic/common",
+}: {
+  href?: string;
+}) => {
   return (
     <div className="announce-bar" role="region" aria-label="Enrollment">
       <p className="announce-line">
@@ -17,7 +21,7 @@ const AnnouncementBar = () => {
         <span className="announce-sep" aria-hidden="true">
           ·
         </span>
-        <Link href="/course/ap-calculus-ab" className="announce-cta">
+        <Link href={href} className="announce-cta">
           Reserve Your Seat <span aria-hidden="true">→</span>
         </Link>
       </p>

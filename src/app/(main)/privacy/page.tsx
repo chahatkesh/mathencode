@@ -12,14 +12,14 @@ const sections = [
     paragraphs: [
       "When you book a demo, we ask for your name, email, phone number, and an optional note about the course or topic.",
       "When you request one-on-one mentorship, we ask for your name, email, mobile number, country, what you want to learn, and what you are hoping for.",
-      "When a student takes a diagnostic test, we ask for the student’s name, email, phone number, and country. We also store the answers, the score, and how long the test took.",
+      "When a student takes the Scholarship Test, or a diagnostic test on a course page, we ask for the student’s name, email, phone number, and country. We also store the answers, the score, and how long the test took.",
       "When you apply to teach, we ask for your name, email, phone number, the subject you teach, and a note about your teaching.",
     ],
   },
   {
     title: "Information stored on your device",
     paragraphs: [
-      "While a diagnostic test is open, the answers stay in that browser until you submit the test or leave the page.",
+      "While a test is open, the answers stay in that browser until you submit the test or leave the page.",
       "We do not use advertising or analytics cookies. People who sign in to the admin area get a session cookie so they stay signed in.",
     ],
   },

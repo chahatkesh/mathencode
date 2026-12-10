@@ -11,6 +11,6 @@ export default function Image() {
     eyebrow: "AP courses",
     title: "Courses for AP preparation",
     description: COURSES_DESCRIPTION,
-    detail: "Free diagnostic if you are unsure",
+    detail: "Scholarship Test if you are unsure",
   });
 }

@@ -210,7 +210,7 @@ export default function About({
                         href={diagnosticHref}
                         className="journey-node"
                         style={step.node}
-                        aria-label={`Step ${step.n}, free diagnostic`}
+                        aria-label={`Step ${step.n}, Scholarship Test`}
                       >
                         {step.n}
                       </Link>
@@ -241,8 +241,7 @@ export default function About({
                 you&apos;re sure.
               </p>
               <Link className="journey-cta" href={diagnosticHref}>
-                Start step 1: free Scholarship Test{" "}
-                <span aria-hidden="true">→</span>
+                Start step 1: Scholarship Test <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -262,15 +261,15 @@ export default function About({
             <p className="me-lede">
               We&apos;re a small team of math teachers who believe a strong
               score comes from <b>real understanding</b>. We teach live, in
-              small groups, and plan every student&apos;s path from a free
-              diagnostic to exam day.
+              small groups, and plan every student&apos;s path from the
+              Scholarship Test to exam day.
             </p>
             <div className="me-ctas">
               <Link
                 href={diagnosticHref}
                 className="public-button public-button--orange"
               >
-                Take the free diagnostic <span aria-hidden="true">→</span>
+                Take the Scholarship Test <span aria-hidden="true">→</span>
               </Link>
               <Link
                 href="/#join"

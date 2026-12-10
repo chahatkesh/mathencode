@@ -115,7 +115,7 @@ export default function ScholarshipRewards({
             className="public-button public-button--orange"
             href={diagnosticHref}
           >
-            Take the free Scholarship Test <span aria-hidden="true">→</span>
+            Take the Scholarship Test <span aria-hidden="true">→</span>
           </Link>
         </div>
       </div>

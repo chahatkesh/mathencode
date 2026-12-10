@@ -31,7 +31,7 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
               href={diagnosticHref}
               className="public-button public-button--orange"
             >
-              Take the free diagnostic <span aria-hidden="true">→</span>
+              Take the Scholarship Test <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="#courses"

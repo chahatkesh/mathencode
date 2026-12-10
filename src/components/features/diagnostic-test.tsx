@@ -3,21 +3,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Check,
-  Clock3,
-  Flag,
-  ListChecks,
-  Loader2,
-  Lock,
-  Maximize,
-  Minus,
-  X,
-} from "lucide-react";
+import { Check, Clock3, Flag, Loader2, Maximize, Minus, X } from "lucide-react";
 import "~/styles/public-learning.css";
-import { COUNTRY_CODES, findCountryByName } from "~/data/countries";
-import { formatClock, formatDuration } from "~/lib/duration";
-import { instructionPoints } from "~/lib/instruction-points";
+import "~/styles/scholarship.css";
+import { BookDemoButton } from "~/components/layout/book-demo-button";
+import {
+  ReadinessReport,
+  SamplePractice,
+  FlowSteps,
+  ScholarshipLanding,
+  TestReady,
+} from "~/components/features/scholarship-screens";
+import { firstName, type ScholarshipOffer } from "~/lib/scholarship";
+import { COUNTRY_CODES } from "~/data/countries";
+import { formatClock } from "~/lib/duration";
 import { studentContactError } from "~/lib/validations";
 import { normalizePhoneInput } from "~/lib/phone-input";
 import type {
@@ -36,7 +35,18 @@ export type DiagnosticContext = {
   submitPath: string;
 };
 
-type Phase = "intro" | "question" | "review" | "result";
+type Phase = "register" | "ready" | "samples" | "question" | "result";
+
+function testUnavailable(mode: "scholarship" | "course", message?: string) {
+  const fallback =
+    mode === "scholarship"
+      ? "This Scholarship Test is not available."
+      : "This diagnostic test is not available.";
+  if (!message || message === "This diagnostic test is not available.") {
+    return fallback;
+  }
+  return message;
+}
 
 function storageKey(key: string) {
   return `mathencode-diagnostic-${key}`;
@@ -55,7 +65,7 @@ function readSaved(key: string) {
 }
 
 function isSessionPhase(phase: Phase) {
-  return phase === "question" || phase === "review";
+  return phase === "question";
 }
 
 function scoreStorageKey(key: string) {
@@ -139,12 +149,14 @@ function QuestionMap({
   flagged,
   currentIndex,
   onJump,
+  footer,
 }: {
   questions: DiagnosticQuestionPublic[];
   answers: Record<string, number | null>;
   flagged: Record<string, boolean>;
   currentIndex: number | null;
   onJump: (index: number) => void;
+  footer?: React.ReactNode;
 }) {
   return (
     <nav
@@ -153,10 +165,7 @@ function QuestionMap({
       aria-label="Questions"
     >
       <div>
-        <h2 className="diagnostic-qnav-title">Questions</h2>
-        <p className="diagnostic-qnav-note">
-          Tap a number to open that question.
-        </p>
+        <h2 className="diagnostic-qnav-title">Your questions</h2>
       </div>
       <div className="diagnostic-qnav-grid">
         {questions.map((item, itemIndex) => {
@@ -216,40 +225,8 @@ function QuestionMap({
           Not yet
         </li>
       </ul>
+      {footer}
     </nav>
-  );
-}
-
-function ReportPreview({
-  questions,
-  answers,
-}: {
-  questions: DiagnosticQuestionPublic[];
-  answers: Record<string, number | null>;
-}) {
-  return (
-    <div className="diagnostic-report">
-      <h2 className="diagnostic-heading">Full report</h2>
-      {questions.map((item, itemIndex) => {
-        const selected = answers[item.id];
-        return (
-          <article key={item.id} className="diagnostic-report-item">
-            <p className="public-eyebrow">Question {itemIndex + 1}</p>
-            <h3>{item.prompt}</h3>
-            <p className="diagnostic-muted mt-3">
-              {typeof selected === "number"
-                ? item.options[selected]
-                : "Not answered"}
-            </p>
-            <div className="diagnostic-report-lines">
-              <span />
-              <span />
-              <span />
-            </div>
-          </article>
-        );
-      })}
-    </div>
   );
 }
 
@@ -350,13 +327,25 @@ function AnswerReport({ questions }: { questions: DiagnosticAnswerReview[] }) {
 export default function DiagnosticTest({
   context,
   test: initialTest,
+  mode = "course",
+  offer = null,
 }: {
   context: DiagnosticContext;
   test: DiagnosticTestPublic;
+  mode?: "scholarship" | "course";
+  offer?: ScholarshipOffer | null;
 }) {
   const shellRef = useRef<HTMLDivElement>(null);
   const enteredAt = useRef(0);
-  const [phase, setPhase] = useState<Phase>("intro");
+  const [phase, setPhase] = useState<Phase>(
+    mode === "scholarship" ? "register" : "ready",
+  );
+  const [agreed, setAgreed] = useState(false);
+  const [checks, setChecks] = useState({
+    quiet: false,
+    paper: false,
+    own: false,
+  });
   const [paused, setPaused] = useState(false);
   const [test, setTest] = useState(initialTest);
   const [attemptToken, setAttemptToken] = useState<string | null>(null);
@@ -374,7 +363,6 @@ export default function DiagnosticTest({
   const [formError, setFormError] = useState("");
   const [result, setResult] = useState<DiagnosticResult | null>(null);
   const [report, setReport] = useState<DiagnosticAnswerReview[] | null>(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [studentName, setStudentName] = useState("");
   const [studentEmail, setStudentEmail] = useState("");
   const [countryName, setCountryName] = useState("");
@@ -398,22 +386,11 @@ export default function DiagnosticTest({
   }, [context.storageKey]);
 
   useEffect(() => {
-    if (!detailsOpen || report) return;
-    document.getElementById("diagnostic-report-form")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  }, [detailsOpen, report]);
-
-  useEffect(() => {
     if (!report) return;
     document.getElementById("diagnostic-report-title")?.focus();
   }, [report]);
 
   const question = test.questions[index];
-  const answeredCount = test.questions.filter(
-    (item) => typeof answers[item.id] === "number",
-  ).length;
   const inSession = isSessionPhase(phase) || starting;
 
   const countryMatches = useMemo(() => {
@@ -451,7 +428,7 @@ export default function DiagnosticTest({
 
   useEffect(() => {
     if (!startedAt || !test.timeLimitMinutes) return;
-    if (phase !== "question" && phase !== "review") return;
+    if (phase !== "question") return;
     const end =
       new Date(startedAt).getTime() + test.timeLimitMinutes * 60 * 1000;
     function tick(fromInterval: boolean) {
@@ -468,7 +445,7 @@ export default function DiagnosticTest({
   }, [phase, startedAt, test.timeLimitMinutes]);
 
   useEffect(() => {
-    if (phase !== "question" && phase !== "review") return;
+    if (phase !== "question") return;
     sessionStorage.setItem(
       storageKey(context.storageKey),
       JSON.stringify(answers),
@@ -542,7 +519,7 @@ export default function DiagnosticTest({
         };
       };
       if (!response.ok || !body.success || !body.data) {
-        setError(body.message || "This diagnostic test is not available.");
+        setError(testUnavailable(mode, body.message));
         return false;
       }
       const nextTest = body.data.test;
@@ -566,7 +543,7 @@ export default function DiagnosticTest({
       autoSubmitted.current = false;
       setIndex(0);
       if (nextTest.questions.length === 0) {
-        setError("This diagnostic test is not available.");
+        setError(testUnavailable(mode));
         return false;
       }
       sessionStorage.removeItem(scoreStorageKey(context.storageKey));
@@ -649,10 +626,10 @@ export default function DiagnosticTest({
       );
       setResult(body.data);
       setReport(null);
-      setDetailsOpen(false);
       setPaused(false);
       setPhase("result");
       await leaveFullscreen();
+      if (mode === "scholarship") await persistContact();
     } catch (submitError) {
       console.error("Error submitting diagnostic test:", submitError);
       autoSubmitted.current = false;
@@ -663,9 +640,8 @@ export default function DiagnosticTest({
     }
   }
 
-  async function unlockReport(event: React.FormEvent) {
-    event.preventDefault();
-    if (!attemptToken || submitting || report) return;
+  async function persistContact() {
+    if (!attemptToken || report) return;
     const contactError = studentContactError({
       studentName,
       email: studentEmail,
@@ -677,7 +653,6 @@ export default function DiagnosticTest({
       setFormError(contactError);
       return;
     }
-    setSubmitting(true);
     setFormError("");
     try {
       const response = await fetch(context.submitPath, {
@@ -708,10 +683,39 @@ export default function DiagnosticTest({
       }
       setResult(body.data);
       setReport(body.data.questions);
-      setDetailsOpen(false);
     } catch (unlockError) {
       console.error("Error opening diagnostic report:", unlockError);
       setFormError("Could not open the report. Try again.");
+    }
+  }
+
+  function continueRegistration(event: React.FormEvent) {
+    event.preventDefault();
+    if (!agreed) {
+      setFormError("Agree to the privacy policy to continue.");
+      return;
+    }
+    const contactError = studentContactError({
+      studentName,
+      email: studentEmail,
+      country: countryName,
+      countryCode,
+      contactNumber,
+    });
+    if (contactError) {
+      setFormError(contactError);
+      return;
+    }
+    setFormError("");
+    setPhase("ready");
+  }
+
+  async function unlockReport(event: React.FormEvent) {
+    event.preventDefault();
+    if (!attemptToken || submitting || report) return;
+    setSubmitting(true);
+    try {
+      await persistContact();
     } finally {
       setSubmitting(false);
     }
@@ -765,69 +769,64 @@ export default function DiagnosticTest({
     }
   }
 
-  function restart() {
-    sessionStorage.removeItem(scoreStorageKey(context.storageKey));
-    setResult(null);
-    setReport(null);
-    setDetailsOpen(false);
-    setAttemptToken(null);
-    setStartedAt(null);
-    setAnswers({});
-    setFlagged({});
-    setIndex(0);
-    setFormError("");
-    setPhase("intro");
-  }
-
   const shellClass = inSession
-    ? "diagnostic-shell diagnostic-shell--active"
+    ? "diagnostic-shell diagnostic-shell--active sk-session"
     : "diagnostic-shell";
-  const wideSession = phase === "question" || phase === "review";
   const questionFlagged = Boolean(question && flagged[question.id]);
-  const instructions = instructionPoints(test.instructions);
+  const progress =
+    test.questions.length > 0 ? ((index + 1) / test.questions.length) * 100 : 0;
+  const who = [
+    firstName(studentName),
+    offer?.courseTitle ??
+      (mode === "scholarship" ? "Scholarship Test" : context.title),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div ref={shellRef} className={shellClass}>
       {inSession ? (
-        <header className="diagnostic-session-header">
-          <div className="diagnostic-brand">
-            <Image
-              src="/logo_color.svg"
-              alt=""
-              width={28}
-              height={28}
-              unoptimized
-              className="h-7 w-auto shrink-0"
-            />
-            <span>
-              Math<span className="diagnostic-brand-accent">Encode</span>
-            </span>
-          </div>
-          {(phase === "question" || phase === "review") &&
-          remainingSeconds !== null ? (
-            <div
-              className={`diagnostic-timer ${remainingSeconds <= 60 ? "diagnostic-timer--urgent" : ""}`}
-              role="timer"
-              aria-label="Time remaining"
-              aria-live="polite"
-            >
-              <Clock3 size={17} aria-hidden="true" />
-              {formatClock(remainingSeconds)}
+        <header className="sk-session-bar">
+          <div className="site-container diagnostic-session-header">
+            <div className="diagnostic-brand">
+              <Image
+                src="/logo_color.svg"
+                alt=""
+                width={28}
+                height={28}
+                unoptimized
+                className="h-7 w-auto shrink-0"
+              />
+              <span>
+                Math<span className="diagnostic-brand-accent">Encode</span>
+              </span>
             </div>
-          ) : null}
+            {remainingSeconds !== null ? (
+              <div
+                className={`sk-timer ${remainingSeconds <= 60 ? "is-urgent" : ""}`}
+                role="timer"
+                aria-label="Time remaining"
+                aria-live="polite"
+              >
+                <Clock3 size={16} aria-hidden="true" />
+                {formatClock(remainingSeconds)}
+                <small>left</small>
+              </div>
+            ) : null}
+            <span className="sk-who">{who}</span>
+          </div>
         </header>
+      ) : null}
+      {inSession && test.questions.length > 0 ? (
+        <div className="sk-progress" aria-hidden="true">
+          <i style={{ width: `${progress}%` }} />
+        </div>
       ) : null}
       <div
         className={
           inSession
-            ? wideSession
-              ? "diagnostic-session-content diagnostic-session-content--wide"
-              : "diagnostic-session-content"
-            : `site-container public-section${
-                !paused && !starting && phase === "intro"
-                  ? "diagnostic-intro-page"
-                  : ""
-              }`
+            ? "diagnostic-session-content diagnostic-session-content--wide"
+            : "site-container sk-page"
         }
       >
         {paused && inSession ? (
@@ -865,7 +864,7 @@ export default function DiagnosticTest({
           </section>
         ) : null}
 
-        {!paused && starting && phase === "intro" ? (
+        {!paused && starting && phase === "ready" ? (
           <section
             aria-live="polite"
             className="diagnostic-card diagnostic-pause"
@@ -878,224 +877,259 @@ export default function DiagnosticTest({
           </section>
         ) : null}
 
-        {!paused && !starting && phase === "intro" ? (
-          <section
-            aria-labelledby="diagnostic-intro-title"
-            className="diagnostic-intro"
+        {!paused &&
+        !starting &&
+        phase === "register" &&
+        mode === "scholarship" ? (
+          <ScholarshipLanding
+            offer={offer}
+            minutes={test.timeLimitMinutes}
+            questionCount={test.questions.length}
+            preview={test.questions[0] ?? null}
+            closesLabel={offer?.startLabel ?? null}
           >
-            <div className="diagnostic-intro-copy">
-              <p className="public-eyebrow">Free diagnostic</p>
-              <h1
-                id="diagnostic-intro-title"
-                className="diagnostic-intro-title"
-              >
-                {test.title}
-              </h1>
-              {instructions.length > 0 ? (
-                <div className="diagnostic-brief">
-                  <h2>Instructions</h2>
-                  <ul className="diagnostic-instructions">
-                    {instructions.map((point, index) => (
-                      <li key={`${index}-${point}`}>{point}</li>
-                    ))}
-                  </ul>
+            <form
+              className="sk-card"
+              onSubmit={continueRegistration}
+              noValidate
+            >
+              <p className="sk-badge">Takes 1 minute</p>
+              <FlowSteps step="register" />
+              <h2>Register for the test</h2>
+              <p className="sk-sub">
+                Your Readiness Report is saved with the parent email below.
+              </p>
+              <p className="sk-group">Student</p>
+              <div className="sk-row">
+                <label className="diagnostic-label" htmlFor="student-name">
+                  Full name
+                  <input
+                    id="student-name"
+                    value={studentName}
+                    onChange={(event) => setStudentName(event.target.value)}
+                    className="diagnostic-input"
+                    autoComplete="name"
+                    placeholder="e.g. Alex Carter"
+                    required
+                  />
+                </label>
+                <div className="relative">
+                  <label className="diagnostic-label" htmlFor="student-country">
+                    Country
+                    <input
+                      id="student-country"
+                      value={countryOpen ? countryQuery : countryName}
+                      onChange={(event) => {
+                        setCountryQuery(event.target.value);
+                        setCountryName("");
+                        setCountryCode("");
+                        setCountryOpen(true);
+                      }}
+                      onFocus={() => {
+                        setCountryQuery(countryName);
+                        setCountryOpen(true);
+                      }}
+                      onBlur={() => {
+                        window.setTimeout(() => setCountryOpen(false), 150);
+                      }}
+                      className="diagnostic-input"
+                      autoComplete="country-name"
+                      placeholder="Select"
+                      required
+                    />
+                  </label>
+                  {countryOpen ? (
+                    <ul className="diagnostic-country-menu">
+                      {countryMatches.length === 0 ? (
+                        <li className="diagnostic-muted px-4 py-3">
+                          No matching country
+                        </li>
+                      ) : (
+                        countryMatches.map((country) => (
+                          <li key={`${country.country}-${country.name}`}>
+                            <button
+                              type="button"
+                              className="diagnostic-country-option"
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => {
+                                setCountryName(country.name);
+                                setCountryCode(country.code);
+                                setCountryQuery(country.name);
+                                setCountryOpen(false);
+                              }}
+                            >
+                              <span>
+                                {country.flag} {country.name}
+                              </span>
+                              <span className="diagnostic-muted shrink-0">
+                                {country.code}
+                              </span>
+                            </button>
+                          </li>
+                        ))
+                      )}
+                    </ul>
+                  ) : null}
                 </div>
-              ) : null}
-              <div className="diagnostic-facts">
-                <span className="public-pill">
-                  <ListChecks size={18} aria-hidden="true" />
-                  {test.questions.length}{" "}
-                  {test.questions.length === 1 ? "question" : "questions"}
+              </div>
+              <p className="sk-group">Parent</p>
+              <div className="sk-row">
+                <label className="diagnostic-label" htmlFor="student-email">
+                  Parent email
+                  <input
+                    id="student-email"
+                    type="email"
+                    value={studentEmail}
+                    onChange={(event) => setStudentEmail(event.target.value)}
+                    className="diagnostic-input"
+                    autoComplete="email"
+                    placeholder="name@email.com"
+                    required
+                  />
+                </label>
+                <label className="diagnostic-label" htmlFor="student-phone">
+                  Phone / WhatsApp
+                  <div className="diagnostic-phone">
+                    <span className="diagnostic-country-code">
+                      {countryCode || "+"}
+                    </span>
+                    <input
+                      id="student-phone"
+                      type="tel"
+                      value={contactNumber}
+                      onChange={(event) =>
+                        setContactNumber(
+                          normalizePhoneInput(event.target.value),
+                        )
+                      }
+                      className="diagnostic-input"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      placeholder="Phone number"
+                      required
+                    />
+                  </div>
+                </label>
+              </div>
+              <label className="sk-consent">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(event) => setAgreed(event.target.checked)}
+                />
+                <span>
+                  I&apos;m the parent or guardian, or I have their permission,
+                  and I agree to the <Link href="/privacy">privacy policy</Link>
+                  .
                 </span>
-                {test.timeLimitMinutes ? (
-                  <span className="public-pill">
-                    <Clock3 size={18} aria-hidden="true" />
-                    {test.timeLimitMinutes} minute
-                    {test.timeLimitMinutes === 1 ? "" : "s"}
-                  </span>
-                ) : null}
-              </div>
-              <ol className="diagnostic-steps" aria-label="Test steps">
-                <li>
-                  <span>01</span>The questions
-                </li>
-                <li>
-                  <span>02</span>Your score
-                </li>
-                <li>
-                  <span>03</span>Full report
-                </li>
-              </ol>
-              {test.questions.length === 0 ? (
-                <p className="diagnostic-muted mt-4">
-                  This test has no questions available yet.
-                </p>
-              ) : null}
-            </div>
-            <div className="diagnostic-intro-art">
-              <span className="diagnostic-math-note" aria-hidden="true">
-                a² + b²
-              </span>
-              <svg
-                className="diagnostic-doodle"
-                aria-hidden="true"
-                viewBox="0 0 100 100"
-                fill="none"
-              >
-                <path
-                  d="M50 9v20m0 42v20M9 50h20m42 0h20M21 21l15 15m28 28 15 15M21 79l15-15m28-28 15-15"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="12"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                />
-              </svg>
-              <div className="diagnostic-intro-image">
-                <Image
-                  src="/assets/learning/exams.svg"
-                  alt=""
-                  fill
-                  sizes="(max-width: 1023px) 90vw, 42vw"
-                  className="bg-[#fffdf8] object-contain p-3"
-                  priority
-                />
-              </div>
-              <div className="diagnostic-art-caption">
-                <span className="diagnostic-icon-tile">
-                  <ListChecks size={26} aria-hidden="true" />
-                </span>
-                <p>
-                  A little clarity.
-                  <br />A world of possibility.
-                </p>
-              </div>
-            </div>
-            <div className="diagnostic-launch">
-              {error ? (
+              </label>
+              {formError ? (
                 <p role="alert" className="diagnostic-error">
-                  {error}
+                  {formError}
                 </p>
               ) : null}
               <button
-                type="button"
-                onClick={() => void startFromIntro()}
-                disabled={test.questions.length === 0}
+                type="submit"
                 className="public-button public-button--orange"
               >
-                Unlock Free Session
+                Continue <span aria-hidden="true">→</span>
               </button>
-            </div>
-          </section>
+              <div className="sk-alt">
+                Prefer to talk first?{" "}
+                <BookDemoButton>Book a free parent call</BookDemoButton>
+              </div>
+            </form>
+          </ScholarshipLanding>
+        ) : null}
+
+        {!paused && !starting && phase === "ready" ? (
+          <TestReady
+            mode={mode}
+            offer={offer}
+            studentName={studentName}
+            minutes={test.timeLimitMinutes}
+            questionCount={test.questions.length}
+            checks={checks}
+            onToggle={(key) =>
+              setChecks((current) => ({ ...current, [key]: !current[key] }))
+            }
+            onStart={() => void startFromIntro()}
+            onSamples={
+              mode === "scholarship" ? () => setPhase("samples") : undefined
+            }
+            starting={starting}
+            error={error}
+          />
+        ) : null}
+
+        {!paused && phase === "samples" ? (
+          <SamplePractice onBack={() => setPhase("ready")} />
         ) : null}
 
         {!paused && phase === "question" && question ? (
-          <div className="diagnostic-workbench">
-            <section aria-labelledby="diagnostic-question-title">
-              <div className="diagnostic-question-status">
+          <div className="sk-work">
+            <section
+              className="sk-question"
+              aria-labelledby="diagnostic-question-title"
+            >
+              <div className="sk-qhead">
                 <span>
                   Question {index + 1} of {test.questions.length}
                 </span>
-                <span>
-                  {answeredCount} of {test.questions.length} answered
-                </span>
-              </div>
-              <div className="diagnostic-card diagnostic-question-card">
-                <div className="diagnostic-question-tools">
-                  <p className="public-eyebrow">Choose one answer</p>
-                  <button
-                    type="button"
-                    className={
-                      questionFlagged
-                        ? "diagnostic-flag diagnostic-flag--on"
-                        : "diagnostic-flag"
-                    }
-                    aria-pressed={questionFlagged}
-                    onClick={toggleFlag}
-                  >
-                    <Flag size={15} aria-hidden="true" />
-                    {questionFlagged ? "Flagged" : "Flag"}
-                  </button>
-                </div>
-                <h1
-                  id="diagnostic-question-title"
-                  className="diagnostic-question-heading mt-4"
+                <button
+                  type="button"
+                  className={questionFlagged ? "sk-flag is-on" : "sk-flag"}
+                  aria-pressed={questionFlagged}
+                  onClick={toggleFlag}
                 >
-                  {question.prompt}
-                </h1>
-                <div
-                  className="mt-7 space-y-3"
-                  role="radiogroup"
-                  aria-label="Answer options"
-                >
-                  {question.options.map((option, optionIndex) => {
-                    const selected = answers[question.id] === optionIndex;
-                    return (
-                      <button
-                        key={optionIndex}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => selectAnswer(optionIndex)}
-                        className={`diagnostic-option ${selected ? "diagnostic-option--selected" : ""}`}
-                      >
-                        <span className="diagnostic-option-letter">
-                          {String.fromCharCode(65 + optionIndex)}
-                        </span>
-                        <span className="diagnostic-option-text">{option}</span>
-                        {selected ? (
-                          <Check
-                            size={19}
-                            aria-hidden="true"
-                            className="mt-1 shrink-0"
-                          />
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
+                  <Flag size={14} aria-hidden="true" />
+                  {questionFlagged ? "Flagged" : "Flag for review"}
+                </button>
               </div>
-              <nav
-                aria-label="Question navigation"
-                className="diagnostic-navigation"
+              <h1 id="diagnostic-question-title" className="sk-prompt">
+                {question.prompt}
+              </h1>
+              <div
+                className="sk-options"
+                role="radiogroup"
+                aria-label="Answer options"
               >
+                {question.options.map((option, optionIndex) => {
+                  const selected = answers[question.id] === optionIndex;
+                  return (
+                    <button
+                      key={optionIndex}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => selectAnswer(optionIndex)}
+                      className={selected ? "sk-option is-on" : "sk-option"}
+                    >
+                      <i>{String.fromCharCode(65 + optionIndex)}</i>
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              <nav className="sk-qnav" aria-label="Question navigation">
                 <button
                   type="button"
                   onClick={() => openQuestion(Math.max(0, index - 1))}
                   disabled={index === 0}
                   className="public-button public-button--outline"
                 >
-                  Previous
+                  ← Previous
                 </button>
-                {index === test.questions.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhase("review");
-                      shellRef.current?.scrollTo({ top: 0 });
-                    }}
-                    className="public-button public-button--orange"
-                  >
-                    Review answers
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openQuestion(
-                        Math.min(test.questions.length - 1, index + 1),
-                      )
-                    }
-                    className="public-button public-button--orange"
-                  >
-                    Next
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openQuestion(Math.min(test.questions.length - 1, index + 1))
+                  }
+                  disabled={index === test.questions.length - 1}
+                  className="public-button public-button--dark"
+                >
+                  Next →
+                </button>
               </nav>
             </section>
             <QuestionMap
@@ -1104,236 +1138,56 @@ export default function DiagnosticTest({
               flagged={flagged}
               currentIndex={index}
               onJump={openQuestion}
+              footer={
+                <>
+                  {formError ? (
+                    <p role="alert" className="diagnostic-error">
+                      {formError}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void submitTest()}
+                    disabled={submitting}
+                    className="public-button public-button--orange"
+                  >
+                    {submitting ? "Submitting" : "Submit test"}
+                  </button>
+                  <p className="diagnostic-muted text-center text-xs">
+                    You can submit any time. Unanswered counts as zero.
+                  </p>
+                </>
+              }
             />
           </div>
         ) : null}
 
-        {!paused && phase === "review" ? (
-          <div className="diagnostic-workbench diagnostic-workbench--review">
-            <section aria-labelledby="diagnostic-review-title">
-              <p className="public-eyebrow">Review</p>
-              <h1
-                id="diagnostic-review-title"
-                className="diagnostic-heading mt-3"
-              >
-                Submit your test
-              </h1>
-              <p className="public-lead mt-4">
-                {answeredCount} of {test.questions.length} answered. You can
-                open a question to change the answer, then submit.
-              </p>
-              <div className="mt-8 space-y-3">
-                {test.questions.map((item, itemIndex) => {
-                  const selected = answers[item.id];
-                  const isFlagged = Boolean(flagged[item.id]);
-                  const answered = typeof selected === "number";
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => openQuestion(itemIndex)}
-                      className="diagnostic-review-item"
-                    >
-                      <span
-                        className={[
-                          "diagnostic-review-number",
-                          answered ? "diagnostic-review-number--answered" : "",
-                          isFlagged ? "diagnostic-review-number--flagged" : "",
-                        ]
-                          .filter(Boolean)
-                          .join(" ")}
-                        aria-hidden="true"
-                      >
-                        {String(itemIndex + 1).padStart(2, "0")}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="public-eyebrow">
-                          Question {itemIndex + 1}
-                        </span>
-                        <span className="mt-2 block break-words font-semibold">
-                          {item.prompt}
-                        </span>
-                        <span
-                          className={`mt-2 block break-words text-sm ${answered ? "diagnostic-muted" : "diagnostic-unanswered"}`}
-                        >
-                          {typeof selected === "number"
-                            ? `${String.fromCharCode(65 + selected)}. ${item.options[selected]}`
-                            : "Not answered"}
-                          {isFlagged ? " · Flagged" : ""}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-            <aside className="diagnostic-review-side">
-              {formError ? (
-                <p role="alert" className="diagnostic-error">
-                  {formError}
-                </p>
-              ) : null}
-              <button
-                type="button"
-                onClick={() => void submitTest()}
-                disabled={submitting}
-                className="public-button public-button--orange"
-              >
-                {submitting ? (
-                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                ) : null}
-                {submitting ? "Submitting" : "Submit test"}
-              </button>
-              <QuestionMap
-                questions={test.questions}
-                answers={answers}
-                flagged={flagged}
-                currentIndex={null}
-                onJump={openQuestion}
-              />
-              <button
-                type="button"
-                onClick={() => openQuestion(index)}
-                className="public-button public-button--outline"
-              >
-                Back to questions
-              </button>
-            </aside>
-          </div>
-        ) : null}
-
         {phase === "result" && result ? (
-          <div
-            className={
-              report
-                ? "diagnostic-results diagnostic-results--open"
-                : "diagnostic-results"
-            }
-          >
-            <section
-              aria-labelledby="diagnostic-result-title"
-              className="diagnostic-card"
-            >
-              <p className="public-eyebrow">{result.courseTitle}</p>
-              <h1
-                id="diagnostic-result-title"
-                className="diagnostic-heading mt-3"
-              >
-                {result.testTitle}
-              </h1>
-              <p className="public-lead mt-4">
-                {report
-                  ? "We will follow up about this result."
-                  : "Your score is ready. The full report shows each question, the correct answer, and a short explanation."}
-                {result.durationSeconds > 0
-                  ? ` You finished in ${formatDuration(result.durationSeconds)}${
-                      result.timeLimitMinutes
-                        ? ` of ${result.timeLimitMinutes} minutes`
-                        : ""
-                    }.`
-                  : ""}
-              </p>
-              <div className="diagnostic-score">
-                <p className="diagnostic-score-value">{result.percentage}%</p>
-                <p className="public-eyebrow">Score</p>
-                <svg aria-hidden="true" viewBox="0 0 100 100" fill="none">
-                  <path
-                    d="m50 7 7 27 24-14-15 23 27 7-27 7 15 24-24-15-7 27-7-27-23 15 14-24-27-7 27-7-14-23 23 14 7-27Z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-              <dl className="diagnostic-result-facts">
-                {[
-                  ["Total questions", result.totalQuestions],
-                  ["Correct answers", result.correct],
-                  ["Incorrect answers", result.incorrect],
-                  ["Unanswered", result.unanswered],
-                ].map(([label, value]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="diagnostic-result-links">
-                <Link href="/courses" className="diagnostic-text-link">
-                  Explore courses
-                </Link>
-                <button
-                  type="button"
-                  onClick={restart}
-                  className="diagnostic-text-link"
-                >
-                  Take the test again
-                </button>
-              </div>
-            </section>
-
-            {report ? (
-              <AnswerReport questions={report} />
-            ) : (
-              <>
-                <div className="diagnostic-report-stage">
-                  <div className="diagnostic-report-preview" aria-hidden="true">
-                    <ReportPreview
-                      questions={test.questions}
-                      answers={answers}
-                    />
-                  </div>
-                  <div className="diagnostic-report-gate">
-                    <span className="diagnostic-icon-tile">
-                      <Lock size={26} aria-hidden="true" />
-                    </span>
-                    <h2 className="mt-4">Your full report is ready</h2>
-                    <p className="diagnostic-muted mt-3">
-                      See every question, the correct answer, and a short
-                      explanation.
-                    </p>
-                    {detailsOpen ? (
-                      <p className="diagnostic-muted mt-4">
-                        Add your details in the form below.
-                      </p>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setDetailsOpen(true)}
-                        className="public-button public-button--orange mt-5"
-                      >
-                        Enter your details to see the full report
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {detailsOpen ? (
+          <div>
+            <ReadinessReport
+              mode={mode}
+              result={result}
+              studentName={studentName}
+              offer={offer}
+              contact={
+                !report &&
+                (mode !== "scholarship" || !submitting || formError) ? (
                   <form
                     id="diagnostic-report-form"
                     onSubmit={unlockReport}
-                    className="diagnostic-card diagnostic-details diagnostic-report-form"
-                    aria-labelledby="diagnostic-details-title"
+                    className="sk-followup"
                     noValidate
                   >
-                    <p className="public-eyebrow">{context.title}</p>
-                    <h2
-                      id="diagnostic-details-title"
-                      className="diagnostic-heading mt-3"
-                    >
-                      Your details
-                    </h2>
-                    <p className="public-lead mt-4">
+                    <h2>Your details</h2>
+                    <p className="sk-sub">
                       Add your name, email, and phone number to open the full
                       report.
                     </p>
-                    <div className="mt-7 space-y-5">
-                      <label
-                        className="diagnostic-label"
-                        htmlFor="student-name"
-                      >
+                    <div className="mt-4 space-y-4">
+                      <label className="diagnostic-label" htmlFor="report-name">
                         Full name
                         <input
-                          id="student-name"
+                          id="report-name"
                           value={studentName}
                           onChange={(event) =>
                             setStudentName(event.target.value)
@@ -1345,11 +1199,11 @@ export default function DiagnosticTest({
                       </label>
                       <label
                         className="diagnostic-label"
-                        htmlFor="student-email"
+                        htmlFor="report-email"
                       >
                         Email
                         <input
-                          id="student-email"
+                          id="report-email"
                           type="email"
                           value={studentEmail}
                           onChange={(event) =>
@@ -1357,18 +1211,17 @@ export default function DiagnosticTest({
                           }
                           className="diagnostic-input"
                           autoComplete="email"
-                          placeholder="you@email.com"
                           required
                         />
                       </label>
                       <div className="relative">
                         <label
                           className="diagnostic-label"
-                          htmlFor="student-country"
+                          htmlFor="report-country"
                         >
                           Country
                           <input
-                            id="student-country"
+                            id="report-country"
                             value={countryOpen ? countryQuery : countryName}
                             onChange={(event) => {
                               setCountryQuery(event.target.value);
@@ -1429,7 +1282,7 @@ export default function DiagnosticTest({
                       </div>
                       <label
                         className="diagnostic-label"
-                        htmlFor="student-phone"
+                        htmlFor="report-phone"
                       >
                         Mobile number
                         <div className="diagnostic-phone">
@@ -1437,7 +1290,7 @@ export default function DiagnosticTest({
                             {countryCode || "+"}
                           </span>
                           <input
-                            id="student-phone"
+                            id="report-phone"
                             type="tel"
                             value={contactNumber}
                             onChange={(event) =>
@@ -1448,7 +1301,6 @@ export default function DiagnosticTest({
                             className="diagnostic-input"
                             inputMode="tel"
                             autoComplete="tel-national"
-                            placeholder="Phone number"
                             required
                           />
                         </div>
@@ -1461,97 +1313,58 @@ export default function DiagnosticTest({
                     ) : null}
                     <button
                       type="submit"
-                      disabled={
-                        submitting ||
-                        !studentName.trim() ||
-                        !studentEmail.trim() ||
-                        !findCountryByName(countryName) ||
-                        !contactNumber.trim()
-                      }
-                      className="public-button public-button--orange mt-7"
+                      disabled={submitting}
+                      className="public-button public-button--orange mt-5"
                     >
-                      {submitting ? (
-                        <Loader2
-                          className="size-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                      ) : null}
                       {submitting ? "Opening report" : "See full report"}
                     </button>
                   </form>
-                ) : null}
-              </>
-            )}
-
+                ) : null
+              }
+            />
+            {report ? <AnswerReport questions={report} /> : null}
             {report ? (
-              <aside className="diagnostic-query-side">
-                <form
-                  onSubmit={sendQuery}
-                  className="diagnostic-card diagnostic-query"
-                  aria-labelledby="diagnostic-query-title"
-                  noValidate
-                >
-                  <span className="diagnostic-icon-tile" aria-hidden="true">
-                    ?
-                  </span>
-                  <h2
-                    id="diagnostic-query-title"
-                    className="diagnostic-heading mt-5"
-                  >
-                    Have a question?
-                  </h2>
-                  <p className="public-lead mt-4 break-words">
-                    We will reply at {studentEmail.trim()}.
-                  </p>
-                  {querySent ? (
-                    <p role="status" className="diagnostic-query-success mt-6">
-                      <Check
-                        size={20}
-                        aria-hidden="true"
-                        className="shrink-0"
+              <form
+                onSubmit={sendQuery}
+                className="sk-followup"
+                aria-labelledby="diagnostic-query-title"
+                noValidate
+              >
+                <h2 id="diagnostic-query-title">Have a question?</h2>
+                <p className="sk-sub">
+                  We will reply at {studentEmail.trim()}.
+                </p>
+                {querySent ? (
+                  <p role="status">Your question was sent.</p>
+                ) : (
+                  <>
+                    <label className="diagnostic-label" htmlFor="query-message">
+                      Your question
+                      <textarea
+                        id="query-message"
+                        value={queryMessage}
+                        onChange={(event) =>
+                          setQueryMessage(event.target.value)
+                        }
+                        className="diagnostic-input min-h-32"
+                        required
                       />
-                      Your question was sent. We will reply at{" "}
-                      {studentEmail.trim()}.
-                    </p>
-                  ) : (
-                    <div className="mt-6 space-y-5">
-                      <label
-                        className="diagnostic-label"
-                        htmlFor="query-message"
-                      >
-                        Your question
-                        <textarea
-                          id="query-message"
-                          value={queryMessage}
-                          onChange={(event) =>
-                            setQueryMessage(event.target.value)
-                          }
-                          className="diagnostic-input min-h-32"
-                          required
-                        />
-                      </label>
-                      {queryError ? (
-                        <p role="alert" className="diagnostic-error">
-                          {queryError}
-                        </p>
-                      ) : null}
-                      <button
-                        type="submit"
-                        disabled={querySending || !queryMessage.trim()}
-                        className="public-button public-button--orange"
-                      >
-                        {querySending ? (
-                          <Loader2
-                            className="size-4 animate-spin"
-                            aria-hidden="true"
-                          />
-                        ) : null}
-                        {querySending ? "Sending" : "Send question"}
-                      </button>
-                    </div>
-                  )}
-                </form>
-              </aside>
+                    </label>
+                    {queryError ? (
+                      <p role="alert" className="diagnostic-error">
+                        {queryError}
+                      </p>
+                    ) : null}
+                    <button
+                      type="submit"
+                      disabled={querySending || !queryMessage.trim()}
+                      className="public-button public-button--orange mt-4"
+                    >
+                      {querySending ? "Sending" : "Send question"}
+                    </button>
+                  </>
+                )}
+              </form>
             ) : null}
           </div>
         ) : null}

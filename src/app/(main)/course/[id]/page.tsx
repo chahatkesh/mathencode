@@ -4,7 +4,7 @@ import CourseDetail from "~/components/features/course-detail";
 import JsonLd from "~/components/seo/json-ld";
 import { unavailableCatalog } from "~/lib/catalog-cache";
 import { listIndexableCourses } from "~/lib/courses";
-import { readPublicCourse } from "~/lib/public-reads";
+import { readHomeCatalog, readPublicCourse } from "~/lib/public-reads";
 import { courseGraph, courseMetadata, missingMetadata } from "~/lib/seo";
 
 export const revalidate = 120;
@@ -41,10 +41,17 @@ export default async function CoursePage({ params }: CoursePageProps) {
   if (result.status === "missing") notFound();
   if (result.status === "error") return unavailableCatalog();
 
+  const catalog = await readHomeCatalog();
+
   return (
     <>
       <JsonLd data={courseGraph(result.course)} />
-      <CourseDetail course={result.course} />
+      <CourseDetail
+        course={result.course}
+        scholarshipHref={
+          catalog.hasCommonTest ? "/diagnostic/common" : "/#join"
+        }
+      />
     </>
   );
 }

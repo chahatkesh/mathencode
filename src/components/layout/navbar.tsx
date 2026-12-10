@@ -34,7 +34,11 @@ function scrollOffset() {
   );
 }
 
-const Navbar = () => {
+const Navbar = ({
+  scholarshipHref = "/diagnostic/common",
+}: {
+  scholarshipHref?: string;
+}) => {
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [scrollSection, setScrollSection] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
@@ -244,7 +248,6 @@ const Navbar = () => {
   const navItems = [
     { id: "hero", label: "Home" },
     { id: "courses", label: "Courses" },
-    { id: "results", label: "Results" },
     { id: "about-us", label: "About Us" },
     { id: "testimonials", label: "Success Stories" },
     { id: "career", label: "Careers" },
@@ -254,7 +257,6 @@ const Navbar = () => {
     if (id === "career") return "/career";
     if (id === "premium") return "/premium";
     if (id === "courses") return "/#courses";
-    if (id === "results") return "/#results";
     return `/#${id}`;
   };
 
@@ -264,7 +266,7 @@ const Navbar = () => {
       data-scrolled={scrolled}
       data-hidden={!isMenuOpen && hidden ? "true" : "false"}
     >
-      <AnnouncementBar />
+      <AnnouncementBar href={scholarshipHref} />
       <nav
         aria-label="Main navigation"
         onFocusCapture={() => {
@@ -319,11 +321,11 @@ const Navbar = () => {
               Talk to us
             </Link>
             <Link
-              href="/courses#diagnostic"
+              href={scholarshipHref}
               className="public-button public-button--dark"
               onClick={closeMenu}
             >
-              Free diagnostic <span aria-hidden="true">→</span>
+              Scholarship Test <span aria-hidden="true">→</span>
             </Link>
             <button
               type="button"
@@ -364,11 +366,11 @@ const Navbar = () => {
               Talk to us
             </Link>
             <Link
-              href="/courses#diagnostic"
+              href={scholarshipHref}
               onClick={closeMenu}
               className="public-button public-button--orange"
             >
-              Take the free diagnostic
+              Scholarship Test
             </Link>
           </div>
         ) : null}

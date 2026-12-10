@@ -154,7 +154,7 @@ function OpenSeat({ href }: { href: string }) {
     <Link href={href} className="me-pin me-pin-seat">
       <Binder />
       <p>Your story could be next.</p>
-      <span>Start with the free diagnostic.</span>
+      <span>Start with the Scholarship Test.</span>
     </Link>
   );
 }
@@ -307,7 +307,7 @@ const Testimonial = ({
           href={diagnosticHref}
           className="public-button public-button--orange"
         >
-          Take the free diagnostic <span aria-hidden="true">→</span>
+          Take the Scholarship Test <span aria-hidden="true">→</span>
         </Link>
       </div>
     </section>

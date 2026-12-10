@@ -64,7 +64,7 @@ const Footer = async () => {
             <div className="footer-banner-copy">
               <h2>
                 <span>January seats are limited.</span>
-                <em>Start with a free diagnostic.</em>
+                <em>Start with the Scholarship Test.</em>
               </h2>
               <p>
                 See exactly where you stand, then talk it through with us. No
@@ -75,7 +75,7 @@ const Footer = async () => {
               href={diagnosticHref}
               className="public-button public-button--paper"
             >
-              Take the free diagnostic
+              Take the Scholarship Test
             </Link>
           </div>
         </div>
@@ -121,7 +121,7 @@ const Footer = async () => {
                   <Link href="/courses">Courses</Link>
                 </li>
                 <li>
-                  <Link href="/courses#diagnostic">Free diagnostic</Link>
+                  <Link href={diagnosticHref}>Scholarship Test</Link>
                 </li>
                 <li>
                   <Link href="/premium">Private classes</Link>

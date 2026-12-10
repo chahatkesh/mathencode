@@ -6,7 +6,7 @@ import {
   readDiagnosticPage,
 } from "~/lib/public-reads";
 
-export const alt = "Free MathEncode diagnostic test";
+export const alt = "MathEncode Scholarship Test";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const runtime = "nodejs";
@@ -27,13 +27,13 @@ export default async function Image({
     const result = await readCommonDiagnosticPage();
     if (result.status !== "ok") {
       return renderOgImage({
-        eyebrow: "Free diagnostic",
+        eyebrow: "Scholarship Test",
         title: "Test unavailable",
-        description: "This MathEncode diagnostic could not be loaded.",
+        description: "This MathEncode Scholarship Test could not be loaded.",
       });
     }
     return renderOgImage({
-      eyebrow: "Free diagnostic",
+      eyebrow: "Scholarship Test",
       title: result.test.title,
       description: diagnosticSummary(
         result.test.instructions,
@@ -46,14 +46,14 @@ export default async function Image({
   const result = await readDiagnosticPage(id);
   if (result.status !== "ok") {
     return renderOgImage({
-      eyebrow: "Free diagnostic",
+      eyebrow: "Diagnostic test",
       title: "Test unavailable",
-      description: "This MathEncode diagnostic could not be loaded.",
+      description: "This MathEncode diagnostic test could not be loaded.",
     });
   }
 
   return renderOgImage({
-    eyebrow: "Free diagnostic",
+    eyebrow: "Diagnostic test",
     title: result.test.title,
     description: diagnosticSummary(
       result.test.instructions,
