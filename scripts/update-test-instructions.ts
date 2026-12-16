@@ -18,14 +18,6 @@ import mongoose from "mongoose";
 const MONGODB_URI = process.env.MONGODB_URI;
 
 const coverageByTitle: Record<string, string> = {
-  "AP Precalculus diagnostic":
-    "Questions cover polynomial, exponential, trigonometric, polar, parametric, vector, and matrix functions.",
-  "AP Calculus AB diagnostic":
-    "Questions cover limits, derivatives, integrals, differential equations, and applications.",
-  "AP Calculus BC diagnostic":
-    "Questions cover parametric and polar curves, vectors, series, and the rest of the BC course.",
-  "Algebra diagnostic":
-    "Questions cover equations, functions, lines, exponentials, quadratics, and linear models.",
   "Find your starting course":
     "Questions are mixed from Algebra, AP Precalculus, AP Calculus AB, and AP Calculus BC.",
 };
@@ -35,6 +27,7 @@ type StoredTest = {
   title?: string;
   instructions?: unknown;
   timeLimitMinutes?: number;
+  questionsPerAttempt?: number;
   questions?: unknown[];
 };
 
@@ -57,7 +50,14 @@ function coverageFor(title: string, current: unknown) {
 }
 
 function fourInstructions(test: StoredTest) {
-  const count = Array.isArray(test.questions) ? test.questions.length : 0;
+  const bank = Array.isArray(test.questions) ? test.questions.length : 0;
+  const requested = test.questionsPerAttempt;
+  const count =
+    typeof requested === "number" &&
+    Number.isInteger(requested) &&
+    requested >= 1
+      ? Math.min(requested, bank || requested)
+      : bank;
   const minutes =
     typeof test.timeLimitMinutes === "number" ? test.timeLimitMinutes : 0;
   const questionLabel = count === 1 ? "question" : "questions";
@@ -94,7 +94,7 @@ async function main() {
 
   const tests = await db
     .collection<StoredTest>("diagnostictests")
-    .find({})
+    .find({ scope: "common" })
     .toArray();
 
   if (tests.length === 0) {

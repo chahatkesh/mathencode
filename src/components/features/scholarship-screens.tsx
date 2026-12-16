@@ -102,9 +102,6 @@ export function ScholarshipLanding({
             <p className="sk-deadline">
               <i aria-hidden="true" />
               Cohort starts <b>{closesLabel}</b>
-              {offer?.pricing
-                ? ` · first ${offer.pricing.foundingSeats} students get founding pricing`
-                : null}
             </p>
           ) : null}
           {preview ? (
@@ -165,7 +162,6 @@ export function ScholarshipLanding({
 }
 
 export function TestReady({
-  mode,
   offer,
   studentName,
   minutes,
@@ -177,7 +173,6 @@ export function TestReady({
   starting,
   error,
 }: {
-  mode: "scholarship" | "course";
   offer: ScholarshipOffer | null;
   studentName: string;
   minutes: number;
@@ -192,7 +187,7 @@ export function TestReady({
   const name = firstName(studentName);
   const bands = scholarshipBands(questionCount);
   const ready = checks.quiet && checks.paper && checks.own;
-  const label = mode === "scholarship" ? "Scholarship Test" : "Diagnostic test";
+  const label = "Scholarship Test";
   const course = offer?.courseTitle;
 
   return (
@@ -271,8 +266,7 @@ export function TestReady({
               onClick={onStart}
               disabled={!ready || starting || questionCount === 0}
             >
-              {starting ? "Starting" : "Start the test"}{" "}
-              <span aria-hidden="true">→</span>
+              {starting ? "Starting" : "Start the test"}
             </button>
             <small>
               {minutes > 0
@@ -282,7 +276,7 @@ export function TestReady({
           </div>
         </section>
         <aside className="sk-side">
-          {mode === "scholarship" && onSamples ? (
+          {onSamples ? (
             <div className="sk-try">
               <p>Optional warm-up</p>
               <h2>Try 6 sample questions</h2>
@@ -292,45 +286,29 @@ export function TestReady({
                 className="public-button public-button--paper"
                 onClick={onSamples}
               >
-                Try samples <span aria-hidden="true">→</span>
+                Try samples
               </button>
             </div>
           ) : null}
-          {mode === "scholarship" ? (
-            <div className="sk-reward-card">
-              <h2>What you can unlock</h2>
-              <ul>
+          <div className="sk-reward-card">
+            <h2>What you can unlock</h2>
+            <ul>
+              <li>
+                <b>{bands.merit}</b>
+                <span>25% scholarship</span>
+              </li>
+              {bands.partial ? (
                 <li>
-                  <b>{bands.merit}</b>
-                  <span>25% scholarship</span>
+                  <b>{bands.partial}</b>
+                  <span>10% scholarship</span>
                 </li>
-                {bands.partial ? (
-                  <li>
-                    <b>{bands.partial}</b>
-                    <span>10% scholarship</span>
-                  </li>
-                ) : null}
-                <li>
-                  <b>Everyone</b>
-                  <span>Free parent session</span>
-                </li>
-              </ul>
-            </div>
-          ) : (
-            <div className="sk-reward-card">
-              <h2>After you submit</h2>
-              <ul>
-                <li>
-                  <b>Your score</b>
-                  <span>Right away</span>
-                </li>
-                <li>
-                  <b>Each question</b>
-                  <span>With the answer</span>
-                </li>
-              </ul>
-            </div>
-          )}
+              ) : null}
+              <li>
+                <b>Everyone</b>
+                <span>Free parent session</span>
+              </li>
+            </ul>
+          </div>
         </aside>
       </div>
     </div>
@@ -428,7 +406,7 @@ export function SamplePractice({ onBack }: { onBack: () => void }) {
           className="public-button public-button--orange"
           onClick={onBack}
         >
-          Go to the real test <span aria-hidden="true">→</span>
+          Go to the real test
         </button>
       </div>
     </div>
@@ -471,13 +449,11 @@ function ScoreRing({ result }: { result: DiagnosticResult }) {
 }
 
 export function ReadinessReport({
-  mode,
   result,
   studentName,
   offer,
   contact,
 }: {
-  mode: "scholarship" | "course";
   result: DiagnosticResult;
   studentName: string;
   offer: ScholarshipOffer | null;
@@ -536,7 +512,7 @@ export function ReadinessReport({
       ? [
           {
             title: "Founding Cohort price",
-            note: `The first ${offer.pricing.foundingSeats} students`,
+            note: "Founding price for this course",
             tag: "Open",
           },
         ]
@@ -553,9 +529,7 @@ export function ReadinessReport({
       <div className="sk-report-grid">
         <div>
           <p className="sk-kick">
-            {mode === "scholarship"
-              ? "Scholarship Test complete · Your Readiness Report"
-              : "Diagnostic test complete"}
+            Scholarship Test complete · Your Readiness Report
           </p>
           <h1>
             {strong ? "Strong start" : "Here's where you stand"}
@@ -574,9 +548,8 @@ export function ReadinessReport({
             ) : null}
           </h1>
           <p className="sk-sub">
-            {mode === "scholarship"
-              ? "Your answers show what is already solid and what to work on next. A copy is saved with the email you registered."
-              : "Your score is ready. Add your details to open each question, the correct answer, and a short explanation."}
+            Your answers show what is already solid and what to work on next. A
+            copy is saved with the email you registered.
           </p>
           <div className="sk-scorecard">
             <ScoreRing result={result} />
@@ -601,97 +574,71 @@ export function ReadinessReport({
           </div>
           <p className="sk-note">
             <b>What this means: </b>
-            {mode === "scholarship"
-              ? readinessNote(
-                  result.percentage,
-                  course === "Common test" ? "" : course,
-                )
-              : `${result.correct} of ${result.totalQuestions} correct.`}
+            {readinessNote(
+              result.percentage,
+              course === "Common test" ? "" : course,
+            )}
           </p>
         </div>
 
-        {mode === "scholarship" ? (
-          <div className="sk-unlock">
-            <h2>
-              You&apos;ve unlocked <span>{rewards.length} rewards</span>
-            </h2>
-            <ul>
-              {rewards.map((reward) => (
-                <li key={reward.title}>
-                  <div>
-                    <b>{reward.title}</b>
-                    <small>{reward.note}</small>
-                  </div>
-                  <span>{reward.tag}</span>
-                </li>
-              ))}
-            </ul>
-            {offer?.pricing ? (
-              <div className="sk-personal">
-                <div className="sk-personal-top">
-                  <span>Your personal price</span>
-                  <span>Ready</span>
+        <div className="sk-unlock">
+          <h2>
+            You&apos;ve unlocked <span>{rewards.length} rewards</span>
+          </h2>
+          <ul>
+            {rewards.map((reward) => (
+              <li key={reward.title}>
+                <div>
+                  <b>{reward.title}</b>
+                  <small>{reward.note}</small>
                 </div>
-                <div className="sk-personal-row">
-                  <div className="sk-blur" aria-hidden="true">
-                    $•••<small>/month</small>
-                  </div>
-                  <p>
-                    <b>
-                      Founding price
-                      {tier === "merit"
-                        ? " + 25% scholarship"
-                        : tier === "partial"
-                          ? " + 10% scholarship"
-                          : ""}
-                      .
-                    </b>{" "}
-                    We&apos;ll go through your plan and your price together in
-                    the free parent session.
-                  </p>
+                <span>{reward.tag}</span>
+              </li>
+            ))}
+          </ul>
+          {offer?.pricing ? (
+            <div className="sk-personal">
+              <div className="sk-personal-top">
+                <span>Your personal price</span>
+                <span>Ready</span>
+              </div>
+              <div className="sk-personal-row">
+                <div className="sk-blur" aria-hidden="true">
+                  $•••<small>/month</small>
                 </div>
-                <p className="sk-included">
-                  {offer.pricing.periodLabel}. Paid in{" "}
-                  {offer.pricing.instalments} monthly{" "}
-                  {offer.pricing.instalments === 1
-                    ? "instalment"
-                    : "instalments"}
-                  .
-                  {offer.pricing.included.length > 0
-                    ? ` Includes ${offer.pricing.included.join(", ")}.`
-                    : ""}
+                <p>
+                  <b>
+                    Founding price
+                    {tier === "merit"
+                      ? " + 25% scholarship"
+                      : tier === "partial"
+                        ? " + 10% scholarship"
+                        : ""}
+                    .
+                  </b>{" "}
+                  We&apos;ll go through your plan and your price together in the
+                  free parent session.
                 </p>
               </div>
-            ) : null}
-            <div className="sk-report-cta">
-              <BookDemoButton className="public-button public-button--orange">
-                Book the free parent session <span aria-hidden="true">→</span>
-              </BookDemoButton>
-              <Link
-                href={offer?.courseHref ?? "/courses"}
-                className="public-button sk-ghost"
-              >
-                Reserve my seat
-              </Link>
             </div>
-            <p className="sk-hold">
-              Your rewards are held for <b>7 days</b>. Book your session to keep
-              them.
-            </p>
-            {contact}
-          </div>
-        ) : (
-          <div className="sk-course-next">
-            <h2>Next step</h2>
-            <p>
-              Book a parent call and we will walk through this {course} result.
-            </p>
+          ) : null}
+          <div className="sk-report-cta">
             <BookDemoButton className="public-button public-button--orange">
-              Book a free parent call <span aria-hidden="true">→</span>
+              Book the free parent session
             </BookDemoButton>
-            {contact}
+            <Link
+              href={offer?.courseHref ?? "/#courses"}
+              className="public-button sk-ghost"
+            >
+              Reserve my seat
+            </Link>
           </div>
-        )}
+          <p className="sk-hold">
+            Your rewards are held for <b>7 days</b>. Book your session to keep
+            them.
+          </p>
+          {contact}
+        </div>
       </div>
     </div>
   );

@@ -40,25 +40,16 @@ export function formatCourseDate(value: string | null | undefined) {
   }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
-export function batchSizeLabel(batchSize: number) {
-  return batchSize === 1
-    ? "1 student per cohort"
-    : `${batchSize} students per cohort`;
-}
-
 export function coursePublicDescription(course: {
   title: string;
   slug?: string;
   description?: string;
   startDate: string | null;
   topics: string[];
-  batchSize: number;
 }) {
   const written = courseBlurb(course);
   if (written) return written;
-  const format =
-    course.batchSize <= 1 ? "with one student" : "in a small live cohort";
-  const parts = [`${course.title} is taught ${format}.`];
+  const parts = [`${course.title} is a live online class.`];
   const start = formatCourseDate(course.startDate);
   if (start) parts.push(`The next cohort starts ${start}.`);
   if (course.topics.length > 0) {

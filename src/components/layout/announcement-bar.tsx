@@ -22,7 +22,7 @@ const AnnouncementBar = ({
           ·
         </span>
         <Link href={href} className="announce-cta">
-          Reserve Your Seat <span aria-hidden="true">→</span>
+          Reserve Your Seat
         </Link>
       </p>
     </div>

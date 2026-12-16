@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, Inbox, RefreshCw } from "lucide-react";
+import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
@@ -32,10 +32,7 @@ export function AdminPageHeader({
       <div className="min-w-0 space-y-2">
         {backHref && (
           <Button asChild variant="ghost" size="sm" className="-ml-3 mb-1">
-            <Link href={backHref}>
-              <ArrowLeft aria-hidden="true" />
-              Back
-            </Link>
+            <Link href={backHref}>Back</Link>
           </Button>
         )}
         <h1 className="text-2xl font-semibold tracking-tight text-admin-foreground sm:text-3xl">

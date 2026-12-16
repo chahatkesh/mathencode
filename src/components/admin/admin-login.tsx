@@ -4,14 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Loader2,
-  LockKeyhole,
-} from "lucide-react";
+import { Eye, EyeOff, Loader2, LockKeyhole } from "lucide-react";
 import { ButtonLock } from "~/components/admin/button-lock";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
@@ -203,9 +196,6 @@ export default function AdminLogin({
                     <Loader2 className="size-4 animate-spin" />
                   ) : null}
                   {submitting ? "Signing in…" : "Sign in"}
-                  {!submitting ? (
-                    <ArrowRight className="ml-auto size-4" />
-                  ) : null}
                 </Button>
               </ButtonLock>
             </form>
@@ -220,9 +210,7 @@ export default function AdminLogin({
             variant="link"
             className="text-admin-muted-foreground"
           >
-            <Link href="/">
-              <ArrowLeft className="size-4" /> Back to website
-            </Link>
+            <Link href="/">Back to website</Link>
           </Button>
         </div>
       </div>

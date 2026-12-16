@@ -20,9 +20,7 @@ export default async function MainLayout({
   children: React.ReactNode;
 }>) {
   const { hasCommonTest } = await readHomeCatalog();
-  const scholarshipHref = hasCommonTest
-    ? "/diagnostic/common"
-    : "/courses#diagnostic";
+  const scholarshipHref = hasCommonTest ? "/diagnostic/common" : "/#courses";
 
   return (
     <div className="public-site">

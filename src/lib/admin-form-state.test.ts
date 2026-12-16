@@ -12,7 +12,6 @@ const course = {
   title: "Algebra",
   description: "Foundations",
   startDate: "2026-09-01",
-  batchSize: "5",
   topics: ["Equations"],
 };
 
@@ -25,7 +24,6 @@ test("course edits that do not change the stored course stay clean", () => {
       ...course,
       title: "  Algebra  ",
       description: "Foundations ",
-      batchSize: "05",
       topics: [" Equations ", "   "],
     }),
   );
@@ -41,6 +39,14 @@ test("course edits that do not change the stored course stay clean", () => {
     courseSnapshot(course),
     courseSnapshot({ ...course, enrolling: true }),
   );
+  assert.notEqual(
+    courseSnapshot(course),
+    courseSnapshot({ ...course, category: "SAT" }),
+  );
+  assert.equal(
+    courseSnapshot(course),
+    courseSnapshot({ ...course, category: "" }),
+  );
 });
 
 test("course save explains which required detail is missing", () => {
@@ -48,12 +54,6 @@ test("course save explains which required detail is missing", () => {
   assert.match(
     courseSaveBlocked({ ...course, description: "" }),
     /Description/,
-  );
-  assert.match(courseSaveBlocked({ ...course, batchSize: "" }), /Cohort size/);
-  assert.match(courseSaveBlocked({ ...course, batchSize: "0" }), /Cohort size/);
-  assert.match(
-    courseSaveBlocked({ ...course, batchSize: "31" }),
-    /Cohort size/,
   );
   assert.match(
     courseSaveBlocked({ ...course, startDate: "2026-02-31" }),
@@ -67,6 +67,7 @@ const testDraft = {
   title: "Placement",
   instructions: ["Read carefully"],
   timeLimitMinutes: "20",
+  questionsPerAttempt: "10",
   published: false,
   questions: [
     {
@@ -86,6 +87,7 @@ test("test drafts ignore surrounding spaces and leading zeroes", () => {
       title: " Placement ",
       instructions: ["Read carefully  ", "   "],
       timeLimitMinutes: "020",
+      questionsPerAttempt: "010",
       questions: [
         {
           prompt: " 2 + 2 ",
@@ -120,21 +122,53 @@ test("test drafts ignore surrounding spaces and leading zeroes", () => {
   );
 });
 
-test("test save stays blocked until title and time can be stored", () => {
+test("test save stays blocked until title, time, and question count can be stored", () => {
   assert.match(
-    testDraftSaveBlocked({ title: "", timeLimitMinutes: "" }),
+    testDraftSaveBlocked({
+      title: "",
+      timeLimitMinutes: "",
+      questionsPerAttempt: "",
+    }),
     /title/,
   );
   assert.match(
-    testDraftSaveBlocked({ title: "Placement", timeLimitMinutes: "" }),
+    testDraftSaveBlocked({
+      title: "Placement",
+      timeLimitMinutes: "",
+      questionsPerAttempt: "10",
+    }),
     /time limit/,
   );
   assert.match(
-    testDraftSaveBlocked({ title: "Placement", timeLimitMinutes: "181" }),
+    testDraftSaveBlocked({
+      title: "Placement",
+      timeLimitMinutes: "181",
+      questionsPerAttempt: "10",
+    }),
     /time limit/,
   );
+  assert.match(
+    testDraftSaveBlocked({
+      title: "Placement",
+      timeLimitMinutes: "20",
+      questionsPerAttempt: "",
+    }),
+    /questions/,
+  );
+  assert.match(
+    testDraftSaveBlocked({
+      title: "Placement",
+      timeLimitMinutes: "20",
+      questionsPerAttempt: "81",
+    }),
+    /questions/,
+  );
   assert.equal(
-    testDraftSaveBlocked({ title: " Placement ", timeLimitMinutes: "020" }),
+    testDraftSaveBlocked({
+      title: " Placement ",
+      timeLimitMinutes: "020",
+      questionsPerAttempt: "010",
+    }),
     "",
   );
 });

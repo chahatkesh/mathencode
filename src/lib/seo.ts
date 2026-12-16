@@ -12,9 +12,15 @@ export const SITE_DESCRIPTION =
 export const HOME_TITLE = "MathEncode | AP/SAT Math Preparation";
 
 export const PRIVACY_DESCRIPTION =
-  "How MathEncode collects and uses names, contact details, diagnostic results, mentorship requests, and tutor applications on this site.";
+  "How MathEncode collects, uses, and protects information about students and parents.";
 
-export const PRIVACY_UPDATED = "2026-11-07";
+export const TERMS_DESCRIPTION =
+  "The rules for using mathencode.com, taking the Scholarship Test, and joining MathEncode classes.";
+
+export const REFUND_DESCRIPTION =
+  "When and how MathEncode refunds course fees, in plain words.";
+
+export const LEGAL_UPDATED = "2026-12-17";
 
 export const CAREER_DESCRIPTION =
   "Open teaching roles at MathEncode. Live small-group classes for AP math preparation.";
@@ -145,13 +151,13 @@ export function socialTitle(title: string) {
   return clean.includes(SITE_NAME) ? clean : `${clean} · ${SITE_NAME}`;
 }
 
-export function privacyUpdatedLabel() {
+export function legalUpdatedLabel() {
   return new Intl.DateTimeFormat("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${PRIVACY_UPDATED}T00:00:00Z`));
+  }).format(new Date(`${LEGAL_UPDATED}T00:00:00Z`));
 }
 
 const publicRobots: Metadata["robots"] = {
@@ -254,19 +260,18 @@ export const privacyMetadata = pageMetadata({
   keywords: [...SITE_KEYWORDS, "privacy policy"],
 });
 
-export const COURSES_DESCRIPTION =
-  "Explore MathEncode courses in AP Precalculus, AP Calculus AB, AP Calculus BC, and algebra. The Scholarship Test can help you choose.";
+export const termsMetadata = pageMetadata({
+  title: "Terms & Conditions",
+  description: TERMS_DESCRIPTION,
+  path: "/terms",
+  keywords: [...SITE_KEYWORDS, "terms and conditions"],
+});
 
-export const coursesMetadata = pageMetadata({
-  title: "AP courses",
-  description: COURSES_DESCRIPTION,
-  path: "/courses",
-  keywords: [
-    ...SITE_KEYWORDS,
-    "AP courses",
-    "AP exam preparation",
-    "scholarship test",
-  ],
+export const refundMetadata = pageMetadata({
+  title: "Refund Policy",
+  description: REFUND_DESCRIPTION,
+  path: "/refund",
+  keywords: [...SITE_KEYWORDS, "refund policy"],
 });
 
 export const careerMetadata = pageMetadata({
@@ -294,7 +299,7 @@ export const premiumMetadata = pageMetadata({
 export function courseSummary(
   course: Pick<
     MarketingCourse,
-    "title" | "description" | "startDate" | "topics" | "batchSize"
+    "title" | "description" | "startDate" | "topics"
   >,
 ) {
   return metaDescription(
@@ -306,7 +311,7 @@ export function courseSummary(
 export function courseMetadata(
   course: Pick<
     MarketingCourse,
-    "slug" | "title" | "description" | "startDate" | "topics" | "batchSize"
+    "slug" | "title" | "description" | "startDate" | "topics"
   >,
 ): Metadata {
   return pageMetadata({
@@ -485,7 +490,6 @@ export function courseJsonLd(course: MarketingCourse) {
       "@type": "CourseInstance",
       courseMode: "online",
       name: plainText(course.title),
-      maximumAttendeeCapacity: course.batchSize,
       ...(course.startDate ? { startDate: course.startDate } : {}),
     },
   };
@@ -502,7 +506,6 @@ export function courseGraph(course: MarketingCourse) {
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Courses", path: "/courses" },
       { name: course.title, path },
     ]),
     courseJsonLd(course),
@@ -556,7 +559,7 @@ const COMMON_DIAGNOSTIC_DESCRIPTION =
 export function homeGraph(input: {
   courses: Pick<
     MarketingCourse,
-    "slug" | "title" | "description" | "startDate" | "topics" | "batchSize"
+    "slug" | "title" | "description" | "startDate" | "topics"
   >[];
   hasCommonTest: boolean;
 }) {
@@ -584,57 +587,6 @@ export function homeGraph(input: {
         text,
       })),
     },
-  ];
-
-  const programs = input.courses.filter((course) => course.slug);
-  if (programs.length > 0) {
-    nodes.push({
-      "@type": "ItemList",
-      name: "MathEncode courses",
-      itemListElement: programs.map((course, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: course.title,
-        url: absoluteUrl(`/course/${course.slug}`),
-        description: metaDescription(
-          coursePublicDescription(course),
-          course.title,
-        ),
-      })),
-    });
-  }
-
-  if (input.hasCommonTest) {
-    nodes.push(
-      diagnosticJsonLd({
-        path: "/diagnostic/common",
-        name: "Scholarship Test",
-        description: COMMON_DIAGNOSTIC_DESCRIPTION,
-      }),
-    );
-  }
-
-  return jsonLdGraph(nodes);
-}
-
-export function coursesPageGraph(input: {
-  courses: Pick<
-    MarketingCourse,
-    "slug" | "title" | "description" | "startDate" | "topics" | "batchSize"
-  >[];
-  hasCommonTest: boolean;
-}) {
-  const path = "/courses";
-  const nodes: object[] = [
-    webPageJsonLd({
-      path,
-      name: socialTitle("AP courses"),
-      description: COURSES_DESCRIPTION,
-    }),
-    breadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: "Courses", path },
-    ]),
   ];
 
   const programs = input.courses.filter((course) => course.slug);
@@ -783,19 +735,31 @@ export function premiumGraph() {
   ]);
 }
 
-export function privacyGraph() {
+function legalGraph(path: string, name: string, description: string) {
   return jsonLdGraph([
     webPageJsonLd({
-      path: "/privacy",
-      name: socialTitle("Privacy Policy"),
-      description: PRIVACY_DESCRIPTION,
-      dateModified: PRIVACY_UPDATED,
+      path,
+      name: socialTitle(name),
+      description,
+      dateModified: LEGAL_UPDATED,
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Privacy Policy", path: "/privacy" },
+      { name, path },
     ]),
   ]);
+}
+
+export function privacyGraph() {
+  return legalGraph("/privacy", "Privacy Policy", PRIVACY_DESCRIPTION);
+}
+
+export function termsGraph() {
+  return legalGraph("/terms", "Terms & Conditions", TERMS_DESCRIPTION);
+}
+
+export function refundGraph() {
+  return legalGraph("/refund", "Refund Policy", REFUND_DESCRIPTION);
 }
 
 export const publicSiteMetadata: Metadata = {

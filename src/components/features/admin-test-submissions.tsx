@@ -22,6 +22,7 @@ import {
 } from "~/components/ui/table";
 import { cn } from "~/lib/utils";
 import { inboxDate } from "~/components/admin/inbox-controls";
+import { DownloadReportButton } from "~/components/features/download-submission-report";
 import type { DiagnosticSubmissionSummary } from "~/types";
 
 type PageInfo = {
@@ -106,7 +107,7 @@ export default function AdminTestSubmissions({
     <div className="space-y-6">
       <AdminPageHeader
         title="Test results"
-        description="Review diagnostic results. Mark a submission seen only after you have looked at it."
+        description="Review diagnostic results and download a formal PDF report for a student. Mark a submission seen only after you have looked at it."
       />
       {actionError ? (
         <div
@@ -119,31 +120,34 @@ export default function AdminTestSubmissions({
       {items.length === 0 ? (
         <AdminEmptyState
           title="No submissions yet"
-          description="Completed student diagnostic tests will appear here."
+          description="Completed Scholarship Tests will appear here."
         />
       ) : (
         <Card className="overflow-hidden">
           <section aria-label="Test submissions">
-            <Table className="min-w-[52rem] table-fixed">
+            <Table className="min-w-[68rem] table-fixed">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[18%] pl-4" scope="col">
+                  <TableHead className="w-[16%] pl-4" scope="col">
                     Student
                   </TableHead>
-                  <TableHead className="w-[16%]" scope="col">
+                  <TableHead className="w-[13%]" scope="col">
                     Number
                   </TableHead>
-                  <TableHead className="w-[22%]" scope="col">
-                    Course
+                  <TableHead className="w-[16%]" scope="col">
+                    Test
                   </TableHead>
-                  <TableHead className="w-[10%]" scope="col">
+                  <TableHead className="w-[8%]" scope="col">
                     Score
                   </TableHead>
-                  <TableHead className="w-[18%]" scope="col">
+                  <TableHead className="w-[14%]" scope="col">
                     Seen
                   </TableHead>
-                  <TableHead className="w-[16%] pr-4" scope="col">
+                  <TableHead className="w-[13%]" scope="col">
                     Submitted
+                  </TableHead>
+                  <TableHead className="w-[20%] pr-4" scope="col">
+                    Report
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -222,10 +226,20 @@ export default function AdminTestSubmissions({
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap py-3 pr-4 text-xs text-admin-muted-foreground">
+                    <TableCell className="whitespace-nowrap py-3 text-xs text-admin-muted-foreground">
                       <time dateTime={item.createdAt}>
                         {inboxDate(item.createdAt)}
                       </time>
+                    </TableCell>
+                    <TableCell
+                      className="py-3 pr-4"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <DownloadReportButton
+                        id={item.id}
+                        studentName={item.studentName}
+                        onError={setActionError}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

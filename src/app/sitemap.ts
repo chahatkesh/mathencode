@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { jobs } from "~/data/jobs";
 import { listIndexableCourses } from "~/lib/courses";
 import { listIndexableDiagnostics } from "~/lib/diagnostics";
-import { PRIVACY_UPDATED, absoluteUrl } from "~/lib/seo";
+import { LEGAL_UPDATED, absoluteUrl } from "~/lib/seo";
 
 export const revalidate = 3600;
 
@@ -25,11 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl("/career"),
       changeFrequency: "weekly",
       priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/courses"),
-      changeFrequency: "weekly",
-      priority: 0.8,
     },
     {
       url: absoluteUrl("/premium"),
@@ -56,7 +51,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     {
       url: absoluteUrl("/privacy"),
-      lastModified: new Date(`${PRIVACY_UPDATED}T00:00:00Z`),
+      lastModified: new Date(`${LEGAL_UPDATED}T00:00:00Z`),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
+    {
+      url: absoluteUrl("/terms"),
+      lastModified: new Date(`${LEGAL_UPDATED}T00:00:00Z`),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
+    {
+      url: absoluteUrl("/refund"),
+      lastModified: new Date(`${LEGAL_UPDATED}T00:00:00Z`),
       changeFrequency: "yearly" as const,
       priority: 0.3,
     },

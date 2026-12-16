@@ -1,10 +1,7 @@
 import { COMMON_TEST_KEY } from "~/lib/diagnostics";
 import { ogContentType, ogSize, renderOgImage } from "~/lib/og";
 import { diagnosticSummary } from "~/lib/seo";
-import {
-  readCommonDiagnosticPage,
-  readDiagnosticPage,
-} from "~/lib/public-reads";
+import { readCommonDiagnosticPage } from "~/lib/public-reads";
 
 export const alt = "MathEncode Scholarship Test";
 export const size = ogSize;
@@ -22,42 +19,28 @@ export default async function Image({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-
-  if (id === COMMON_TEST_KEY) {
-    const result = await readCommonDiagnosticPage();
-    if (result.status !== "ok") {
-      return renderOgImage({
-        eyebrow: "Scholarship Test",
-        title: "Test unavailable",
-        description: "This MathEncode Scholarship Test could not be loaded.",
-      });
-    }
+  if (id !== COMMON_TEST_KEY) {
     return renderOgImage({
       eyebrow: "Scholarship Test",
-      title: result.test.title,
-      description: diagnosticSummary(
-        result.test.instructions,
-        "For students who are not sure which course to take.",
-      ),
-      detail: detailFor(result.test.timeLimitMinutes),
+      title: "Test unavailable",
+      description: "This MathEncode Scholarship Test could not be loaded.",
     });
   }
 
-  const result = await readDiagnosticPage(id);
+  const result = await readCommonDiagnosticPage();
   if (result.status !== "ok") {
     return renderOgImage({
-      eyebrow: "Diagnostic test",
+      eyebrow: "Scholarship Test",
       title: "Test unavailable",
-      description: "This MathEncode diagnostic test could not be loaded.",
+      description: "This MathEncode Scholarship Test could not be loaded.",
     });
   }
-
   return renderOgImage({
-    eyebrow: "Diagnostic test",
+    eyebrow: "Scholarship Test",
     title: result.test.title,
     description: diagnosticSummary(
       result.test.instructions,
-      `A free ${result.course.title} diagnostic from MathEncode.`,
+      "For students who are not sure which course to take.",
     ),
     detail: detailFor(result.test.timeLimitMinutes),
   });

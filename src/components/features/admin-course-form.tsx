@@ -34,6 +34,13 @@ import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { Label } from "~/components/ui/label";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import {
   Card,
   CardHeader,
   CardTitle,
@@ -42,7 +49,13 @@ import {
 } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { ConfirmDialog } from "~/components/admin";
-import type { AdminCourse } from "~/types";
+import type { AdminCourse, CourseCategory } from "~/types";
+
+const CATEGORY_OPTIONS = [
+  { value: "none", label: "Not set" },
+  { value: "AP", label: "AP" },
+  { value: "SAT", label: "SAT" },
+] as const;
 
 type TopicDraft = { key: string; value: string };
 
@@ -50,7 +63,7 @@ const EMPTY = {
   title: "",
   description: "",
   startDate: "",
-  batchSize: "5",
+  category: "none" as "none" | CourseCategory,
   enrolling: false,
   topics: [] as TopicDraft[],
   pricing: emptyPricingDraft(),
@@ -65,7 +78,7 @@ function toCourseDraft(form: typeof EMPTY): CourseDraft {
     title: form.title,
     description: form.description,
     startDate: form.startDate,
-    batchSize: form.batchSize,
+    category: form.category === "none" ? null : form.category,
     enrolling: form.enrolling,
     topics: form.topics.map((topic) => topic.value),
     pricing: form.pricing,
@@ -90,21 +103,21 @@ function pricingPayload(draft: CourseDraft) {
   return {
     listPrice: Number(pricing.listPrice),
     foundingPrice: Number(pricing.foundingPrice),
-    instalments: Number(pricing.instalments),
-    periodLabel: pricing.periodLabel,
-    priceNote: pricing.priceNote,
-    foundingSeats: Number(pricing.foundingSeats),
-    badges: pricing.badges,
-    included: pricing.included,
   };
 }
 
-function formFromCourse(course: AdminCourse) {
+function categoryChoice(
+  value: string | null | undefined,
+): "none" | CourseCategory {
+  return value === "AP" || value === "SAT" ? value : "none";
+}
+
+function formFromCourse(course: AdminCourse): typeof EMPTY {
   return {
     title: course.title,
     description: course.description,
     startDate: course.startDate ?? "",
-    batchSize: String(course.batchSize),
+    category: categoryChoice(course.category),
     enrolling: course.enrolling,
     topics: course.topics.map((topic, index) => ({
       key: `seed-${index}`,
@@ -122,7 +135,7 @@ export default function AdminCourseForm({
   initial?: AdminCourse;
 }) {
   const router = useRouter();
-  const [form, setForm] = useState(() =>
+  const [form, setForm] = useState<typeof EMPTY>(() =>
     initial ? formFromCourse(initial) : EMPTY,
   );
   const [saving, setSaving] = useState(false);
@@ -207,19 +220,13 @@ export default function AdminCourseForm({
     setNotice("");
     setFieldErrors({});
 
-    if (!form.batchSize.trim()) {
-      setFieldErrors({ batchSize: "Cohort size is required" });
-      setError("Cohort size is required");
-      return;
-    }
-
     const pricing = pricingPayload(toCourseDraft(form));
     const payload = {
       title: form.title,
       description: form.description,
       startDate: form.startDate.trim() ? form.startDate.trim() : null,
       topics: form.topics.map((topic) => topic.value.trim()).filter(Boolean),
-      batchSize: Number(form.batchSize),
+      category: form.category === "none" ? null : form.category,
       enrolling: form.enrolling,
       pricing,
     };
@@ -258,11 +265,11 @@ export default function AdminCourseForm({
         setError(body.message || "Could not save this course.");
         return;
       }
-      const nextForm = {
+      const nextForm: typeof EMPTY = {
         title: parsed.data.title,
         description: parsed.data.description,
         startDate: parsed.data.startDate ?? "",
-        batchSize: String(parsed.data.batchSize),
+        category: categoryChoice(parsed.data.category),
         enrolling: parsed.data.enrolling,
         topics: parsed.data.topics.map((value) => topicDraft(value)),
         pricing: pricingDraftFromCourse(parsed.data.pricing),
@@ -321,15 +328,7 @@ export default function AdminCourseForm({
         description="A clear course overview helps students find the right place to start."
         backHref="/admin/courses"
       >
-        {courseId ? (
-          <Button asChild variant="outline">
-            <Link href={`/admin/tests/${courseId}`}>
-              Manage diagnostic test
-            </Link>
-          </Button>
-        ) : (
-          <Badge variant="secondary">New course</Badge>
-        )}
+        {courseId ? null : <Badge variant="secondary">New course</Badge>}
       </AdminPageHeader>
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {error ? <AdminErrorState message={error} /> : null}
@@ -543,118 +542,45 @@ export default function AdminCourseForm({
                       placeholder="159"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="instalments">Monthly instalments</Label>
-                    <Input
-                      id="instalments"
-                      inputMode="numeric"
-                      value={form.pricing.instalments}
-                      onChange={(event) =>
-                        updatePricing({ instalments: event.target.value })
-                      }
-                      onBlur={(event) =>
-                        updatePricing({
-                          instalments: normalizeWholeNumber(event.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="founding-seats">Founding seats</Label>
-                    <Input
-                      id="founding-seats"
-                      inputMode="numeric"
-                      value={form.pricing.foundingSeats}
-                      onChange={(event) =>
-                        updatePricing({ foundingSeats: event.target.value })
-                      }
-                      onBlur={(event) =>
-                        updatePricing({
-                          foundingSeats: normalizeWholeNumber(
-                            event.target.value,
-                          ),
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="period-label">Course period</Label>
-                  <Input
-                    id="period-label"
-                    value={form.pricing.periodLabel}
-                    onChange={(event) =>
-                      updatePricing({ periodLabel: event.target.value })
-                    }
-                    onBlur={(event) =>
-                      commitTrimmed(event, (value) =>
-                        updatePricing({ periodLabel: value }),
-                      )
-                    }
-                    maxLength={80}
-                    placeholder="Full course (Jan–May)"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="price-note">Price note</Label>
-                  <Input
-                    id="price-note"
-                    value={form.pricing.priceNote}
-                    onChange={(event) =>
-                      updatePricing({ priceNote: event.target.value })
-                    }
-                    onBlur={(event) =>
-                      commitTrimmed(event, (value) =>
-                        updatePricing({ priceNote: value }),
-                      )
-                    }
-                    maxLength={40}
-                    placeholder="founding price"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="price-badges">Badges</Label>
-                  <Textarea
-                    id="price-badges"
-                    value={form.pricing.badges.join("\n")}
-                    onChange={(event) =>
-                      updatePricing({ badges: event.target.value.split("\n") })
-                    }
-                    className="min-h-20"
-                    placeholder={"Founding pricing\nScholarship eligible"}
-                  />
-                  <p className="text-xs text-admin-muted-foreground">
-                    One badge per line. Up to 4.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="price-included">Everything included</Label>
-                  <Textarea
-                    id="price-included"
-                    value={form.pricing.included.join("\n")}
-                    onChange={(event) =>
-                      updatePricing({
-                        included: event.target.value.split("\n"),
-                      })
-                    }
-                    className="min-h-28"
-                    placeholder={"2 live classes a week\nFull AP mock exams"}
-                  />
-                  <p className="text-xs text-admin-muted-foreground">
-                    One item per line. Up to 8.
-                  </p>
                 </div>
               </CardContent>
             </Card>
           </div>
           <Card className="h-fit">
             <CardHeader>
-              <CardTitle>Schedule & capacity</CardTitle>
+              <CardTitle>Schedule</CardTitle>
               <CardDescription>
-                Keep each cohort personal and focused.
+                Category, enrollment, and when the next cohort starts.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="course-category">Category</Label>
+                <Select
+                  value={form.category}
+                  onValueChange={(value) =>
+                    update(
+                      "category",
+                      value === "AP" || value === "SAT" ? value : "none",
+                    )
+                  }
+                >
+                  <SelectTrigger id="course-category">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CATEGORY_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-admin-muted-foreground">
+                  AP and SAT appear in those filters. Not set stays under All
+                  courses.
+                </p>
+              </div>
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="course-enrolling"
@@ -666,8 +592,8 @@ export default function AdminCourseForm({
                 <div className="space-y-1">
                   <Label htmlFor="course-enrolling">Enrolling now</Label>
                   <p className="text-xs text-admin-muted-foreground">
-                    Highlight this course on the courses page. Only one course
-                    can be enrolling; saving this one clears the others.
+                    This course is the large card on Explore Courses. Only one
+                    course can be enrolling; saving this one clears the others.
                   </p>
                 </div>
               </div>
@@ -694,38 +620,6 @@ export default function AdminCourseForm({
                 </p>
                 <p id="start-error" className="text-sm text-red-600">
                   {fieldErrors.startDate}
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="course-batch">
-                  Students per cohort{" "}
-                  <span className="text-admin-primary">*</span>
-                </Label>
-                <Input
-                  id="course-batch"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={30}
-                  step={1}
-                  value={form.batchSize}
-                  onChange={(event) => update("batchSize", event.target.value)}
-                  onBlur={(event) => {
-                    const next = normalizeWholeNumber(event.target.value);
-                    if (next !== event.target.value) update("batchSize", next);
-                  }}
-                  required
-                  aria-invalid={Boolean(fieldErrors.batchSize)}
-                  aria-describedby="batch-help batch-error"
-                />
-                <p
-                  id="batch-help"
-                  className="text-xs text-admin-muted-foreground"
-                >
-                  1–30 students. Small groups are usually 4–5.
-                </p>
-                <p id="batch-error" className="text-sm text-red-600">
-                  {fieldErrors.batchSize}
                 </p>
               </div>
             </CardContent>

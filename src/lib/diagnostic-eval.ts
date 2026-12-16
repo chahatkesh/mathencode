@@ -31,9 +31,27 @@ export function isCompleteQuestion(question: {
   );
 }
 
+/** How many questions one attempt should draw. Missing means the whole bank. */
+export function servedQuestionCount(test: {
+  questionsPerAttempt?: number | null;
+  questions?: readonly unknown[] | null;
+}) {
+  const bank = test.questions?.length ?? 0;
+  const requested = test.questionsPerAttempt;
+  if (
+    typeof requested !== "number" ||
+    !Number.isInteger(requested) ||
+    requested < 1
+  ) {
+    return bank;
+  }
+  return Math.min(requested, bank);
+}
+
 export function isReadyTest(test: {
   published?: boolean;
   timeLimitMinutes?: number | null;
+  questionsPerAttempt?: number | null;
   questions?: Array<{
     prompt?: string;
     options?: string[];
@@ -41,14 +59,23 @@ export function isReadyTest(test: {
   }>;
 }) {
   const minutes = test.timeLimitMinutes;
+  const bank = test.questions?.length ?? 0;
+  const requested = test.questionsPerAttempt;
+  const limitOk =
+    requested == null ||
+    (typeof requested === "number" &&
+      Number.isInteger(requested) &&
+      requested >= 1 &&
+      requested <= bank);
   return Boolean(
     test.published &&
     typeof minutes === "number" &&
     Number.isInteger(minutes) &&
     minutes >= 1 &&
     minutes <= 180 &&
+    bank > 0 &&
+    limitOk &&
     test.questions &&
-    test.questions.length > 0 &&
     test.questions.every((question) => isCompleteQuestion(question)),
   );
 }

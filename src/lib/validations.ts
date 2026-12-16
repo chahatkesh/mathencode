@@ -3,6 +3,7 @@ import { findCountryByName } from "~/data/countries";
 import {
   MAX_INSTRUCTION_LENGTH,
   MAX_TEST_INSTRUCTIONS,
+  MAX_TEST_QUESTIONS,
 } from "~/lib/admin-form-state";
 import { isCalendarDate } from "~/lib/course-format";
 
@@ -113,44 +114,6 @@ export const coursePricingSchema = z
   .object({
     listPrice: dollars,
     foundingPrice: dollars,
-    instalments: z
-      .number()
-      .int("Instalments must be a whole number")
-      .min(1, "A course needs at least 1 instalment")
-      .max(12, "A course cannot have more than 12 instalments"),
-    periodLabel: z
-      .string()
-      .trim()
-      .min(1, "Enter the course period")
-      .max(80, "The course period cannot be longer than 80 characters"),
-    priceNote: z
-      .string()
-      .trim()
-      .min(1, "Enter the price note")
-      .max(40, "The price note cannot be longer than 40 characters"),
-    foundingSeats: z
-      .number()
-      .int("Founding seats must be a whole number")
-      .min(1, "Founding seats must be at least 1")
-      .max(30, "Founding seats cannot be more than 30"),
-    badges: z
-      .array(
-        z
-          .string()
-          .trim()
-          .min(1, "A badge cannot be empty")
-          .max(40, "A badge cannot be longer than 40 characters"),
-      )
-      .max(4, "A course can have at most 4 price badges"),
-    included: z
-      .array(
-        z
-          .string()
-          .trim()
-          .min(1, "An included item cannot be empty")
-          .max(140, "An included item cannot be longer than 140 characters"),
-      )
-      .max(8, "A course can list at most 8 included items"),
   })
   .refine((pricing) => pricing.foundingPrice <= pricing.listPrice, {
     message: "Founding price cannot be higher than the list price",
@@ -168,11 +131,7 @@ export const courseInputSchema = z.object({
   topics: z
     .array(courseTopicSchema)
     .max(40, "A course can have at most 40 topics"),
-  batchSize: z
-    .number()
-    .int("Cohort size must be a whole number")
-    .min(1, "Cohort size must be at least 1")
-    .max(30, "Cohort size cannot be more than 30"),
+  category: z.enum(["AP", "SAT"]).nullable(),
   enrolling: z.boolean(),
   pricing: coursePricingSchema.nullable(),
 });
@@ -211,8 +170,16 @@ export const testInputSchema = z.object({
     .int("Time limit must be a whole number of minutes")
     .min(1, "Set a time limit of at least 1 minute")
     .max(180, "Time limit cannot be more than 180 minutes"),
+  questionsPerAttempt: z
+    .number()
+    .int("Question count must be a whole number")
+    .min(1, "Set how many questions each student answers")
+    .max(
+      MAX_TEST_QUESTIONS,
+      `Each student can be asked at most ${MAX_TEST_QUESTIONS} questions`,
+    ),
   published: z.boolean(),
-  questions: z.array(testQuestionInputSchema).max(80),
+  questions: z.array(testQuestionInputSchema).max(MAX_TEST_QUESTIONS),
 });
 
 export const testPublishSchema = z.object({
@@ -225,6 +192,7 @@ export type TestInput = z.infer<typeof testInputSchema>;
 export function publishBlockReason(input: {
   title: string;
   timeLimitMinutes?: number | null;
+  questionsPerAttempt?: number | null;
   questions: Array<{
     prompt: string;
     options: string[];
@@ -239,8 +207,20 @@ export function publishBlockReason(input: {
   ) {
     return "Set a time limit between 1 and 180 minutes";
   }
+  if (
+    !Number.isInteger(input.questionsPerAttempt) ||
+    (input.questionsPerAttempt ?? 0) < 1 ||
+    (input.questionsPerAttempt ?? 0) > MAX_TEST_QUESTIONS
+  ) {
+    return `Set how many questions each student answers, from 1 to ${MAX_TEST_QUESTIONS}`;
+  }
   if (input.questions.length === 0) {
     return "Add at least one question before publishing";
+  }
+  if ((input.questionsPerAttempt ?? 0) > input.questions.length) {
+    const bank = input.questions.length;
+    const noun = bank === 1 ? "question" : "questions";
+    return `Each student is set to answer ${input.questionsPerAttempt} questions, but the bank has ${bank} ${noun}`;
   }
 
   for (const [index, question] of input.questions.entries()) {

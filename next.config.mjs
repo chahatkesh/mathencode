@@ -2,6 +2,7 @@
 
 const nextConfig = {
   agentRules: false,
+  serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: {
     "/*": ["./src/assets/og/**/*"],
     "/course/**": ["./src/assets/og/**/*"],

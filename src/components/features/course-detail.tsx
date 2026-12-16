@@ -4,7 +4,7 @@ import { BookDemoButton } from "~/components/layout/book-demo-button";
 import { outcomeStats } from "~/data/public-facts";
 import { courseBlurb } from "~/lib/course-copy";
 import { formatCourseDate } from "~/lib/course-format";
-import { formatDollars, pricingSummary } from "~/lib/course-pricing";
+import { formatDollars } from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
 import "~/styles/scholarship.css";
 
@@ -30,26 +30,15 @@ function topicGroups(topics: string[]) {
   return groups;
 }
 
-function CourseFaq({ course }: { course: MarketingCourse }) {
-  const instalments = course.pricing?.instalments ?? 4;
-  const noun = instalments === 1 ? "instalment" : "instalments";
+function CourseFaq() {
   const items = [
     {
       q: "How does payment work?",
-      a: course.pricing
-        ? `One course fee, paid in ${instalments} monthly ${noun}. ${pricingSummary(course.pricing)} Your exact price, with any scholarship, is shared in the free parent session.`
-        : "Your exact price is shared in the free parent session.",
+      a: "Your exact price, with any scholarship, is shared in the free parent session.",
     },
     {
       q: "What time are classes?",
       a: "Class times are built around US after-school hours. Tell us your time zone when you register, and the batch is set to fit.",
-    },
-    {
-      q: "How big is each group?",
-      a:
-        course.batchSize <= 1
-          ? "This class is one student with the teacher."
-          : `Each group is kept to ${course.batchSize} students.`,
     },
     {
       q: "Can we try a class first?",
@@ -80,19 +69,11 @@ const CourseDetail = ({
   course: MarketingCourse;
   scholarshipHref?: string;
 }) => {
-  const ownTest = course.hasDiagnosticTest
-    ? `/diagnostic/${course.slug || course.publicId}`
-    : null;
-  const testHref = ownTest ?? scholarshipHref;
-  const testLabel = ownTest
-    ? "Take the diagnostic test"
-    : "Take the Scholarship Test";
-  const saveLabel = ownTest
-    ? "See where you stand on the diagnostic test →"
-    : "Save up to 25% with the Scholarship Test →";
+  const testHref = scholarshipHref;
+  const testLabel = "Take the Scholarship Test";
+  const saveLabel = "Save up to 25% with the Scholarship Test";
   const start = formatCourseDate(course.startDate);
   const groups = topicGroups(course.topics);
-  const chips = (course.pricing?.included ?? []).slice(0, 3);
 
   return (
     <div className="cd-page">
@@ -118,18 +99,6 @@ const CourseDetail = ({
             {courseBlurb(course) ? (
               <p className="cd-lede">{courseBlurb(course)}</p>
             ) : null}
-            {course.pricing && course.pricing.badges.length > 0 ? (
-              <ul className="cd-tags">
-                {course.pricing.badges.map((badge, index) => (
-                  <li
-                    key={badge}
-                    className={index === 0 ? "is-dark" : undefined}
-                  >
-                    {index === 0 ? `★ ${badge}` : badge}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
             {course.pricing ? (
               <div className="cd-price">
                 <div>
@@ -137,12 +106,7 @@ const CourseDetail = ({
                   <s>{formatDollars(course.pricing.listPrice)}</s>
                 </div>
                 <b>{formatDollars(course.pricing.foundingPrice)}</b>
-                <span>
-                  /month
-                  {course.pricing.priceNote
-                    ? ` · ${course.pricing.priceNote}`
-                    : ""}
-                </span>
+                <span>/month</span>
               </div>
             ) : null}
             <Link className="cd-save" href={testHref}>
@@ -153,7 +117,7 @@ const CourseDetail = ({
                 href={testHref}
                 className="public-button public-button--orange"
               >
-                {testLabel} <span aria-hidden="true">→</span>
+                {testLabel}
               </Link>
               <BookDemoButton className="public-button public-button--outline">
                 Book a free parent call
@@ -165,22 +129,6 @@ const CourseDetail = ({
             {course.enrolling ? (
               <span className="cd-live">Enrolling now</span>
             ) : null}
-            {chips.map((chip, index) => (
-              <div
-                key={chip}
-                className={
-                  index === 0
-                    ? "cd-chip cd-chip-a"
-                    : index === 1
-                      ? "cd-chip cd-chip-b"
-                      : "cd-chip cd-chip-c"
-                }
-              >
-                <div>
-                  <b>{chip}</b>
-                </div>
-              </div>
-            ))}
           </div>
         </section>
 
@@ -191,14 +139,6 @@ const CourseDetail = ({
               Tell us your preferred time when you register. Each batch is set
               to fit US after-school hours.
             </span>
-          </div>
-          <div className="cd-zone-pills">
-            {(course.pricing?.included ?? []).slice(0, 3).map((item) => (
-              <span key={item}>{item}</span>
-            ))}
-            {course.batchSize > 1 ? (
-              <span>{course.batchSize} students per group</span>
-            ) : null}
           </div>
         </div>
 
@@ -251,27 +191,6 @@ const CourseDetail = ({
               </div>
             </div>
           </div>
-          {course.pricing && course.pricing.included.length > 0 ? (
-            <ul className="cd-include">
-              {course.pricing.included.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          ) : (
-            <div className="cd-teacher">
-              <div>
-                <p className="sk-kick">Format</p>
-                <h3>
-                  {course.batchSize <= 1
-                    ? "One student"
-                    : `${course.batchSize} students`}
-                </h3>
-                <p className="cd-role">
-                  {start ? `Starts ${start}` : "Start date to be announced"}
-                </p>
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="cd-head">
@@ -279,33 +198,19 @@ const CourseDetail = ({
             Questions <em>parents ask.</em>
           </h2>
         </div>
-        <CourseFaq course={course} />
+        <CourseFaq />
 
         <section className="cd-final">
           <div>
             <h2>
-              {ownTest ? (
-                <>
-                  Start with the
-                  <br />
-                  <em>diagnostic test.</em>
-                </>
-              ) : (
-                <>
-                  Start with the free
-                  <br />
-                  <em>Scholarship Test.</em>
-                </>
-              )}
+              Start with the free
+              <br />
+              <em>Scholarship Test.</em>
             </h2>
-            <p>
-              {ownTest
-                ? `A timed check for ${course.title}, then a parent call.`
-                : "Score 85% or higher and unlock 25% off."}
-            </p>
+            <p>Score 85% or higher and unlock 25% off.</p>
           </div>
           <Link href={testHref} className="public-button public-button--orange">
-            {testLabel} <span aria-hidden="true">→</span>
+            {testLabel}
           </Link>
         </section>
       </div>

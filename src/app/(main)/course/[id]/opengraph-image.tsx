@@ -1,4 +1,4 @@
-import { batchSizeLabel, formatCourseDate } from "~/lib/course-format";
+import { formatCourseDate } from "~/lib/course-format";
 import { ogContentType, ogSize, renderOgImage } from "~/lib/og";
 import { readPublicCourse } from "~/lib/public-reads";
 
@@ -31,9 +31,7 @@ export default async function Image({
     title: course.title,
     description:
       course.description.trim() ||
-      (start
-        ? `Starts ${start}. ${batchSizeLabel(course.batchSize)}.`
-        : `${batchSizeLabel(course.batchSize)}.`),
-    detail: batchSizeLabel(course.batchSize),
+      (start ? `Starts ${start}.` : "Live online class."),
+    detail: start ?? "Live online",
   });
 }

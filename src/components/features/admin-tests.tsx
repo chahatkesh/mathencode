@@ -2,12 +2,10 @@
 
 import { type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   AdminPageHeader,
   AdminEmptyState,
 } from "~/components/admin/admin-page";
-import { Button } from "~/components/ui/button";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import {
@@ -24,6 +22,14 @@ import type { AdminTestListItem } from "~/types";
 function testStatus(item: AdminTestListItem) {
   if (!item.test) return "Not created";
   return item.test.published ? "Published" : "Draft";
+}
+
+function questionLabel(test: NonNullable<AdminTestListItem["test"]>) {
+  const asked = test.questionsPerAttempt;
+  if (asked > 0 && asked !== test.questionCount) {
+    return `${asked} of ${test.questionCount}`;
+  }
+  return String(test.questionCount);
 }
 
 export default function AdminTests({
@@ -47,29 +53,25 @@ export default function AdminTests({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Diagnostic tests"
-        description="One test per course. Open a row to create or edit it."
+        title="Scholarship Test"
+        description="The test students take when they are choosing a course."
       />
       {items.length === 0 ? (
         <AdminEmptyState
-          title="No courses available"
-          description="Create a course to start building its diagnostic test."
-        >
-          <Button asChild>
-            <Link href="/admin/courses/new">Add course</Link>
-          </Button>
-        </AdminEmptyState>
+          title="Scholarship Test is unavailable"
+          description="The test could not be loaded."
+        />
       ) : (
         <Card className="overflow-hidden">
-          <section aria-label="Diagnostic tests">
+          <section aria-label="Scholarship Test">
             <Table className="min-w-[48rem] table-fixed">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className="w-[28%] pl-4" scope="col">
-                    Course
+                    Test
                   </TableHead>
                   <TableHead className="w-[28%]" scope="col">
-                    Test
+                    Title
                   </TableHead>
                   <TableHead className="w-[14%]" scope="col">
                     Questions
@@ -118,7 +120,7 @@ export default function AdminTests({
                         </p>
                       </TableCell>
                       <TableCell className="py-3 text-sm tabular-nums">
-                        {item.test ? item.test.questionCount : "—"}
+                        {item.test ? questionLabel(item.test) : "—"}
                       </TableCell>
                       <TableCell className="whitespace-nowrap py-3 text-sm">
                         {item.test?.timeLimitMinutes

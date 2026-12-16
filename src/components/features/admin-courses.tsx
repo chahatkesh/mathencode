@@ -47,7 +47,7 @@ export default function AdminCourses({ initial }: { initial: AdminCourse[] }) {
     <div className="space-y-6">
       <AdminPageHeader
         title="Courses"
-        description="Open a course to edit its details, schedule, and batch size."
+        description="Open a course to edit its details and schedule."
       >
         <Button asChild>
           <Link href="/admin/courses/new">
@@ -79,20 +79,17 @@ export default function AdminCourses({ initial }: { initial: AdminCourse[] }) {
       ) : (
         <Card className="overflow-hidden">
           <section aria-label="Courses">
-            <Table className="min-w-[48rem] table-fixed">
+            <Table className="table-fixed">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="w-[32%] pl-4" scope="col">
+                  <TableHead className="w-[40%] pl-4" scope="col">
                     Course
                   </TableHead>
                   <TableHead className="w-[24%]" scope="col">
                     Start date
                   </TableHead>
-                  <TableHead className="w-[28%]" scope="col">
+                  <TableHead className="pr-4" scope="col">
                     Topics
-                  </TableHead>
-                  <TableHead className="w-[16%] pr-4" scope="col">
-                    Batch
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -125,6 +122,11 @@ export default function AdminCourses({ initial }: { initial: AdminCourse[] }) {
                           title={course.title}
                         >
                           {course.title}
+                          {course.category ? (
+                            <span className="ml-2 text-xs font-medium text-admin-muted-foreground">
+                              {course.category}
+                            </span>
+                          ) : null}
                         </p>
                         {course.enrolling ? (
                           <p className="text-xs font-medium text-admin-primary">
@@ -137,14 +139,10 @@ export default function AdminCourses({ initial }: { initial: AdminCourse[] }) {
                           {start ?? "To be decided"}
                         </p>
                       </TableCell>
-                      <TableCell className="py-3">
+                      <TableCell className="py-3 pr-4">
                         <p className="truncate text-sm" title={topics}>
                           {topics}
                         </p>
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap py-3 pr-4 text-sm">
-                        {course.batchSize}{" "}
-                        {course.batchSize === 1 ? "student" : "students"}
                       </TableCell>
                     </TableRow>
                   );

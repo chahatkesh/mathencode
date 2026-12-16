@@ -13,14 +13,9 @@ const diagnosticAttemptSchema = new mongoose.Schema(
     token: { type: String, required: true, unique: true },
     scope: {
       type: String,
-      enum: ["course", "common"],
-      default: "course",
-      index: true,
-    },
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: false,
+      enum: ["common"],
+      default: "common",
+      required: true,
       index: true,
     },
     test: {

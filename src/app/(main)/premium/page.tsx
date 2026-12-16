@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   BookOpen,
   CalendarDays,
   CircleCheck,
@@ -114,7 +113,7 @@ export default async function PremiumPage({
                 Tell us what you need
               </a>
               <Link
-                href="/courses"
+                href="/#courses"
                 className="public-button public-button--outline"
               >
                 Explore courses
@@ -184,8 +183,8 @@ export default async function PremiumPage({
             ))}
           </ul>
           <p className="premium-aside-link">
-            <Link href="/courses" className="text-link">
-              Prefer a group class? Explore courses <ArrowUpRight aria-hidden />
+            <Link href="/#courses" className="text-link">
+              Prefer a group class? Explore courses
             </Link>
           </p>
         </div>

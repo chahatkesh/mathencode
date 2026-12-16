@@ -15,7 +15,7 @@ export default function NotFoundContent() {
         <Link href="/" className="public-button public-button--orange">
           Back to home
         </Link>
-        <Link href="/courses" className="public-button public-button--outline">
+        <Link href="/#courses" className="public-button public-button--outline">
           Explore courses
         </Link>
       </div>

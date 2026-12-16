@@ -8,7 +8,6 @@ import {
 import { getMarketingCourses, getPublicCourse } from "~/lib/courses";
 import {
   getCommonDiagnosticPage,
-  getDiagnosticPage,
   hasPublishedCommonTest,
 } from "~/lib/diagnostics";
 import type { MarketingCourse } from "~/types";
@@ -61,26 +60,6 @@ export async function readPublicCourse(param: string) {
   } catch (error) {
     unstable_rethrow(error);
     console.error("Failed to load course", error);
-    return { status: "error" as const };
-  }
-}
-
-const loadDiagnosticPage = unstable_cache(
-  async (param: string) => {
-    const result = await getDiagnosticPage(param);
-    if (result.status === "error") throw new Error("Diagnostic unavailable");
-    return result;
-  },
-  ["diagnostic-page", "course-topics"],
-  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [PUBLIC_CATALOG_TAG] },
-);
-
-export async function readDiagnosticPage(param: string) {
-  try {
-    return await loadDiagnosticPage(param);
-  } catch (error) {
-    unstable_rethrow(error);
-    console.error("Failed to load diagnostic test", error);
     return { status: "error" as const };
   }
 }

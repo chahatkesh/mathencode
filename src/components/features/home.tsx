@@ -35,9 +35,7 @@ export default function Home({
       />
       <About courseCount={courses.length} hasCommonTest={hasCommonTest} />
       <Testimonial
-        diagnosticHref={
-          hasCommonTest ? "/diagnostic/common" : "/courses#diagnostic"
-        }
+        diagnosticHref={hasCommonTest ? "/diagnostic/common" : "/#courses"}
       />
       <ContactForm />
     </div>

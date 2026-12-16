@@ -26,7 +26,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   try {
     const { courseId } = await context.params;
     const result = await getAdminTest(courseId);
-    if (!result) return jsonError("Course not found", 404);
+    if (!result) return jsonError("Test not found", 404);
     return jsonOk(result);
   } catch (error) {
     return serverError(error, "Error loading diagnostic test");
@@ -46,7 +46,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   try {
     const { courseId } = await context.params;
     const test = await saveAdminTest(courseId, parsed.data);
-    if (!test) return jsonError("Course not found", 404);
+    if (!test) return jsonError("Test not found", 404);
     return jsonOk(test);
   } catch (error) {
     return serverError(error, "Error saving diagnostic test");
@@ -66,7 +66,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   try {
     const { courseId } = await context.params;
     const test = await setTestPublished(courseId, parsed.data.published);
-    if (!test) return jsonError("Course not found", 404);
+    if (!test) return jsonError("Test not found", 404);
     return jsonOk(test);
   } catch (error) {
     return serverError(error, "Error updating diagnostic test");

@@ -4,13 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  ArrowUpRight,
-  ChevronRight,
-  LogOut,
-  Menu,
-  PanelLeft,
-} from "lucide-react";
+import { ChevronRight, LogOut, Menu, PanelLeft } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
@@ -119,7 +113,6 @@ export function AdminNavbar() {
         className="w-full justify-start text-admin-muted-foreground"
       >
         <Link href="/" target="_blank" rel="noopener noreferrer">
-          <ArrowUpRight className="size-4" />
           View public website
         </Link>
       </Button>

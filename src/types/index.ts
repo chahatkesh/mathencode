@@ -35,6 +35,8 @@ export interface TutorApplicationRecord {
   status: TutorApplicationStatus;
 }
 
+export type CourseCategory = "AP" | "SAT";
+
 export interface MarketingCourse {
   id: string;
   publicId: number;
@@ -43,10 +45,9 @@ export interface MarketingCourse {
   description: string;
   startDate: string | null;
   topics: string[];
-  batchSize: number;
+  category: CourseCategory | null;
   enrolling: boolean;
   pricing: CoursePricing | null;
-  hasDiagnosticTest: boolean;
 }
 
 export interface AdminCourse extends MarketingCourse {
@@ -65,6 +66,10 @@ export interface DiagnosticTestPublic {
   title: string;
   instructions: string[];
   timeLimitMinutes: number;
+  /** How many questions this student answers. */
+  questionCount: number;
+  /** One bank question shown on the landing page. Omitted once the attempt starts. */
+  sampleQuestion?: DiagnosticQuestionPublic | null;
   questions: DiagnosticQuestionPublic[];
 }
 
@@ -79,6 +84,7 @@ export interface DiagnosticTestAdmin {
   title: string;
   instructions: string[];
   timeLimitMinutes: number;
+  questionsPerAttempt: number;
   published: boolean;
   questions: DiagnosticQuestionAdmin[];
   createdAt: string;
@@ -89,7 +95,6 @@ export interface AdminTestCourseSummary {
   id: string;
   publicId: number;
   title: string;
-  batchSize: number | null;
 }
 
 export interface AdminTestListItem {
@@ -99,6 +104,7 @@ export interface AdminTestListItem {
     title: string;
     published: boolean;
     questionCount: number;
+    questionsPerAttempt: number;
     timeLimitMinutes: number;
     updatedAt: string;
   };

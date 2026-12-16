@@ -21,18 +21,14 @@ const diagnosticTestSchema = new mongoose.Schema(
   {
     scope: {
       type: String,
-      enum: ["course", "common"],
-      default: "course",
-    },
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: false,
-      unique: true,
+      enum: ["common"],
+      default: "common",
+      required: true,
     },
     title: { type: String, required: true, trim: true, maxlength: 200 },
     instructions: { type: [String], default: [] },
     timeLimitMinutes: { type: Number, min: 1, max: 180 },
+    questionsPerAttempt: { type: Number, min: 1, max: 80 },
     published: { type: Boolean, default: false, index: true },
     questions: { type: [questionSchema], default: [] },
   },

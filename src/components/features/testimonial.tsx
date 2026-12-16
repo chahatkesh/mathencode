@@ -236,7 +236,7 @@ const storyReel: ReelItem[] = (() => {
 const openSlots = Math.max(0, 9 - storyReel.length);
 
 const Testimonial = ({
-  diagnosticHref = "/courses#diagnostic",
+  diagnosticHref = "/#courses",
 }: {
   diagnosticHref?: string;
 }) => {
@@ -307,7 +307,7 @@ const Testimonial = ({
           href={diagnosticHref}
           className="public-button public-button--orange"
         >
-          Take the Scholarship Test <span aria-hidden="true">→</span>
+          Take the Scholarship Test
         </Link>
       </div>
     </section>

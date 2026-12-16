@@ -2,9 +2,7 @@ import Link from "next/link";
 import HeroScores from "~/components/features/hero-scores";
 
 export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
-  const diagnosticHref = hasCommonTest
-    ? "/diagnostic/common"
-    : "/courses#diagnostic";
+  const diagnosticHref = hasCommonTest ? "/diagnostic/common" : "/#courses";
 
   return (
     <section id="hero" className="me-hero-wrap" aria-labelledby="hero-title">
@@ -31,7 +29,7 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
               href={diagnosticHref}
               className="public-button public-button--orange"
             >
-              Take the Scholarship Test <span aria-hidden="true">→</span>
+              Take the Scholarship Test
             </Link>
             <Link
               href="#courses"

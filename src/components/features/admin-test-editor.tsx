@@ -101,6 +101,7 @@ function testDraftSnapshot(
   title: string,
   instructions: readonly string[],
   timeLimitMinutes: string,
+  questionsPerAttempt: string,
   published: boolean,
   questions: DraftQuestion[],
 ) {
@@ -108,6 +109,7 @@ function testDraftSnapshot(
     title,
     instructions,
     timeLimitMinutes,
+    questionsPerAttempt,
     published,
     questions,
   });
@@ -130,12 +132,19 @@ function buildEditor(initial: {
     const questions = test.questions.map(fromSaved);
     const instructions = instructionDrafts(test.instructions);
     const time = test.timeLimitMinutes ? String(test.timeLimitMinutes) : "";
+    const asked =
+      test.questionsPerAttempt > 0
+        ? String(test.questionsPerAttempt)
+        : questions.length > 0
+          ? String(questions.length)
+          : "";
     return {
       course: initial.course,
       exists: true,
       title: test.title,
       instructions,
       timeLimitMinutes: time,
+      questionsPerAttempt: asked,
       published: test.published,
       questions,
       openKey: test.questions[0]?.id ?? null,
@@ -143,6 +152,7 @@ function buildEditor(initial: {
         test.title,
         instructions.map((instruction) => instruction.value),
         time,
+        asked,
         test.published,
         questions,
       ),
@@ -161,12 +171,14 @@ function buildEditor(initial: {
     title: nextTitle,
     instructions,
     timeLimitMinutes: "",
+    questionsPerAttempt: "",
     published: false,
     questions: [firstQuestion],
     openKey: firstQuestion.key,
     savedSnapshot: testDraftSnapshot(
       nextTitle,
       instructions.map((instruction) => instruction.value),
+      "",
       "",
       false,
       [firstQuestion],
@@ -191,6 +203,9 @@ export default function AdminTestEditor({
   const [instructions, setInstructions] = useState(start.instructions);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(
     start.timeLimitMinutes,
+  );
+  const [questionsPerAttempt, setQuestionsPerAttempt] = useState(
+    start.questionsPerAttempt,
   );
   const [published, setPublished] = useState(start.published);
   const [questions, setQuestions] = useState(start.questions);
@@ -217,6 +232,7 @@ export default function AdminTestEditor({
     title,
     instructions.map((instruction) => instruction.value),
     timeLimitMinutes,
+    questionsPerAttempt,
     published,
     questions,
   );
@@ -286,7 +302,8 @@ export default function AdminTestEditor({
 
   async function save(nextPublished: boolean) {
     if (saving || deleting) return;
-    if (testDraftSaveBlocked({ title, timeLimitMinutes })) return;
+    if (testDraftSaveBlocked({ title, timeLimitMinutes, questionsPerAttempt }))
+      return;
     if (nextPublished === published && !isDirty) return;
     setError("");
     setNotice("");
@@ -298,6 +315,7 @@ export default function AdminTestEditor({
         .map((instruction) => instruction.value.trim())
         .filter(Boolean),
       timeLimitMinutes: Number(timeLimitMinutes),
+      questionsPerAttempt: Number(questionsPerAttempt),
       published: nextPublished,
       questions: questions.map((question) => ({
         id: question.id,
@@ -368,6 +386,8 @@ export default function AdminTestEditor({
       const nextInstructions = instructionDrafts(body.data.instructions);
       setInstructions(nextInstructions);
       setTimeLimitMinutes(String(body.data.timeLimitMinutes));
+      const savedAsked = String(body.data.questionsPerAttempt);
+      setQuestionsPerAttempt(savedAsked);
       const openIndex = questions.findIndex(
         (question) => question.key === openKey,
       );
@@ -378,6 +398,7 @@ export default function AdminTestEditor({
           body.data.title,
           nextInstructions.map((instruction) => instruction.value),
           String(body.data.timeLimitMinutes),
+          savedAsked,
           body.data.published,
           nextQuestions,
         ),
@@ -451,10 +472,45 @@ export default function AdminTestEditor({
       Number(timeLimitMinutes) > 180)
       ? "Set a time limit between 1 and 180 minutes."
       : "");
-  const draftBlock = testDraftSaveBlocked({ title, timeLimitMinutes });
+  const askedNumber = Number(questionsPerAttempt);
+  const questionCountError =
+    fieldErrors.questionsPerAttempt ||
+    (publishAttempted &&
+    (!Number.isInteger(askedNumber) ||
+      askedNumber < 1 ||
+      askedNumber > MAX_TEST_QUESTIONS)
+      ? `Set how many questions each student answers, from 1 to ${MAX_TEST_QUESTIONS}.`
+      : publishAttempted && askedNumber > questions.length
+        ? `The bank has ${questions.length} ${
+            questions.length === 1 ? "question" : "questions"
+          }. Add more, or lower this number.`
+        : "");
+  const questionCountHint = (() => {
+    if (!Number.isInteger(askedNumber) || askedNumber < 1) {
+      return "Each student gets a random set from the question bank.";
+    }
+    if (questions.length > 0 && askedNumber < questions.length) {
+      return `Each student gets ${askedNumber} random questions from the ${questions.length} in the bank.`;
+    }
+    if (questions.length > 0 && askedNumber === questions.length) {
+      return "Each student gets every question in the bank, in a random order.";
+    }
+    if (questions.length > 0 && askedNumber > questions.length) {
+      return `The bank has ${questions.length} ${
+        questions.length === 1 ? "question" : "questions"
+      }. Add more, or lower this number, before publishing.`;
+    }
+    return "Each student gets a random set from the question bank.";
+  })();
+  const draftBlock = testDraftSaveBlocked({
+    title,
+    timeLimitMinutes,
+    questionsPerAttempt,
+  });
   const publishReason = publishBlockReason({
     title,
     timeLimitMinutes: Number(timeLimitMinutes),
+    questionsPerAttempt: askedNumber,
     questions,
   });
   const saveLocked = Boolean(draftBlock) || !isDirty;
@@ -507,7 +563,7 @@ export default function AdminTestEditor({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={exists ? "Edit diagnostic test" : "Create diagnostic test"}
+        title={exists ? "Edit Scholarship Test" : "Create Scholarship Test"}
         description={course.title}
         backHref="/admin/tests"
       >
@@ -534,12 +590,13 @@ export default function AdminTestEditor({
           <CardHeader>
             <CardTitle>Test settings</CardTitle>
             <CardDescription>
-              Set the context and time students have to complete this
-              diagnostic.
+              Set the title, the time limit, and how many questions each student
+              answers. Each student gets a different random set from the
+              question bank.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-5 md:grid-cols-[minmax(0,1fr)_220px]">
-            <div className="space-y-2">
+          <CardContent className="grid gap-5 md:grid-cols-2">
+            <div className="space-y-2 md:col-span-2">
               <Label htmlFor="test-title">Test title</Label>
               <Input
                 id="test-title"
@@ -577,6 +634,38 @@ export default function AdminTestEditor({
               />
               <p id="test-time-error" className="text-sm text-red-600">
                 {timeError}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="test-question-count">Questions per student</Label>
+              <Input
+                id="test-question-count"
+                type="number"
+                min={1}
+                max={MAX_TEST_QUESTIONS}
+                step={1}
+                value={questionsPerAttempt}
+                onChange={(event) => setQuestionsPerAttempt(event.target.value)}
+                onBlur={(event) => {
+                  const next = normalizeWholeNumber(event.target.value);
+                  if (next !== event.target.value) setQuestionsPerAttempt(next);
+                }}
+                placeholder="10"
+                required
+                aria-invalid={Boolean(questionCountError)}
+                aria-describedby="test-question-count-hint test-question-count-error"
+              />
+              <p
+                id="test-question-count-hint"
+                className="text-sm text-admin-muted-foreground"
+              >
+                {questionCountHint}
+              </p>
+              <p
+                id="test-question-count-error"
+                className="text-sm text-red-600"
+              >
+                {questionCountError}
               </p>
             </div>
             <div className="space-y-3 md:col-span-2">
@@ -1025,7 +1114,11 @@ export default function AdminTestEditor({
       <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-admin-border bg-admin-card/95 p-4 shadow-sm backdrop-blur">
         <div className="text-xs text-admin-muted-foreground">
           <p className="font-medium text-admin-foreground">
-            {questions.length} questions ·{" "}
+            {questions.length} in the bank
+            {Number.isInteger(askedNumber) && askedNumber > 0
+              ? ` · ${askedNumber} per student`
+              : ""}
+            {" · "}
             {published ? "Visible to students" : "Hidden from students"}
           </p>
           <p
@@ -1099,7 +1192,7 @@ export default function AdminTestEditor({
       />
       <ConfirmDialog
         open={pendingDelete}
-        title="Delete diagnostic test"
+        title="Delete Scholarship Test"
         confirmLabel="Delete test"
         message="Delete this test? Student submissions that were already received will stay available."
         busy={deleting}

@@ -5,6 +5,7 @@ import { cache } from "react";
 import {
   evaluateDiagnostic,
   isReadyTest,
+  servedQuestionCount,
   type EvalAnswer,
 } from "~/lib/diagnostic-eval";
 import { ensureDb } from "~/lib/mongodb";
@@ -21,7 +22,6 @@ import {
   type TestInput,
 } from "~/lib/validations";
 import { findCountryByName } from "~/data/countries";
-import Course from "~/models/course";
 import DiagnosticAttempt from "~/models/diagnostic-attempt";
 import DiagnosticSubmission from "~/models/diagnostic-submission";
 import DiagnosticTest from "~/models/diagnostic-test";
@@ -34,16 +34,9 @@ import type {
   DiagnosticSubmissionSummary,
   DiagnosticTestAdmin,
   DiagnosticTestPublic,
-  MarketingCourse,
 } from "~/types";
 import { revalidatePublicCatalog } from "~/lib/catalog-cache";
 import { instructionPoints } from "~/lib/instruction-points";
-import {
-  ensureCourseSlugs,
-  findCourseByParam,
-  findCourseBySlug,
-  getPublicCourse,
-} from "~/lib/courses";
 
 const ATTEMPT_TTL_MS = 24 * 60 * 60 * 1000;
 export const COMMON_TEST_KEY = "common";
@@ -52,8 +45,7 @@ const COMMON_COURSE_TITLE = "Common test";
 const COMMON_ADMIN_COURSE: AdminTestCourseSummary = {
   id: COMMON_TEST_KEY,
   publicId: 0,
-  title: COMMON_COURSE_TITLE,
-  batchSize: null,
+  title: "Scholarship Test",
 };
 
 function isCommonTestParam(param: string) {
@@ -62,11 +54,11 @@ function isCommonTestParam(param: string) {
 
 type TestLike = {
   _id: { toString(): string };
-  course?: { toString(): string } | null;
   scope?: string;
   title: string;
   instructions?: string | string[];
   timeLimitMinutes?: number;
+  questionsPerAttempt?: number;
   published?: boolean;
   questions: Array<{
     _id: { toString(): string };
@@ -81,7 +73,6 @@ type TestLike = {
 
 type SubmissionLike = {
   _id: { toString(): string };
-  course?: { toString(): string } | null;
   scope?: string;
   studentName: string;
   email?: string;
@@ -115,30 +106,43 @@ function readIndex(value: unknown) {
     : null;
 }
 
-function toPublicTest(test: TestLike): DiagnosticTestPublic {
+function toPublicQuestion(question: TestLike["questions"][number]) {
+  return {
+    id: question._id.toString(),
+    prompt: question.prompt ?? "",
+    options: [...question.options],
+  };
+}
+
+function toPublicTest(
+  test: TestLike,
+  extras?: {
+    questions?: TestLike["questions"];
+    questionCount?: number;
+    sampleQuestion?: TestLike["questions"][number] | null;
+  },
+): DiagnosticTestPublic {
+  const questions = extras?.questions ?? test.questions;
+  const sample = extras?.sampleQuestion;
   return {
     id: test._id.toString(),
     title: test.title,
     instructions: instructionPoints(test.instructions),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
-    questions: test.questions.map((question) => ({
-      id: question._id.toString(),
-      prompt: question.prompt ?? "",
-      options: [...question.options],
-    })),
+    questionCount: extras?.questionCount ?? questions.length,
+    sampleQuestion: sample ? toPublicQuestion(sample) : null,
+    questions: questions.map(toPublicQuestion),
   };
 }
 
 function toAdminTest(test: TestLike): DiagnosticTestAdmin {
   return {
     id: test._id.toString(),
-    courseId:
-      test.scope === "common" || !test.course
-        ? COMMON_TEST_KEY
-        : test.course.toString(),
+    courseId: COMMON_TEST_KEY,
     title: test.title,
     instructions: instructionPoints(test.instructions),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
+    questionsPerAttempt: storedQuestionsPerAttempt(test),
     published: Boolean(test.published),
     questions: test.questions.map((question) => ({
       id: question._id.toString(),
@@ -223,9 +227,7 @@ function completionDuration(startedAt: Date | undefined, limitMinutes: number) {
 function toSummary(submission: SubmissionLike): DiagnosticSubmissionSummary {
   return {
     id: submission._id.toString(),
-    courseId: submission.course
-      ? submission.course.toString()
-      : COMMON_TEST_KEY,
+    courseId: COMMON_TEST_KEY,
     studentName: submission.studentName,
     email: submission.email?.trim().toLowerCase() ?? "",
     contactNumber: submission.contactNumber,
@@ -237,20 +239,6 @@ function toSummary(submission: SubmissionLike): DiagnosticSubmissionSummary {
   };
 }
 
-function courseSummary(course: {
-  _id: { toString(): string };
-  publicId: number;
-  title: string;
-  batchSize: number;
-}): AdminTestCourseSummary {
-  return {
-    id: course._id.toString(),
-    publicId: course.publicId,
-    title: course.title,
-    batchSize: course.batchSize,
-  };
-}
-
 function questionObjectId(id?: string) {
   if (id) {
     const existing = toObjectId(id);
@@ -259,11 +247,29 @@ function questionObjectId(id?: string) {
   return new mongoose.Types.ObjectId();
 }
 
+function storedQuestionsPerAttempt(test: {
+  questionsPerAttempt?: number | null;
+  questions?: readonly unknown[] | null;
+  questionCount?: number;
+}) {
+  const bank = test.questionCount ?? test.questions?.length ?? 0;
+  const requested = test.questionsPerAttempt;
+  if (
+    typeof requested === "number" &&
+    Number.isInteger(requested) &&
+    requested >= 1
+  ) {
+    return requested;
+  }
+  return bank;
+}
+
 function toListTest(test: {
   _id: mongoose.Types.ObjectId;
   title: string;
   published: boolean;
   timeLimitMinutes?: number;
+  questionsPerAttempt?: number;
   updatedAt?: Date;
   questionCount: number;
 }) {
@@ -272,6 +278,7 @@ function toListTest(test: {
     title: test.title,
     published: Boolean(test.published),
     questionCount: test.questionCount,
+    questionsPerAttempt: storedQuestionsPerAttempt(test),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
     updatedAt: iso(test.updatedAt),
   };
@@ -279,81 +286,53 @@ function toListTest(test: {
 
 export async function listAdminTests(): Promise<AdminTestListItem[]> {
   await ensureDb("admin-tests");
-  const courses = await Course.find()
-    .sort({ publicId: 1 })
-    .select("publicId title batchSize")
-    .lean();
   const tests = await DiagnosticTest.aggregate<{
     _id: mongoose.Types.ObjectId;
-    course?: mongoose.Types.ObjectId | null;
     scope?: string;
     title: string;
     published: boolean;
     timeLimitMinutes?: number;
+    questionsPerAttempt?: number;
     updatedAt?: Date;
     questionCount: number;
   }>([
+    { $match: { scope: "common" } },
     {
       $project: {
-        course: 1,
         scope: 1,
         title: 1,
         published: 1,
         timeLimitMinutes: 1,
+        questionsPerAttempt: 1,
         updatedAt: 1,
         questionCount: { $size: { $ifNull: ["$questions", []] } },
       },
     },
   ]);
-  const common = tests.find((test) => test.scope === "common");
-  const byCourse = new Map(
-    tests
-      .filter((test) => test.course)
-      .map((test) => [String(test.course), test]),
-  );
 
   return [
     {
       course: COMMON_ADMIN_COURSE,
-      test: common ? toListTest(common) : null,
+      test: tests[0] ? toListTest(tests[0]) : null,
     },
-    ...courses.map((course) => {
-      const test = byCourse.get(String(course._id));
-      return {
-        course: courseSummary(course),
-        test: test ? toListTest(test) : null,
-      };
-    }),
   ];
 }
 
 export async function getAdminTest(courseParam: string) {
   await ensureDb("admin-test");
-  if (isCommonTestParam(courseParam)) {
-    const test = await DiagnosticTest.findOne({
-      scope: "common",
-    }).lean<TestLike>();
-    return {
-      course: COMMON_ADMIN_COURSE,
-      test: test ? toAdminTest(test) : null,
-    };
-  }
-  const course = await findCourseByParam(courseParam);
-  if (!course) return null;
+  if (!isCommonTestParam(courseParam)) return null;
   const test = await DiagnosticTest.findOne({
-    course: course._id,
+    scope: "common",
   }).lean<TestLike>();
   return {
-    course: courseSummary(course),
+    course: COMMON_ADMIN_COURSE,
     test: test ? toAdminTest(test) : null,
   };
 }
 
 export async function saveAdminTest(courseParam: string, input: TestInput) {
   await ensureDb("save-test");
-  const common = isCommonTestParam(courseParam);
-  const course = common ? null : await findCourseByParam(courseParam);
-  if (!common && !course) return null;
+  if (!isCommonTestParam(courseParam)) return null;
 
   if (input.published) {
     const reason = publishBlockReason(input);
@@ -373,29 +352,18 @@ export async function saveAdminTest(courseParam: string, input: TestInput) {
   }
 
   const test = await DiagnosticTest.findOneAndUpdate(
-    common ? { scope: "common" } : { course: course?._id },
-    common
-      ? {
-          $set: {
-            scope: "common",
-            title: input.title,
-            instructions: input.instructions,
-            timeLimitMinutes: input.timeLimitMinutes,
-            published: input.published,
-            questions,
-          },
-          $unset: { course: 1 },
-        }
-      : {
-          $set: {
-            scope: "course",
-            title: input.title,
-            instructions: input.instructions,
-            timeLimitMinutes: input.timeLimitMinutes,
-            published: input.published,
-            questions,
-          },
-        },
+    { scope: "common" },
+    {
+      $set: {
+        scope: "common",
+        title: input.title,
+        instructions: input.instructions,
+        timeLimitMinutes: input.timeLimitMinutes,
+        questionsPerAttempt: input.questionsPerAttempt,
+        published: input.published,
+        questions,
+      },
+    },
     {
       upsert: true,
       returnDocument: "after",
@@ -417,16 +385,12 @@ export async function setTestPublished(
   published: boolean,
 ) {
   await ensureDb("publish-test");
-  const common = isCommonTestParam(courseParam);
-  const course = common ? null : await findCourseByParam(courseParam);
-  if (!common && !course) return null;
+  if (!isCommonTestParam(courseParam)) return null;
 
-  const test = await DiagnosticTest.findOne(
-    common ? { scope: "common" } : { course: course?._id },
-  );
+  const test = await DiagnosticTest.findOne({ scope: "common" });
   if (!test) {
     throw new RequestError(
-      "Create a diagnostic test before changing its status.",
+      "Create the Scholarship Test before changing its status.",
       404,
     );
   }
@@ -435,6 +399,7 @@ export async function setTestPublished(
     const reason = publishBlockReason({
       title: test.title,
       timeLimitMinutes: test.timeLimitMinutes,
+      questionsPerAttempt: storedQuestionsPerAttempt(test),
       questions: test.questions.map((question) => ({
         prompt: question.prompt ?? "",
         options: question.options,
@@ -452,51 +417,12 @@ export async function setTestPublished(
 
 export async function deleteAdminTest(courseParam: string) {
   await ensureDb("delete-test");
-  if (isCommonTestParam(courseParam)) {
-    const deleted = await DiagnosticTest.deleteOne({ scope: "common" });
-    await DiagnosticAttempt.deleteMany({ scope: "common", consumed: false });
-    if (deleted.deletedCount > 0) revalidatePublicCatalog();
-    return deleted.deletedCount > 0;
-  }
-  const course = await findCourseByParam(courseParam);
-  if (!course) return false;
-  const deleted = await DiagnosticTest.deleteOne({ course: course._id });
-  await DiagnosticAttempt.deleteMany({ course: course._id, consumed: false });
+  if (!isCommonTestParam(courseParam)) return false;
+  const deleted = await DiagnosticTest.deleteOne({ scope: "common" });
+  await DiagnosticAttempt.deleteMany({ scope: "common", consumed: false });
   if (deleted.deletedCount > 0) revalidatePublicCatalog();
   return deleted.deletedCount > 0;
 }
-
-async function loadPublishedTest(courseId: mongoose.Types.ObjectId) {
-  const test = await DiagnosticTest.findOne({
-    course: courseId,
-    published: true,
-  }).lean<TestLike>();
-  if (!test || !isReadyTest(test)) return null;
-  return test;
-}
-
-export const getDiagnosticPage = cache(async function getDiagnosticPage(
-  param: string,
-): Promise<
-  | { status: "ok"; course: MarketingCourse; test: DiagnosticTestPublic }
-  | { status: "missing" }
-  | { status: "error" }
-> {
-  try {
-    await ensureDb("diagnostic-page");
-    const loaded = await getPublicCourse(param);
-    if (loaded.status !== "ok") return loaded;
-    if (!loaded.course.hasDiagnosticTest) return { status: "missing" };
-    const course = await findCourseBySlug(param);
-    if (!course) return { status: "missing" };
-    const test = await loadPublishedTest(course._id);
-    if (!test) return { status: "missing" };
-    return { status: "ok", course: loaded.course, test: toPublicTest(test) };
-  } catch (error) {
-    console.error("Failed to load diagnostic test", error);
-    return { status: "error" };
-  }
-});
 
 export const getCommonDiagnosticPage = cache(
   async function getCommonDiagnosticPage(): Promise<
@@ -511,7 +437,14 @@ export const getCommonDiagnosticPage = cache(
         published: true,
       }).lean<TestLike>();
       if (!test || !isReadyTest(test)) return { status: "missing" };
-      return { status: "ok", test: toPublicTest(test) };
+      return {
+        status: "ok",
+        test: toPublicTest(test, {
+          questions: [],
+          questionCount: servedQuestionCount(test),
+          sampleQuestion: test.questions[0] ?? null,
+        }),
+      };
     } catch (error) {
       console.error("Failed to load common diagnostic test", error);
       return { status: "error" };
@@ -524,43 +457,21 @@ export async function listIndexableDiagnostics(): Promise<
 > {
   try {
     await ensureDb("seo-diagnostics");
-    await ensureCourseSlugs();
-    const tests = await DiagnosticTest.find({ published: true })
-      .select(
-        "scope course published timeLimitMinutes questions.prompt questions.options questions.correctIndex updatedAt",
-      )
-      .lean<TestLike[]>();
-    const ready = tests.filter((test) => isReadyTest(test));
-    const entries: { path: string; updatedAt: Date }[] = [];
-    const common = ready.find((test) => test.scope === "common");
-
-    if (common) {
-      entries.push({
-        path: `/diagnostic/${COMMON_TEST_KEY}`,
-        updatedAt: new Date(iso(common.updatedAt)),
-      });
-    }
-
-    const courseIds = ready
-      .filter((test) => test.scope !== "common" && test.course)
-      .map((test) => new mongoose.Types.ObjectId(String(test.course)));
-    if (courseIds.length === 0) return entries;
-
-    const courses = await Course.find({
-      _id: { $in: courseIds },
+    const test = await DiagnosticTest.findOne({
+      scope: "common",
+      published: true,
     })
-      .select("slug updatedAt")
-      .lean<Array<{ slug?: string; updatedAt?: Date }>>();
-
-    for (const course of courses) {
-      if (!course.slug) continue;
-      entries.push({
-        path: `/diagnostic/${course.slug}`,
-        updatedAt: new Date(iso(course.updatedAt)),
-      });
-    }
-
-    return entries;
+      .select(
+        "scope published timeLimitMinutes questionsPerAttempt questions.prompt questions.options questions.correctIndex updatedAt",
+      )
+      .lean<TestLike | null>();
+    if (!test || !isReadyTest(test)) return [];
+    return [
+      {
+        path: `/diagnostic/${COMMON_TEST_KEY}`,
+        updatedAt: new Date(iso(test.updatedAt)),
+      },
+    ];
   } catch (error) {
     console.error("Failed to list diagnostics for sitemap", error);
     return [];
@@ -575,7 +486,7 @@ export async function hasPublishedCommonTest() {
       published: true,
     })
       .select(
-        "published timeLimitMinutes questions.prompt questions.options questions.correctIndex",
+        "published timeLimitMinutes questionsPerAttempt questions.prompt questions.options questions.correctIndex",
       )
       .lean<TestLike | null>();
     return Boolean(test && isReadyTest(test));
@@ -587,20 +498,13 @@ export async function hasPublishedCommonTest() {
 
 export async function startDiagnosticAttempt(param: string) {
   await ensureDb("diagnostic-attempt");
-  if (isCommonTestParam(param)) {
-    const test = await DiagnosticTest.findOne({
-      scope: "common",
-      published: true,
-    }).lean<TestLike>();
-    if (!test || !isReadyTest(test)) return null;
-    return createAttempt(test, "common");
-  }
-  const course = await findCourseBySlug(param);
-  if (!course) return null;
-  const test = await loadPublishedTest(course._id);
-  if (!test) return null;
-
-  return createAttempt(test, "course", course._id);
+  if (!isCommonTestParam(param)) return null;
+  const test = await DiagnosticTest.findOne({
+    scope: "common",
+    published: true,
+  }).lean<TestLike>();
+  if (!test || !isReadyTest(test)) return null;
+  return createAttempt(test);
 }
 
 function shuffleQuestions(questions: TestLike["questions"]) {
@@ -624,31 +528,17 @@ function questionsInOrder(test: TestLike, order: string[]) {
   });
 }
 
-function sameQuestionIds(left: string[], right: string[]) {
-  if (left.length !== right.length) return false;
-  const counts = new Map<string, number>();
-  for (const id of left) counts.set(id, (counts.get(id) ?? 0) + 1);
-  for (const id of right) {
-    const count = counts.get(id) ?? 0;
-    if (count === 0) return false;
-    counts.set(id, count - 1);
-  }
-  return true;
-}
-
-async function createAttempt(
-  test: TestLike,
-  scope: "course" | "common",
-  courseId?: mongoose.Types.ObjectId,
-) {
+async function createAttempt(test: TestLike) {
   const startedAt = new Date();
   const expiresAt = new Date(Date.now() + ATTEMPT_TTL_MS);
-  const questions = shuffleQuestions(test.questions);
+  const questions = shuffleQuestions(test.questions).slice(
+    0,
+    servedQuestionCount(test),
+  );
   const questionIds = questions.map((question) => question._id.toString());
   const attempt = await DiagnosticAttempt.create({
     token: randomBytes(32).toString("hex"),
-    scope,
-    ...(courseId ? { course: courseId } : {}),
+    scope: "common",
     test: new mongoose.Types.ObjectId(String(test._id)),
     questionIds,
     startedAt,
@@ -660,7 +550,10 @@ async function createAttempt(
     attemptToken: attempt.token,
     startedAt: startedAt.toISOString(),
     expiresAt: expiresAt.toISOString(),
-    test: toPublicTest({ ...test, questions }),
+    test: toPublicTest(test, {
+      questions,
+      questionCount: questions.length,
+    }),
   };
 }
 
@@ -681,8 +574,20 @@ function assertCurrentQuestions(
   attempt: { questionIds: string[] },
   test: TestLike,
 ) {
-  const currentIds = test.questions.map((question) => String(question._id));
-  if (!sameQuestionIds(currentIds, attempt.questionIds)) {
+  const allowed = new Set(
+    test.questions.map((question) => String(question._id)),
+  );
+  const ids = attempt.questionIds;
+  const seen = new Set<string>();
+  const stillAvailable =
+    ids.length > 0 &&
+    ids.length === servedQuestionCount(test) &&
+    ids.every((id) => {
+      if (seen.has(id) || !allowed.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  if (!stillAvailable) {
     throw new RequestError(
       "This test was updated. Refresh the page and start again.",
       409,
@@ -720,40 +625,14 @@ function scoreFrom(
 }
 
 async function loadSubmittableAttempt(param: string, token: string) {
-  if (isCommonTestParam(param)) {
-    const attempt = await DiagnosticAttempt.findOne({
-      token,
-      scope: "common",
-    });
-    if (!attempt || attempt.course) {
-      throw new RequestError(
-        "This attempt is no longer valid. Start the test again.",
-        409,
-      );
-    }
-    const test = await DiagnosticTest.findOne({
-      _id: attempt.test,
-      scope: "common",
-      published: true,
-    }).lean<TestLike | null>();
-    if (!test || !isReadyTest(test)) {
-      throw new RequestError("This diagnostic test is not available.", 404);
-    }
-    return {
-      attempt,
-      test,
-      scope: "common" as const,
-      courseId: null,
-      courseTitle: COMMON_COURSE_TITLE,
-    };
+  if (!isCommonTestParam(param)) {
+    throw new RequestError("This Scholarship Test is not available.", 404);
   }
-
-  const course = await findCourseBySlug(param);
-  if (!course) {
-    throw new RequestError("This diagnostic test is not available.", 404);
-  }
-  const attempt = await DiagnosticAttempt.findOne({ token });
-  if (!attempt || String(attempt.course) !== String(course._id)) {
+  const attempt = await DiagnosticAttempt.findOne({
+    token,
+    scope: "common",
+  });
+  if (!attempt) {
     throw new RequestError(
       "This attempt is no longer valid. Start the test again.",
       409,
@@ -761,18 +640,16 @@ async function loadSubmittableAttempt(param: string, token: string) {
   }
   const test = await DiagnosticTest.findOne({
     _id: attempt.test,
-    course: course._id,
+    scope: "common",
     published: true,
   }).lean<TestLike | null>();
   if (!test || !isReadyTest(test)) {
-    throw new RequestError("This diagnostic test is not available.", 404);
+    throw new RequestError("This Scholarship Test is not available.", 404);
   }
   return {
     attempt,
     test,
-    scope: "course" as const,
-    courseId: course._id,
-    courseTitle: course.title,
+    courseTitle: COMMON_COURSE_TITLE,
   };
 }
 
@@ -870,8 +747,7 @@ async function createSubmission(
 
   try {
     const submission = await DiagnosticSubmission.create({
-      scope: loaded.scope,
-      ...(loaded.courseId ? { course: loaded.courseId } : {}),
+      scope: "common",
       test: loaded.attempt.test,
       attempt: loaded.attempt._id,
       studentName: normalizeStudentName(input.studentName),
@@ -977,24 +853,7 @@ export async function listSubmissions(params: URLSearchParams) {
   await ensureDb("test-submissions");
   const pageSize = 20;
   const requestedPage = parsePage(params.get("page"));
-  const filter: Record<string, unknown> = {};
-
-  const courseParam = params.get("course")?.trim();
-  if (courseParam === COMMON_TEST_KEY) {
-    filter.scope = "common";
-  } else if (courseParam) {
-    const course = await findCourseByParam(courseParam);
-    if (!course) {
-      return {
-        items: [] as DiagnosticSubmissionSummary[],
-        page: 1,
-        pageSize,
-        total: 0,
-        pageCount: 1,
-      };
-    }
-    filter.course = course._id;
-  }
+  const filter: Record<string, unknown> = { scope: "common" };
 
   const name = params.get("name")?.trim() ?? "";
   if (name) {
@@ -1044,7 +903,7 @@ export async function listSubmissions(params: URLSearchParams) {
   const page = Math.min(requestedPage, pageCount);
   const items = await DiagnosticSubmission.find(filter)
     .select(
-      "studentName email contactNumber country countryCode course courseTitle testTitle durationSeconds timeLimitMinutes results seen createdAt",
+      "studentName email contactNumber country countryCode courseTitle testTitle durationSeconds timeLimitMinutes results seen createdAt",
     )
     .sort({ createdAt: -1 })
     .skip((page - 1) * pageSize)

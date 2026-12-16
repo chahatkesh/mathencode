@@ -12,7 +12,7 @@ export async function POST(
     const { id } = await context.params;
     const attempt = await startDiagnosticAttempt(id);
     if (!attempt) {
-      return jsonError("This diagnostic test is not available.", 404);
+      return jsonError("This Scholarship Test is not available.", 404);
     }
     return jsonOk(attempt, 201);
   } catch (error) {

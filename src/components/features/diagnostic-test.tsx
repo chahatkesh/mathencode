@@ -29,7 +29,6 @@ import type {
 
 export type DiagnosticContext = {
   storageKey: string;
-  title: string;
   attemptPath: string;
   scorePath: string;
   submitPath: string;
@@ -37,13 +36,13 @@ export type DiagnosticContext = {
 
 type Phase = "register" | "ready" | "samples" | "question" | "result";
 
-function testUnavailable(mode: "scholarship" | "course", message?: string) {
-  const fallback =
-    mode === "scholarship"
-      ? "This Scholarship Test is not available."
-      : "This diagnostic test is not available.";
-  if (!message || message === "This diagnostic test is not available.") {
-    return fallback;
+function testUnavailable(message?: string) {
+  if (
+    !message ||
+    message === "This diagnostic test is not available." ||
+    message === "This Scholarship Test is not available."
+  ) {
+    return "This Scholarship Test is not available.";
   }
   return message;
 }
@@ -327,19 +326,15 @@ function AnswerReport({ questions }: { questions: DiagnosticAnswerReview[] }) {
 export default function DiagnosticTest({
   context,
   test: initialTest,
-  mode = "course",
   offer = null,
 }: {
   context: DiagnosticContext;
   test: DiagnosticTestPublic;
-  mode?: "scholarship" | "course";
   offer?: ScholarshipOffer | null;
 }) {
   const shellRef = useRef<HTMLDivElement>(null);
   const enteredAt = useRef(0);
-  const [phase, setPhase] = useState<Phase>(
-    mode === "scholarship" ? "register" : "ready",
-  );
+  const [phase, setPhase] = useState<Phase>("register");
   const [agreed, setAgreed] = useState(false);
   const [checks, setChecks] = useState({
     quiet: false,
@@ -519,7 +514,7 @@ export default function DiagnosticTest({
         };
       };
       if (!response.ok || !body.success || !body.data) {
-        setError(testUnavailable(mode, body.message));
+        setError(testUnavailable(body.message));
         return false;
       }
       const nextTest = body.data.test;
@@ -543,7 +538,7 @@ export default function DiagnosticTest({
       autoSubmitted.current = false;
       setIndex(0);
       if (nextTest.questions.length === 0) {
-        setError(testUnavailable(mode));
+        setError(testUnavailable());
         return false;
       }
       sessionStorage.removeItem(scoreStorageKey(context.storageKey));
@@ -629,7 +624,7 @@ export default function DiagnosticTest({
       setPaused(false);
       setPhase("result");
       await leaveFullscreen();
-      if (mode === "scholarship") await persistContact();
+      await persistContact();
     } catch (submitError) {
       console.error("Error submitting diagnostic test:", submitError);
       autoSubmitted.current = false;
@@ -692,7 +687,7 @@ export default function DiagnosticTest({
   function continueRegistration(event: React.FormEvent) {
     event.preventDefault();
     if (!agreed) {
-      setFormError("Agree to the privacy policy to continue.");
+      setFormError("Agree to the privacy policy and terms to continue.");
       return;
     }
     const contactError = studentContactError({
@@ -775,11 +770,7 @@ export default function DiagnosticTest({
   const questionFlagged = Boolean(question && flagged[question.id]);
   const progress =
     test.questions.length > 0 ? ((index + 1) / test.questions.length) * 100 : 0;
-  const who = [
-    firstName(studentName),
-    offer?.courseTitle ??
-      (mode === "scholarship" ? "Scholarship Test" : context.title),
-  ]
+  const who = [firstName(studentName), offer?.courseTitle ?? "Scholarship Test"]
     .filter(Boolean)
     .join(" · ");
 
@@ -877,15 +868,12 @@ export default function DiagnosticTest({
           </section>
         ) : null}
 
-        {!paused &&
-        !starting &&
-        phase === "register" &&
-        mode === "scholarship" ? (
+        {!paused && !starting && phase === "register" ? (
           <ScholarshipLanding
             offer={offer}
             minutes={test.timeLimitMinutes}
-            questionCount={test.questions.length}
-            preview={test.questions[0] ?? null}
+            questionCount={test.questionCount}
+            preview={test.sampleQuestion ?? null}
             closesLabel={offer?.startLabel ?? null}
           >
             <form
@@ -1019,8 +1007,8 @@ export default function DiagnosticTest({
                 />
                 <span>
                   I&apos;m the parent or guardian, or I have their permission,
-                  and I agree to the <Link href="/privacy">privacy policy</Link>
-                  .
+                  and I agree to the <Link href="/privacy">privacy policy</Link>{" "}
+                  and <Link href="/terms">terms</Link>.
                 </span>
               </label>
               {formError ? (
@@ -1032,7 +1020,7 @@ export default function DiagnosticTest({
                 type="submit"
                 className="public-button public-button--orange"
               >
-                Continue <span aria-hidden="true">→</span>
+                Continue
               </button>
               <div className="sk-alt">
                 Prefer to talk first?{" "}
@@ -1044,19 +1032,16 @@ export default function DiagnosticTest({
 
         {!paused && !starting && phase === "ready" ? (
           <TestReady
-            mode={mode}
             offer={offer}
             studentName={studentName}
             minutes={test.timeLimitMinutes}
-            questionCount={test.questions.length}
+            questionCount={test.questionCount}
             checks={checks}
             onToggle={(key) =>
               setChecks((current) => ({ ...current, [key]: !current[key] }))
             }
             onStart={() => void startFromIntro()}
-            onSamples={
-              mode === "scholarship" ? () => setPhase("samples") : undefined
-            }
+            onSamples={() => setPhase("samples")}
             starting={starting}
             error={error}
           />
@@ -1118,7 +1103,7 @@ export default function DiagnosticTest({
                   disabled={index === 0}
                   className="public-button public-button--outline"
                 >
-                  ← Previous
+                  Previous
                 </button>
                 <button
                   type="button"
@@ -1128,7 +1113,7 @@ export default function DiagnosticTest({
                   disabled={index === test.questions.length - 1}
                   className="public-button public-button--dark"
                 >
-                  Next →
+                  Next
                 </button>
               </nav>
             </section>
@@ -1165,13 +1150,11 @@ export default function DiagnosticTest({
         {phase === "result" && result ? (
           <div>
             <ReadinessReport
-              mode={mode}
               result={result}
               studentName={studentName}
               offer={offer}
               contact={
-                !report &&
-                (mode !== "scholarship" || !submitting || formError) ? (
+                !report && (!submitting || formError) ? (
                   <form
                     id="diagnostic-report-form"
                     onSubmit={unlockReport}

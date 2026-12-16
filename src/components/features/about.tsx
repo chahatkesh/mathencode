@@ -40,10 +40,9 @@ const steps = [
     n: "5",
     label: "Step 05 · The goal",
     title: "The next 5",
-    note: "Full mock exams and timed FRQs, then the real AP exam in May.",
     goal: true,
     node: { left: "95.26%", top: "21.98%" },
-    copy: { left: "67.67%", top: "10%" },
+    copy: { right: "calc(4.74% + 68px)", top: "17%" },
   },
 ];
 
@@ -149,9 +148,7 @@ export default function About({
   courseCount: number;
   hasCommonTest?: boolean;
 }) {
-  const diagnosticHref = hasCommonTest
-    ? "/diagnostic/common"
-    : "/courses#diagnostic";
+  const diagnosticHref = hasCommonTest ? "/diagnostic/common" : "/#courses";
 
   const years = outcomeStats.find((fact) =>
     fact.label.toLowerCase().includes("experience"),
@@ -224,11 +221,15 @@ export default function About({
                       ) : (
                         <h3>{step.title}</h3>
                       )}
-                      <p>{step.note}</p>
+                      {"note" in step ? <p>{step.note}</p> : null}
                       {"chip" in step ? (
                         <span className="journey-chip">{step.chip}</span>
                       ) : null}
-                      {step.goal ? <GoalClub /> : null}
+                      {step.goal ? (
+                        <p className="journey-join">
+                          Join the <em>5 Club</em>
+                        </p>
+                      ) : null}
                     </div>
                   </li>
                 ))}
@@ -241,7 +242,7 @@ export default function About({
                 you&apos;re sure.
               </p>
               <Link className="journey-cta" href={diagnosticHref}>
-                Start step 1: Scholarship Test <span aria-hidden="true">→</span>
+                Start step 1: Scholarship Test
               </Link>
             </div>
           </div>
@@ -269,7 +270,7 @@ export default function About({
                 href={diagnosticHref}
                 className="public-button public-button--orange"
               >
-                Take the Scholarship Test <span aria-hidden="true">→</span>
+                Take the Scholarship Test
               </Link>
               <Link
                 href="/#join"
@@ -337,42 +338,37 @@ export default function About({
             </div>
           ))}
         </dl>
+        <div className="me-team">
+          <ul>
+            <li>
+              <div className="me-team-photo is-founder" aria-hidden="true" />
+              <b>Chirag</b>
+              <span>Founder</span>
+            </li>
+            {["one", "two", "three"].map((slot) => (
+              <li key={slot}>
+                <div className="me-team-photo" aria-hidden="true" />
+                <b>Tutor Name</b>
+                <span>Math Teacher</span>
+              </li>
+            ))}
+          </ul>
+          <h2>
+            The people who <em>teach you.</em>
+          </h2>
+        </div>
         <div className="me-encode">
-          <div>
+          <div className="me-encode-copy">
             <p className="me-kicker me-kicker-light">Why &quot;Encode&quot;?</p>
             <h2>
               Math isn&apos;t memorised. <em>It&apos;s encoded.</em>
             </h2>
             <p>
-              To encode something is to turn it into a form that lasts.
-              That&apos;s what we do with every topic: take an idea, make it
-              make sense, then practice until it&apos;s second nature and still
-              there on exam day.
+              An idea becomes something that lasts: understood, practiced, then
+              ready on exam day.
             </p>
           </div>
-          <div className="me-flow">
-            <div className="me-flow-step">
-              <i>?</i>
-              <div>
-                <b>Understand</b>
-                <span>Concept first: the why before the how.</span>
-              </div>
-            </div>
-            <div className="me-flow-step">
-              <i>f′</i>
-              <div>
-                <b>Practice</b>
-                <span>Exam-style questions, every week.</span>
-              </div>
-            </div>
-            <div className="me-flow-step me-flow-step-on">
-              <i>5</i>
-              <div>
-                <b>Perform</b>
-                <span>Mock exams, then the real thing.</span>
-              </div>
-            </div>
-          </div>
+          <EncodeArt />
         </div>
         <div className="me-curricula">
           <span>We&apos;ve taught</span>
@@ -391,27 +387,145 @@ export default function About({
   );
 }
 
-function GoalClub() {
+function EncodeArt() {
   return (
-    <>
-      <p className="journey-perks">
-        5 Club perks: certificate + a spot on our results wall
-      </p>
-      <div className="journey-club">
-        <span className="journey-avs" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>
-          <b>
-            Join the <em>5 Club</em>
-          </b>
-          <small>Our students who scored a 5</small>
-        </span>
-      </div>
-    </>
+    <div className="me-encode-art">
+      <svg
+        viewBox="0 0 640 300"
+        fill="none"
+        role="img"
+        aria-label="Understand, then practice, then perform."
+      >
+        <defs>
+          <radialGradient id="encode-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#ff7a50" stopOpacity="0.7" />
+            <stop offset="1" stopColor="#e0532c" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="encode-line" x1="0" x2="1">
+            <stop offset="0" stopColor="#6b6e76" />
+            <stop offset="0.5" stopColor="#ffb397" />
+            <stop offset="1" stopColor="#ff6a3d" />
+          </linearGradient>
+        </defs>
+        <path
+          id="encode-path"
+          d="M100 120 C 160 30, 260 30, 320 120 S 480 210, 540 120"
+          stroke="url(#encode-line)"
+          strokeWidth="2.2"
+          strokeDasharray="5 7"
+        />
+        <circle className="me-encode-motion" r="5" fill="#ffb397">
+          <animate
+            attributeName="opacity"
+            from="0"
+            to="1"
+            dur="0.05s"
+            fill="freeze"
+            begin="0.05s"
+          />
+          <animateMotion dur="3.2s" repeatCount="indefinite">
+            <mpath href="#encode-path" />
+          </animateMotion>
+        </circle>
+        <g transform="translate(100 120)">
+          <circle r="66" fill="#2a2c33" stroke="rgba(255,255,255,.14)" />
+          <path
+            d="M-40 -22 q14 -20 30 -4 t28 -6 q14 18 -4 28 t-30 18 q-20 -4 -14 -22"
+            stroke="#6b6e76"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <text className="me-encode-note" x="-46" y="-30">
+            ?
+          </text>
+          <text className="me-encode-note" x="36" y="-24" fontSize="13">
+            x²
+          </text>
+          <text className="me-encode-note" x="30" y="42" fontSize="18">
+            ?
+          </text>
+          <text className="me-encode-note" x="-48" y="44" fontSize="12">
+            dy/dx
+          </text>
+          <text className="me-encode-mark" x="0" y="16" fontSize="44">
+            ?
+          </text>
+        </g>
+        <g transform="translate(320 120)">
+          <circle r="66" fill="#2a2c33" stroke="rgba(255,179,151,.4)" />
+          <g stroke="rgba(255,255,255,.07)">
+            <path d="M-46 -30h92M-46 0h92M-46 30h92M-30 -46v92M0 -46v92M30 -46v92" />
+          </g>
+          <path
+            d="M-46 32 C -20 32, -8 -30, 46 -32"
+            stroke="#f3ede4"
+            strokeWidth="2.6"
+          />
+          <path
+            d="M-36 34 L 30 -36"
+            stroke="#ff6a3d"
+            strokeWidth="2"
+            strokeDasharray="4 4"
+          />
+          <circle
+            cx="-3"
+            cy="0"
+            r="5.5"
+            fill="#2a2c33"
+            stroke="#ff6a3d"
+            strokeWidth="2.5"
+          />
+          <text className="me-encode-note is-hot" x="10" y="44" fontSize="15">
+            f′(x)
+          </text>
+        </g>
+        <g transform="translate(540 120)">
+          <circle r="96" fill="url(#encode-glow)">
+            <animate
+              attributeName="r"
+              values="86;100;86"
+              dur="3s"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <circle r="66" fill="#e0532c" />
+          <circle
+            r="66"
+            fill="none"
+            stroke="#ffb397"
+            strokeWidth="2"
+            strokeDasharray="3 7"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="rotate"
+              from="0"
+              to="360"
+              dur="16s"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <text className="me-encode-mark" x="0" y="22" fontSize="64">
+            5
+          </text>
+          <g fill="#ffb397">
+            <path d="M66 -68 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" />
+            <path d="M-74 -54 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" />
+          </g>
+        </g>
+        <g className="me-encode-labels">
+          <text x="100" y="230">
+            Understand
+          </text>
+          <text x="320" y="230" fill="#f3ede4">
+            Practice
+          </text>
+          <text x="540" y="230" fill="#ffb397">
+            Perform
+          </text>
+        </g>
+      </svg>
+    </div>
   );
 }
 

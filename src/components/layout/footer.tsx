@@ -1,13 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
+import FooterBanner from "~/components/layout/footer-banner";
 import { readHomeCatalog } from "~/lib/public-reads";
+import type { MarketingCourse } from "~/types";
 
-const sectionHref = (id: string) => {
-  if (id === "career") return "/career";
-  if (id === "premium") return "/premium";
-  if (id === "hero") return "/#hero";
-  return `/#${id}`;
-};
+function courseHref(courses: MarketingCourse[], ...needles: string[]) {
+  const match = courses.find((course) => {
+    const title = course.title.toLowerCase();
+    const slug = course.slug.toLowerCase();
+    return needles.some((needle) => {
+      const normalized = needle.toLowerCase();
+      return (
+        title.includes(normalized) ||
+        slug.includes(normalized.replaceAll(" ", "-"))
+      );
+    });
+  });
+  return match ? `/course/${match.slug || match.publicId}` : "/#courses";
+}
 
 function WhatsAppIcon() {
   return (
@@ -36,7 +46,7 @@ function MailIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="mt-0.5 h-4 w-4 shrink-0 text-white/70"
+      className="mt-0.5 h-4 w-4 shrink-0"
       aria-hidden
       fill="none"
       stroke="currentColor"
@@ -51,35 +61,41 @@ function MailIcon() {
 }
 
 const Footer = async () => {
-  const { hasCommonTest } = await readHomeCatalog();
-  const diagnosticHref = hasCommonTest
-    ? "/diagnostic/common"
-    : "/courses#diagnostic";
+  const { courses, hasCommonTest } = await readHomeCatalog();
+  const diagnosticHref = hasCommonTest ? "/diagnostic/common" : "/#courses";
+  const explore = [
+    ["/", "Home"],
+    ["/#courses", "Courses"],
+    ["/#how-it-works", "How it works"],
+    ["/#about-us", "About us"],
+    ["/#testimonials", "Success stories"],
+    ["/career", "Careers"],
+  ] as const;
+  const learn = [
+    {
+      href: courseHref(courses, "ap calculus ab", "calculus ab"),
+      label: "AP Calculus AB",
+      featured: true,
+    },
+    {
+      href: courseHref(courses, "ap calculus bc", "calculus bc"),
+      label: "AP Calculus BC",
+    },
+    {
+      href: courseHref(courses, "ap precalculus", "precalculus"),
+      label: "AP Precalculus",
+    },
+    {
+      href: courseHref(courses, "algebra 1", "algebra"),
+      label: "Algebra 1 & 2",
+    },
+    { href: diagnosticHref, label: "Free Scholarship Test" },
+    { href: "/premium", label: "1:1 Custom course" },
+  ];
 
   return (
     <footer className="site-footer">
-      <div className="footer-invitation">
-        <div className="site-container">
-          <div className="footer-banner">
-            <div className="footer-banner-copy">
-              <h2>
-                <span>January seats are limited.</span>
-                <em>Start with the Scholarship Test.</em>
-              </h2>
-              <p>
-                See exactly where you stand, then talk it through with us. No
-                commitment.
-              </p>
-            </div>
-            <Link
-              href={diagnosticHref}
-              className="public-button public-button--paper"
-            >
-              Take the Scholarship Test
-            </Link>
-          </div>
-        </div>
-      </div>
+      <FooterBanner href={diagnosticHref} />
       <div className="footer-body">
         <div className="site-container">
           <div className="footer-main">
@@ -103,13 +119,9 @@ const Footer = async () => {
             <div>
               <h3>Explore</h3>
               <ul>
-                {[
-                  ["hero", "Home"],
-                  ["about-us", "About us"],
-                  ["career", "Careers"],
-                ].map(([id, label]) => (
-                  <li key={id}>
-                    <Link href={sectionHref(id!)}>{label}</Link>
+                {explore.map(([href, label]) => (
+                  <li key={href}>
+                    <Link href={href}>{label}</Link>
                   </li>
                 ))}
               </ul>
@@ -117,21 +129,16 @@ const Footer = async () => {
             <div>
               <h3>Learn with us</h3>
               <ul>
-                <li>
-                  <Link href="/courses">Courses</Link>
-                </li>
-                <li>
-                  <Link href={diagnosticHref}>Scholarship Test</Link>
-                </li>
-                <li>
-                  <Link href="/premium">Private classes</Link>
-                </li>
-                <li>
-                  <Link href="/#how-it-works">How it works</Link>
-                </li>
-                <li>
-                  <Link href="/#testimonials">Success stories</Link>
-                </li>
+                {learn.map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      className={item.featured ? "is-featured" : undefined}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="footer-contact">
@@ -140,18 +147,23 @@ const Footer = async () => {
                 <li>
                   <a
                     href="https://wa.me/918287357311"
-                    aria-label="Chat on WhatsApp at +91-8287357311"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     <WhatsAppIcon />
-                    +91-8287357311
+                    <span className="footer-contact-meta">
+                      <span>+91-8287357311</span>
+                      <small>WhatsApp</small>
+                    </span>
                   </a>
                 </li>
                 <li>
                   <a href="mailto:learn@mathencode.com">
                     <MailIcon />
-                    learn@mathencode.com
+                    <span className="footer-contact-meta">
+                      <span>learn@mathencode.com</span>
+                      <small>Email</small>
+                    </span>
                   </a>
                 </li>
               </ul>
@@ -172,7 +184,11 @@ const Footer = async () => {
                 chahatkesh.me
               </a>
             </p>
-            <Link href="/privacy">Privacy Policy</Link>
+            <nav className="footer-legal" aria-label="Legal">
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/refund">Refunds</Link>
+            </nav>
           </div>
         </div>
       </div>

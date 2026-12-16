@@ -20,7 +20,7 @@ export default function PublicError({ reset }: { reset: () => void }) {
         >
           Try again
         </button>
-        <Link href="/courses" className="public-button public-button--outline">
+        <Link href="/#courses" className="public-button public-button--outline">
           Explore courses
         </Link>
       </div>

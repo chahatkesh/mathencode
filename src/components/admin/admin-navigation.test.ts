@@ -4,10 +4,10 @@ import { activeAdminLink, ADMIN_LINKS } from "./admin-navigation";
 
 test("admin navigation chooses the most specific destination", () => {
   assert.equal(activeAdminLink("/admin")?.label, "Overview");
-  assert.equal(activeAdminLink("/admin/tests")?.label, "Diagnostic tests");
+  assert.equal(activeAdminLink("/admin/tests")?.label, "Scholarship Test");
   assert.equal(
     activeAdminLink("/admin/tests/common")?.label,
-    "Diagnostic tests",
+    "Scholarship Test",
   );
   assert.equal(
     activeAdminLink("/admin/tests/submissions")?.label,

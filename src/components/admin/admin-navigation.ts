@@ -34,7 +34,7 @@ export const ADMIN_LINKS = [
   },
   {
     href: "/admin/tests",
-    label: "Diagnostic tests",
+    label: "Scholarship Test",
     icon: ClipboardList,
     group: "Learning",
   },

@@ -63,9 +63,7 @@ const Navbar = ({
 
   const isHomePage = pathname === "/";
   const isCourseDetailPage =
-    pathname === "/courses" ||
-    pathname.startsWith("/course/") ||
-    pathname.startsWith("/diagnostic");
+    pathname.startsWith("/course/") || pathname.startsWith("/diagnostic");
   const isCareerPage =
     pathname === "/career" || pathname.startsWith("/career/");
   const isPremiumPage = pathname === "/premium";
@@ -325,7 +323,7 @@ const Navbar = ({
               className="public-button public-button--dark"
               onClick={closeMenu}
             >
-              Scholarship Test <span aria-hidden="true">→</span>
+              Scholarship Test
             </Link>
             <button
               type="button"

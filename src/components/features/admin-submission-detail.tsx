@@ -11,6 +11,7 @@ import {
 import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Switch } from "~/components/ui/switch";
+import { DownloadReportButton } from "~/components/features/download-submission-report";
 import { formatDuration } from "~/lib/duration";
 import type { DiagnosticSubmissionDetail } from "~/types";
 
@@ -31,6 +32,7 @@ export default function AdminSubmissionDetail({
   const router = useRouter();
   const [submission, setSubmission] = useState(initial);
   const [seenError, setSeenError] = useState("");
+  const [reportError, setReportError] = useState("");
   const [savingSeen, setSavingSeen] = useState(false);
 
   async function toggleSeen() {
@@ -86,6 +88,11 @@ export default function AdminSubmissionDetail({
         description={`${submission.courseTitle} · ${submission.testTitle}`}
         backHref="/admin/tests/submissions"
       >
+        <DownloadReportButton
+          id={submission.id}
+          studentName={submission.studentName}
+          onError={setReportError}
+        />
         <div className="flex items-center gap-2">
           <Switch
             checked={submission.seen === true}
@@ -98,9 +105,9 @@ export default function AdminSubmissionDetail({
           </span>
         </div>
       </AdminPageHeader>
-      {seenError ? (
+      {seenError || reportError ? (
         <p role="alert" className="text-sm text-red-700">
-          {seenError}
+          {seenError || reportError}
         </p>
       ) : null}
       <Card>

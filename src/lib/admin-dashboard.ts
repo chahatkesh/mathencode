@@ -27,10 +27,13 @@ export async function loadAdminDashboard(): Promise<AdminDashboardStats> {
       $or: [{ status: "pending" }, { status: { $exists: false } }],
     }),
     Course.countDocuments(),
-    DiagnosticTest.countDocuments(),
-    DiagnosticTest.countDocuments({ published: true }),
-    DiagnosticSubmission.countDocuments(),
-    DiagnosticSubmission.countDocuments({ seen: { $ne: true } }),
+    DiagnosticTest.countDocuments({ scope: "common" }),
+    DiagnosticTest.countDocuments({ scope: "common", published: true }),
+    DiagnosticSubmission.countDocuments({ scope: "common" }),
+    DiagnosticSubmission.countDocuments({
+      scope: "common",
+      seen: { $ne: true },
+    }),
   ]);
   return {
     demoRequests,

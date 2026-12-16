@@ -10,11 +10,7 @@ export default function ScholarshipRewards({
 }) {
   const listPrice = pricing?.listPrice ?? 199;
   const foundingPrice = pricing?.foundingPrice ?? 159;
-  const instalments = pricing?.instalments ?? 4;
-  const foundingSeats = pricing?.foundingSeats ?? 10;
-  const diagnosticHref = hasCommonTest
-    ? "/diagnostic/common"
-    : "/courses#diagnostic";
+  const diagnosticHref = hasCommonTest ? "/diagnostic/common" : "/#courses";
 
   return (
     <section className="me-rewards" aria-labelledby="rewards-title" id="unlock">
@@ -27,10 +23,6 @@ export default function ScholarshipRewards({
               <em>Unlock what you’ve earned.</em>
             </h2>
           </div>
-          <p>
-            A short MCQ test that checks AP Calculus readiness. Everyone unlocks
-            a free session, and strong scores unlock up to 25% off the course.
-          </p>
         </div>
 
         <div className="me-rewards-grid">
@@ -89,14 +81,9 @@ export default function ScholarshipRewards({
 
           <article className="me-reward-card me-reward-card--founding">
             <p className="me-reward-tag">Founding Cohort · Jan 2027</p>
-            <span className="me-reward-seats" aria-hidden="true">
-              {Array.from({ length: foundingSeats }, (_, index) => (
-                <i key={index} />
-              ))}
-            </span>
             <h3>Founding pricing</h3>
             <p className="me-reward-copy">
-              {`The first ${foundingSeats} students keep it for the full ${instalments}-month course.`}
+              The founding price for this course.
             </p>
             <p className="me-reward-price">
               <s>{formatDollars(listPrice)}</s>{" "}
@@ -109,13 +96,14 @@ export default function ScholarshipRewards({
         <div className="me-rewards-foot">
           <p>
             Scholarships apply to the full course fee and are based on your
-            Scholarship Test score. <Link href="/privacy">See full terms</Link>
+            Scholarship Test score.{" "}
+            <Link href="/terms#scholar">See full terms</Link>
           </p>
           <Link
             className="public-button public-button--orange"
             href={diagnosticHref}
           >
-            Take the Scholarship Test <span aria-hidden="true">→</span>
+            Take the Scholarship Test
           </Link>
         </div>
       </div>

@@ -4,8 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  ArrowUpRight,
   BookOpen,
   CheckCircle2,
   ClipboardCheck,
@@ -40,7 +38,7 @@ const shortcuts = [
   { href: "/admin/courses/new", text: "Create a course", icon: Plus },
   {
     href: "/admin/tests",
-    text: "Manage diagnostic tests",
+    text: "Manage the Scholarship Test",
     icon: ClipboardList,
   },
   {
@@ -147,12 +145,14 @@ export default function AdminDashboard({
     },
     {
       key: "tests" as const,
-      title: "Diagnostic tests",
+      title: "Scholarship Test",
       href: "/admin/tests",
       icon: ClipboardList,
       caption: stats
-        ? `${stats.publishedTests.toLocaleString()} published · ${Math.max(stats.tests - stats.publishedTests, 0).toLocaleString()} drafts`
-        : "Course and placement tests",
+        ? stats.publishedTests > 0
+          ? "Published for students"
+          : "Not published yet"
+        : "The test before a course",
     },
   ];
 
@@ -229,7 +229,7 @@ export default function AdminDashboard({
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="group flex items-center gap-3 rounded-lg px-2 py-4 outline-none hover:bg-admin-muted focus-visible:ring-2 focus-visible:ring-admin-ring"
+                      className="flex items-center gap-3 rounded-lg px-2 py-4 outline-none hover:bg-admin-muted focus-visible:ring-2 focus-visible:ring-admin-ring"
                     >
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-admin-accent text-admin-foreground">
                         <Icon className="size-4" aria-hidden="true" />
@@ -248,10 +248,6 @@ export default function AdminDashboard({
                       >
                         {item.count.toLocaleString()}
                       </span>
-                      <ArrowRight
-                        className="size-4 shrink-0 text-admin-muted-foreground transition-transform group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
                     </Link>
                   );
                 })}
@@ -289,14 +285,8 @@ export default function AdminDashboard({
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex items-start justify-between gap-2">
-                          <span className="text-sm font-medium text-admin-muted-foreground">
-                            {item.title}
-                          </span>
-                          <ArrowUpRight
-                            className="size-4 shrink-0 text-admin-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
+                        <span className="block text-sm font-medium text-admin-muted-foreground">
+                          {item.title}
                         </span>
                         {waiting ? (
                           <Skeleton className="mt-1 h-9 w-16" />
@@ -339,7 +329,6 @@ export default function AdminDashboard({
                 <Link href={href}>
                   <Icon className="size-4" />
                   {text}
-                  <ArrowRight className="ml-auto size-4" />
                 </Link>
               </Button>
             ))}

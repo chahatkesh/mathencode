@@ -36,13 +36,9 @@ const diagnosticSubmissionSchema = new mongoose.Schema(
   {
     scope: {
       type: String,
-      enum: ["course", "common"],
-      default: "course",
-    },
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: false,
+      enum: ["common"],
+      default: "common",
+      required: true,
     },
     test: {
       type: mongoose.Schema.Types.ObjectId,
@@ -79,7 +75,6 @@ const diagnosticSubmissionSchema = new mongoose.Schema(
 );
 
 diagnosticSubmissionSchema.index({ scope: 1, createdAt: -1 });
-diagnosticSubmissionSchema.index({ course: 1, createdAt: -1 });
 diagnosticSubmissionSchema.index({ createdAt: -1 });
 diagnosticSubmissionSchema.index({ "results.percentage": 1 });
 

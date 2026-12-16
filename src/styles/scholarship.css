@@ -496,8 +496,7 @@
 .public-site .sk-panel,
 .public-site .sk-reward-card,
 .public-site .sk-practice,
-.public-site .sk-scorecard,
-.public-site .sk-course-next {
+.public-site .sk-scorecard {
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--paper);
@@ -1299,20 +1298,9 @@
   line-height: 1.5;
 }
 
-.public-site .sk-personal-row b,
-.public-site .sk-included {
-  display: block;
-}
-
 .public-site .sk-personal-row b {
+  display: block;
   color: var(--ink);
-}
-
-.public-site .sk-included {
-  margin-top: 10px;
-  color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.45;
 }
 
 .public-site .sk-report-cta {
@@ -1342,12 +1330,10 @@
   color: #ffb397;
 }
 
-.public-site .sk-course-next,
 .public-site .sk-followup {
   padding: 26px;
 }
 
-.public-site .sk-course-next h2,
 .public-site .sk-followup h2 {
   margin: 0 0 8px;
   font-size: 26px;
@@ -1395,29 +1381,6 @@
   color: var(--ink-2);
   font-size: 18px;
   line-height: 1.5;
-}
-
-.public-site .cd-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 1.1rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-.public-site .cd-tags li {
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--peach);
-  color: var(--orange-d);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.public-site .cd-tags .is-dark {
-  background: var(--ink);
-  color: #fff;
 }
 
 .public-site .cd-price {
@@ -1489,47 +1452,6 @@
   height: 100%;
 }
 
-.public-site .cd-chip {
-  position: absolute;
-  z-index: 1;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 11px 15px;
-  border-radius: 16px;
-  background: var(--paper);
-  box-shadow: 0 20px 40px -20px rgba(0, 0, 0, 0.5);
-}
-
-.public-site .cd-chip b,
-.public-site .cd-chip span {
-  display: block;
-}
-
-.public-site .cd-chip b {
-  font-size: 14px;
-}
-
-.public-site .cd-chip span {
-  color: var(--ink-2);
-  font-size: 12px;
-}
-
-.public-site .cd-chip-a {
-  top: 24px;
-  right: 24px;
-}
-
-.public-site .cd-chip-b {
-  bottom: 28px;
-  left: 24px;
-}
-
-.public-site .cd-chip-c {
-  right: 30px;
-  bottom: 90px;
-}
-
 .public-site .cd-live {
   position: absolute;
   z-index: 1;
@@ -1546,8 +1468,7 @@
 
 .public-site .cd-zone,
 .public-site .cd-month,
-.public-site .cd-faq details,
-.public-site .cd-include li {
+.public-site .cd-faq details {
   border: 1px solid var(--line);
   background: var(--paper);
 }
@@ -1575,23 +1496,6 @@
 .public-site .cd-head p {
   color: var(--ink-2);
   font-size: 14px;
-}
-
-.public-site .cd-zone-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-left: auto;
-}
-
-.public-site .cd-zone-pills span {
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 600;
 }
 
 .public-site .cd-head {
@@ -1688,9 +1592,6 @@
 }
 
 .public-site .cd-split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 20px;
   margin-top: 4rem;
 }
 
@@ -1748,29 +1649,6 @@
 .public-site .cd-stats span {
   color: var(--ink-2);
   font-size: 12px;
-}
-
-.public-site .cd-include {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.public-site .cd-include li {
-  padding: 18px;
-  border-radius: 20px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.public-site .cd-include li:last-child {
-  border: 0;
-  background: var(--ink);
-  color: #fff;
 }
 
 .public-site .cd-faq {
@@ -1848,8 +1726,7 @@
   .public-site .sk-ready,
   .public-site .sk-work,
   .public-site .sk-report-grid,
-  .public-site .cd-hero,
-  .public-site .cd-split {
+  .public-site .cd-hero {
     grid-template-columns: 1fr;
   }
 
@@ -1874,7 +1751,6 @@
     align-items: flex-start;
   }
 
-  .public-site .cd-zone-pills,
   .public-site .sk-sample-bar-end .public-button {
     margin-left: 0;
   }
@@ -1890,7 +1766,6 @@
   .public-site .sk-how,
   .public-site .sk-sample-grid,
   .public-site .sk-practice-options,
-  .public-site .cd-include,
   .public-site .cd-faq,
   .public-site .cd-road,
   .public-site .cd-teacher,
