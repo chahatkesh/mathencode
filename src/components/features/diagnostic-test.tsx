@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Clock3, Flag, Loader2, Maximize, Minus, X } from "lucide-react";
+import { Clock3, Flag, Loader2, Maximize, X } from "lucide-react";
 import "~/styles/public-learning.css";
 import "~/styles/scholarship.css";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
@@ -17,6 +17,11 @@ import { firstName, type ScholarshipOffer } from "~/lib/scholarship";
 import { COUNTRY_CODES } from "~/data/countries";
 import { formatClock } from "~/lib/duration";
 import { studentContactError } from "~/lib/validations";
+import {
+  browserTimeZone,
+  isKnownTimeZone,
+  timeZoneOptions,
+} from "~/lib/time-zones";
 import { normalizePhoneInput } from "~/lib/phone-input";
 import type {
   DiagnosticAnswerReview,
@@ -228,96 +233,41 @@ function QuestionMap({
   );
 }
 
-function AnswerReport({ questions }: { questions: DiagnosticAnswerReview[] }) {
+const QUERY_TIMEZONES = [
+  { id: "America/New_York", label: "EST", name: "Eastern" },
+  { id: "America/Chicago", label: "CST", name: "Central" },
+  { id: "America/Los_Angeles", label: "PST", name: "Pacific" },
+] as const;
+
+function ReportPreview({ onOpen }: { onOpen: () => void }) {
   return (
-    <section
-      aria-labelledby="diagnostic-report-title"
-      className="diagnostic-report"
-    >
-      <div>
-        <h2
-          id="diagnostic-report-title"
-          tabIndex={-1}
-          className="diagnostic-heading"
-        >
-          Full report
-        </h2>
-        <p className="public-lead mt-3">
-          Each question, your answer, and the correct one.
-        </p>
-      </div>
-      {questions.map((item, itemIndex) => {
-        const status = item.isCorrect
-          ? "Correct"
-          : item.selectedIndex === null
-            ? "Unanswered"
-            : "Incorrect";
-        const StatusIcon = item.isCorrect
-          ? Check
-          : item.selectedIndex === null
-            ? Minus
-            : X;
-        return (
-          <article key={item.questionId} className="diagnostic-report-item">
-            <div className="diagnostic-report-head">
-              <p className="public-eyebrow">Question {itemIndex + 1}</p>
-              <span
-                className={`diagnostic-report-status diagnostic-report-status--${
-                  item.isCorrect
-                    ? "correct"
-                    : item.selectedIndex === null
-                      ? "open"
-                      : "incorrect"
-                }`}
-              >
-                <StatusIcon size={14} aria-hidden="true" />
-                {status}
+    <section className="sk-pdf-wrap" aria-labelledby="diagnostic-report-title">
+      <h2 id="diagnostic-report-title" className="sk-pdf-title">
+        Full report
+      </h2>
+      <button type="button" className="sk-pdf" onClick={onOpen}>
+        <span className="sk-pdf-stage" aria-hidden="true">
+          <span className="sk-pdf-sheet sk-pdf-sheet--back" />
+          <span className="sk-pdf-sheet">
+            <span className="sk-pdf-mast">
+              <i />
+              <i />
+            </span>
+            {["one", "two", "three", "four"].map((block) => (
+              <span key={block} className="sk-pdf-block">
+                <b />
+                <i />
+                <i />
+                <i />
               </span>
-            </div>
-            <h3>{item.prompt}</h3>
-            <ul className="diagnostic-report-options">
-              {item.options.map((option, optionIndex) => {
-                const selected = item.selectedIndex === optionIndex;
-                const correct = item.correctIndex === optionIndex;
-                return (
-                  <li
-                    key={optionIndex}
-                    className={[
-                      "diagnostic-report-option",
-                      correct ? "diagnostic-report-option--correct" : "",
-                      selected ? "diagnostic-report-option--selected" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
-                    <span className="diagnostic-option-letter">
-                      {String.fromCharCode(65 + optionIndex)}
-                    </span>
-                    <span className="min-w-0 flex-1 break-words">{option}</span>
-                    {correct || selected ? (
-                      <span className="diagnostic-report-tags">
-                        {correct ? <span>Correct answer</span> : null}
-                        {selected ? <span>Your answer</span> : null}
-                      </span>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-            {item.selectedIndex === null ? (
-              <p className="diagnostic-report-note">
-                You did not select an answer.
-              </p>
-            ) : null}
-            {item.explanation ? (
-              <div className="diagnostic-report-explanation">
-                <p className="public-eyebrow">Explanation</p>
-                <p>{item.explanation}</p>
-              </div>
-            ) : null}
-          </article>
-        );
-      })}
+            ))}
+          </span>
+        </span>
+        <span className="sk-pdf-cta">
+          <b>View the report</b>
+          <small>Tell us a question and a time that works.</small>
+        </span>
+      </button>
     </section>
   );
 }
@@ -368,6 +318,11 @@ export default function DiagnosticTest({
   const [queryError, setQueryError] = useState("");
   const [querySending, setQuerySending] = useState(false);
   const [querySent, setQuerySent] = useState(false);
+  const [queryOpen, setQueryOpen] = useState(false);
+  const [timezone, setTimezone] = useState("");
+  const [preferredTime, setPreferredTime] = useState("");
+  const queryTitleId = useId();
+  const zones = useMemo(() => timeZoneOptions(), []);
 
   useEffect(() => {
     const saved = readSavedScore(context.storageKey);
@@ -379,10 +334,28 @@ export default function DiagnosticTest({
     setPhase("result");
   }, [context.storageKey]);
 
+  function openQuery() {
+    setTimezone((current) => current || browserTimeZone());
+    setQueryOpen(true);
+  }
+
   useEffect(() => {
-    if (!report) return;
-    document.getElementById("diagnostic-report-title")?.focus();
-  }, [report]);
+    if (!queryOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("query-message")?.focus();
+    });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setQueryOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [queryOpen]);
 
   const question = test.questions[index];
   const inSession = isSessionPhase(phase) || starting;
@@ -672,14 +645,14 @@ export default function DiagnosticTest({
         !body.data ||
         !Array.isArray(body.data.questions)
       ) {
-        setFormError(body.message || "Could not open the report.");
+        setFormError(body.message || "Could not save your details.");
         return;
       }
       setResult(body.data);
       setReport(body.data.questions);
     } catch (unlockError) {
       console.error("Error opening diagnostic report:", unlockError);
-      setFormError("Could not open the report. Try again.");
+      setFormError("Could not save your details. Try again.");
     }
   }
 
@@ -704,17 +677,6 @@ export default function DiagnosticTest({
     setPhase("ready");
   }
 
-  async function unlockReport(event: React.FormEvent) {
-    event.preventDefault();
-    if (!attemptToken || submitting || report) return;
-    setSubmitting(true);
-    try {
-      await persistContact();
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   useEffect(() => {
     submitRef.current = submitTest;
   });
@@ -723,8 +685,18 @@ export default function DiagnosticTest({
     event.preventDefault();
     if (querySending || !result) return;
     const email = studentEmail.trim();
+    const schedule = preferredTime.trim().replace(/\s+/g, " ");
+    const shortcut = QUERY_TIMEZONES.find((item) => item.id === timezone);
     if (!queryMessage.trim()) {
       setQueryError("Write your question.");
+      return;
+    }
+    if (!isKnownTimeZone(timezone)) {
+      setQueryError("Select your timezone.");
+      return;
+    }
+    if (schedule.length < 2) {
+      setQueryError("Tell us a preferred time.");
       return;
     }
     if (!email) {
@@ -742,7 +714,7 @@ export default function DiagnosticTest({
           email,
           contactNumber: `${countryCode} ${contactNumber.replace(/\D/g, "")}`,
           countryCode,
-          message: `Diagnostic query for ${result.courseTitle} (${result.testTitle}). Score: ${result.percentage}%.\n\n${queryMessage.trim()}`,
+          message: `Diagnostic query for ${result.courseTitle} (${result.testTitle}). Score: ${result.percentage}%.\nTimezone: ${shortcut ? `${shortcut.label} (${shortcut.name})` : timezone.replaceAll("_", " ")}\nPreferred schedule: ${schedule}\n\n${queryMessage.trim()}`,
         }),
       });
       const body = (await response.json()) as {
@@ -1146,201 +1118,151 @@ export default function DiagnosticTest({
               result={result}
               studentName={studentName}
               offer={offer}
-              contact={
-                !report && (!submitting || formError) ? (
+              onReserve={openQuery}
+            />
+            <ReportPreview onOpen={openQuery} />
+            {queryOpen ? (
+              <div
+                className="demo-overlay fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setQueryOpen(false);
+                }}
+              >
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby={queryTitleId}
+                  className="demo-dialog sk-query max-h-[min(92dvh,760px)] w-full max-w-lg overflow-y-auto overscroll-contain border pb-[env(safe-area-inset-bottom)]"
+                >
+                  <div className="demo-dialog-header sticky top-0 z-10 flex items-start justify-between gap-4 px-6 pb-4 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8 sm:pt-8">
+                    <div>
+                      <h2
+                        id={queryTitleId}
+                        className="text-balance text-2xl font-semibold tracking-tight text-dark"
+                      >
+                        Have a question?
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-dark/65">
+                        {studentEmail.trim()
+                          ? `We will reply at ${studentEmail.trim()}.`
+                          : "We will reply to the email you registered with."}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setQueryOpen(false)}
+                      aria-label="Close"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-black/10 text-dark/55 hover:text-dark"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
                   <form
-                    id="diagnostic-report-form"
-                    onSubmit={unlockReport}
-                    className="sk-followup"
+                    className="space-y-4 px-6 pb-8 pt-2 sm:px-8"
+                    onSubmit={sendQuery}
                     noValidate
                   >
-                    <h2>Your details</h2>
-                    <p className="sk-sub">
-                      Add your name, email, and phone number to open the full
-                      report.
-                    </p>
-                    <div className="mt-4 space-y-4">
-                      <label className="diagnostic-label" htmlFor="report-name">
-                        Full name
-                        <input
-                          id="report-name"
-                          value={studentName}
-                          onChange={(event) =>
-                            setStudentName(event.target.value)
-                          }
-                          className="diagnostic-input"
-                          autoComplete="name"
-                          required
-                        />
-                      </label>
-                      <label
-                        className="diagnostic-label"
-                        htmlFor="report-email"
-                      >
-                        Email
-                        <input
-                          id="report-email"
-                          type="email"
-                          value={studentEmail}
-                          onChange={(event) =>
-                            setStudentEmail(event.target.value)
-                          }
-                          className="diagnostic-input"
-                          autoComplete="email"
-                          required
-                        />
-                      </label>
-                      <div className="relative">
+                    {querySent ? (
+                      <p role="status">Your question was sent.</p>
+                    ) : (
+                      <>
                         <label
                           className="diagnostic-label"
-                          htmlFor="report-country"
+                          htmlFor="query-message"
                         >
-                          Country
-                          <input
-                            id="report-country"
-                            value={countryOpen ? countryQuery : countryName}
-                            onChange={(event) => {
-                              setCountryQuery(event.target.value);
-                              setCountryName("");
-                              setCountryCode("");
-                              setCountryOpen(true);
-                            }}
-                            onFocus={() => {
-                              setCountryQuery(countryName);
-                              setCountryOpen(true);
-                            }}
-                            onBlur={() => {
-                              window.setTimeout(
-                                () => setCountryOpen(false),
-                                150,
-                              );
-                            }}
-                            className="diagnostic-input"
-                            autoComplete="country-name"
-                            placeholder="Start typing a country"
+                          Your question
+                          <textarea
+                            id="query-message"
+                            value={queryMessage}
+                            onChange={(event) =>
+                              setQueryMessage(event.target.value)
+                            }
+                            className="diagnostic-input min-h-32"
+                            maxLength={2000}
                             required
                           />
                         </label>
-                        {countryOpen ? (
-                          <ul className="diagnostic-country-menu">
-                            {countryMatches.length === 0 ? (
-                              <li className="diagnostic-muted px-4 py-3">
-                                No matching country
-                              </li>
-                            ) : (
-                              countryMatches.map((country) => (
-                                <li key={`${country.country}-${country.name}`}>
-                                  <button
-                                    type="button"
-                                    className="diagnostic-country-option"
-                                    onMouseDown={(event) =>
-                                      event.preventDefault()
-                                    }
-                                    onClick={() => {
-                                      setCountryName(country.name);
-                                      setCountryCode(country.code);
-                                      setCountryQuery(country.name);
-                                      setCountryOpen(false);
-                                    }}
-                                  >
-                                    <span>
-                                      {country.flag} {country.name}
-                                    </span>
-                                    <span className="diagnostic-muted shrink-0">
-                                      {country.code}
-                                    </span>
-                                  </button>
-                                </li>
-                              ))
-                            )}
-                          </ul>
-                        ) : null}
-                      </div>
-                      <label
-                        className="diagnostic-label"
-                        htmlFor="report-phone"
-                      >
-                        Mobile number
-                        <div className="diagnostic-phone">
-                          <span className="diagnostic-country-code">
-                            {countryCode || "+"}
-                          </span>
+                        <div className="sk-timezone">
+                          <fieldset className="sk-zones">
+                            <legend>Timezone</legend>
+                            {QUERY_TIMEZONES.map((zone) => (
+                              <button
+                                key={zone.id}
+                                type="button"
+                                className={
+                                  timezone === zone.id ? "is-on" : undefined
+                                }
+                                aria-pressed={timezone === zone.id}
+                                onClick={() => setTimezone(zone.id)}
+                              >
+                                <b>{zone.label}</b>
+                                <small>{zone.name}</small>
+                              </button>
+                            ))}
+                          </fieldset>
+                          <label
+                            className="diagnostic-label"
+                            htmlFor="query-timezone"
+                          >
+                            All timezones
+                            <select
+                              id="query-timezone"
+                              value={timezone}
+                              onChange={(event) =>
+                                setTimezone(event.target.value)
+                              }
+                              className="diagnostic-input"
+                              required
+                            >
+                              <option value="">Select your timezone</option>
+                              {zones.map((zone) => (
+                                <option key={zone} value={zone}>
+                                  {zone.replaceAll("_", " ")}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                        <label
+                          className="diagnostic-label"
+                          htmlFor="query-schedule"
+                        >
+                          Preferred schedule
                           <input
-                            id="report-phone"
-                            type="tel"
-                            value={contactNumber}
+                            id="query-schedule"
+                            type="text"
+                            value={preferredTime}
                             onChange={(event) =>
-                              setContactNumber(
-                                normalizePhoneInput(event.target.value),
-                              )
+                              setPreferredTime(event.target.value)
                             }
                             className="diagnostic-input"
-                            inputMode="tel"
-                            autoComplete="tel-national"
+                            placeholder="Weekday evenings, or Saturday morning"
+                            maxLength={300}
                             required
                           />
-                        </div>
-                      </label>
-                    </div>
-                    {formError ? (
-                      <p role="alert" className="diagnostic-error mt-4">
-                        {formError}
-                      </p>
-                    ) : null}
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="public-button public-button--orange mt-5"
-                    >
-                      {submitting ? "Opening report" : "See full report"}
-                    </button>
+                        </label>
+                        {queryError ? (
+                          <p role="alert" className="diagnostic-error">
+                            {queryError}
+                          </p>
+                        ) : null}
+                        <button
+                          type="submit"
+                          disabled={
+                            querySending ||
+                            !queryMessage.trim() ||
+                            !isKnownTimeZone(timezone) ||
+                            preferredTime.trim().length < 2
+                          }
+                          className="public-button public-button--orange"
+                        >
+                          {querySending ? "Sending" : "Send question"}
+                        </button>
+                      </>
+                    )}
                   </form>
-                ) : null
-              }
-            />
-            {report ? <AnswerReport questions={report} /> : null}
-            {report ? (
-              <form
-                onSubmit={sendQuery}
-                className="sk-followup"
-                aria-labelledby="diagnostic-query-title"
-                noValidate
-              >
-                <h2 id="diagnostic-query-title">Have a question?</h2>
-                <p className="sk-sub">
-                  We will reply at {studentEmail.trim()}.
-                </p>
-                {querySent ? (
-                  <p role="status">Your question was sent.</p>
-                ) : (
-                  <>
-                    <label className="diagnostic-label" htmlFor="query-message">
-                      Your question
-                      <textarea
-                        id="query-message"
-                        value={queryMessage}
-                        onChange={(event) =>
-                          setQueryMessage(event.target.value)
-                        }
-                        className="diagnostic-input min-h-32"
-                        required
-                      />
-                    </label>
-                    {queryError ? (
-                      <p role="alert" className="diagnostic-error">
-                        {queryError}
-                      </p>
-                    ) : null}
-                    <button
-                      type="submit"
-                      disabled={querySending || !queryMessage.trim()}
-                      className="public-button public-button--orange mt-4"
-                    >
-                      {querySending ? "Sending" : "Send question"}
-                    </button>
-                  </>
-                )}
-              </form>
+                </div>
+              </div>
             ) : null}
           </div>
         ) : null}

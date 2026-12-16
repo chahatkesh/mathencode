@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
 import {
   firstName,
@@ -296,12 +295,12 @@ export function ReadinessReport({
   result,
   studentName,
   offer,
-  contact,
+  onReserve,
 }: {
   result: DiagnosticResult;
   studentName: string;
   offer: ScholarshipOffer | null;
-  contact?: ReactNode;
+  onReserve: () => void;
 }) {
   const name = firstName(studentName);
   const tier = scholarshipTier(result.percentage);
@@ -470,18 +469,18 @@ export function ReadinessReport({
             <BookDemoButton className="public-button public-button--orange">
               Book the free parent session
             </BookDemoButton>
-            <Link
-              href={offer?.courseHref ?? "/#courses"}
+            <button
+              type="button"
               className="public-button sk-ghost"
+              onClick={onReserve}
             >
               Reserve my seat
-            </Link>
+            </button>
           </div>
           <p className="sk-hold">
             Your rewards are held for <b>7 days</b>. Book your session to keep
             them.
           </p>
-          {contact}
         </div>
       </div>
     </div>
