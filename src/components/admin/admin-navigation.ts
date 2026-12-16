@@ -1,6 +1,7 @@
 import {
   BookOpen,
   ClipboardCheck,
+  Hourglass,
   ClipboardList,
   Inbox,
   LayoutDashboard,
@@ -30,6 +31,12 @@ export const ADMIN_LINKS = [
     href: "/admin/courses",
     label: "Courses",
     icon: BookOpen,
+    group: "Learning",
+  },
+  {
+    href: "/admin/waitlist",
+    label: "Waitlist",
+    icon: Hourglass,
     group: "Learning",
   },
   {

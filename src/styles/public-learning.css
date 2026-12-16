@@ -288,15 +288,24 @@
 .public-site .diagnostic-brand {
   display: flex;
   min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
 }
 
-.public-site .diagnostic-brand-accent {
-  color: #bf4b00;
+.public-site .diagnostic-brand .brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.public-site .diagnostic-brand .brand-wordmark {
+  width: auto;
+  height: 22px;
+  max-width: 100%;
+  min-width: 0;
+  object-fit: contain;
+  object-position: left center;
 }
 
 .public-site .diagnostic-timer {
@@ -1246,10 +1255,6 @@
 
   .public-site .diagnostic-session-header {
     min-height: 4.5rem;
-  }
-
-  .public-site .diagnostic-brand {
-    font-size: 1.125rem;
   }
 
   .public-site .diagnostic-timer {

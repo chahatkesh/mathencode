@@ -129,10 +129,10 @@
   background: var(--ink);
   background-image: radial-gradient(
     circle at 100% 0%,
-    rgba(224, 83, 44, 0.45),
+    rgba(255, 103, 0, 0.45),
     transparent 55%
   );
-  box-shadow: 0 24px 40px -24px rgba(224, 83, 44, 0.7);
+  box-shadow: 0 24px 40px -24px rgba(255, 103, 0, 0.7);
 }
 
 .public-site .sk-rung-top small {
@@ -167,7 +167,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 5px rgba(224, 83, 44, 0.15);
+  box-shadow: 0 0 0 5px rgba(255, 103, 0, 0.15);
 }
 
 .public-site .sk-sample {
@@ -315,6 +315,45 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   font-size: 14px;
+}
+
+.public-site .sk-card .diagnostic-phone {
+  height: 42px;
+  margin-top: 5px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.public-site .sk-card .diagnostic-phone:focus-within {
+  border-color: #a64000;
+  box-shadow: inset 0 0 0 1px #a64000;
+}
+
+.public-site .sk-card .diagnostic-phone .diagnostic-country-code {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-right: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.public-site .sk-card .diagnostic-phone .diagnostic-input {
+  height: 100%;
+  min-width: 0;
+  margin-top: 0;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.public-site .sk-card .diagnostic-phone .diagnostic-input:focus {
+  border: 0;
+  box-shadow: none;
 }
 
 .public-site .sk-card textarea.diagnostic-input {
@@ -615,7 +654,7 @@
   background: var(--ink);
   background-image: radial-gradient(
     circle at 100% 0%,
-    rgba(224, 83, 44, 0.5),
+    rgba(255, 103, 0, 0.5),
     transparent 60%
   );
 }
@@ -828,7 +867,7 @@
   background: var(--ink);
   background-image: radial-gradient(
     circle at 100% 0%,
-    rgba(224, 83, 44, 0.45),
+    rgba(255, 103, 0, 0.45),
     transparent 55%
   );
 }
@@ -893,6 +932,7 @@
 
 .public-site .sk-timer {
   display: flex;
+  flex-shrink: 0;
   gap: 8px;
   align-items: center;
   padding: 9px 18px;
@@ -1175,7 +1215,7 @@
   right: -140px;
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(224, 83, 44, 0.45), transparent 65%);
+  background: radial-gradient(circle, rgba(255, 103, 0, 0.45), transparent 65%);
 }
 
 .public-site .sk-unlock h2,
@@ -1711,7 +1751,7 @@
   background: var(--ink);
   background-image: radial-gradient(
     600px 300px at 100% 0%,
-    rgba(224, 83, 44, 0.5),
+    rgba(255, 103, 0, 0.5),
     transparent 60%
   );
 }

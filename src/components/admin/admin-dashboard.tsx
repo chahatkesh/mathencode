@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   BookOpen,
   CheckCircle2,
+  Hourglass,
   ClipboardCheck,
   ClipboardList,
   Inbox,
@@ -142,6 +143,13 @@ export default function AdminDashboard({
       href: "/admin/courses",
       icon: BookOpen,
       caption: "Your current course catalog",
+    },
+    {
+      key: "waitlistSignups" as const,
+      title: "Waitlist",
+      href: "/admin/waitlist",
+      icon: Hourglass,
+      caption: "Students waiting on a coming soon course",
     },
     {
       key: "tests" as const,

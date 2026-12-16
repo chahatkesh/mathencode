@@ -53,8 +53,8 @@ function CalculusAbArt() {
       <PlotGrid stroke="#33363e" />
       <defs>
         <linearGradient id="course-ab-area" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#e0532c" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#e0532c" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff6700" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#ff6700" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path
@@ -138,7 +138,7 @@ function PrecalculusArt() {
         y1="112"
         x2="153.8"
         y2="68.2"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="2.6"
       />
       <line
@@ -146,17 +146,17 @@ function PrecalculusArt() {
         y1="68.2"
         x2="153.8"
         y2="112"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="1.6"
         strokeDasharray="4 4"
       />
-      <circle cx="153.8" cy="68.2" r="5.5" fill="#e0532c" />
+      <circle cx="153.8" cy="68.2" r="5.5" fill="#ff6700" />
       <line
         x1="153.8"
         y1="68.2"
         x2="209"
         y2="68.2"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="1.2"
         strokeDasharray="3 5"
         opacity="0.7"
@@ -209,9 +209,9 @@ function CalculusBcArt() {
       </g>
       <path
         d={ROSE_CURVE}
-        fill="#e0532c"
+        fill="#ff6700"
         fillOpacity="0.12"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="2.4"
       />
       <text x="246" y="70" fontSize="18" fill="#23252b">
@@ -258,7 +258,7 @@ function AlgebraArt() {
         y1="200"
         x2="380"
         y2="30"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="2.4"
       />
       <circle
@@ -266,7 +266,7 @@ function AlgebraArt() {
         cy="138.9"
         r="6"
         fill="#fff"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="3"
       />
       <circle
@@ -274,7 +274,7 @@ function AlgebraArt() {
         cy="78.6"
         r="6"
         fill="#fff"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="3"
       />
       <text x="232" y="206" fontSize="17" fill="#23252b">
@@ -320,7 +320,7 @@ function SatArt() {
         cy="132"
         r="5.5"
         fill="#fff"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="3"
       />
       <circle
@@ -328,7 +328,7 @@ function SatArt() {
         cy="62"
         r="5.5"
         fill="#fff"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="3"
       />
       <text x="168" y="168" fontSize="17" fill="#23252b">
@@ -357,7 +357,7 @@ function GenericArt({ index }: { index: number }) {
         cy="90"
         r="6"
         fill="#fff"
-        stroke="#e0532c"
+        stroke="#ff6700"
         strokeWidth="3"
       />
     </Frame>

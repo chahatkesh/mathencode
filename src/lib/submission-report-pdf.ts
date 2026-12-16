@@ -11,7 +11,7 @@ import type {
 const INK = "#243037";
 const MUTED = "#5E6A71";
 const RULE = "#D7DEE2";
-const ACCENT = "#E0532C";
+const ACCENT = "#FF6700";
 const SLATE = "#37474F";
 const CORRECT = "#176B45";
 const INCORRECT = "#9F2D22";
@@ -29,6 +29,8 @@ type ReportDocument = InstanceType<typeof PDFDocument>;
 function fontFile(name: string) {
   return path.join(process.cwd(), "src/assets/og", name);
 }
+
+const LOGO_MARK = path.join(process.cwd(), "src/assets/og/logo-mark.png");
 
 export function reportFilename(studentName: string) {
   const slug = studentName
@@ -295,14 +297,11 @@ function stampPages(doc: ReportDocument) {
       .lineTo(right, doc.page.height - 42)
       .stroke();
     doc.restore();
-    doc.font("FiraBold").fontSize(8).fillColor(SLATE);
-    doc.text("MATHENCODE", left, 28, {
-      width: width / 2,
-      lineBreak: false,
-      characterSpacing: 1.2,
-    });
+    const logoHeight = 18;
+    const logoY = 26;
+    doc.image(LOGO_MARK, left, logoY, { height: logoHeight });
     doc.font("Fira").fontSize(8).fillColor(MUTED);
-    doc.text("Scholarship Test Report", left, 28, {
+    doc.text("Scholarship Test Report", left, logoY + (logoHeight - 8) / 2, {
       width,
       align: "right",
       lineBreak: false,

@@ -61,8 +61,8 @@ function Curve() {
           <stop offset="1" stopColor="#ffb397" />
         </linearGradient>
         <linearGradient id="journey-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#e0532c" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#e0532c" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff6700" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#ff6700" stopOpacity="0" />
         </linearGradient>
         <filter id="journey-glow" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="6" />
@@ -272,12 +272,6 @@ export default function About({
               >
                 Take the Scholarship Test
               </Link>
-              <Link
-                href="/#join"
-                className="public-button public-button--outline"
-              >
-                Meet us on a free demo class
-              </Link>
             </div>
           </div>
           <div className="me-founder">
@@ -399,7 +393,7 @@ function EncodeArt() {
         <defs>
           <radialGradient id="encode-glow" cx="50%" cy="50%" r="50%">
             <stop offset="0" stopColor="#ff7a50" stopOpacity="0.7" />
-            <stop offset="1" stopColor="#e0532c" stopOpacity="0" />
+            <stop offset="1" stopColor="#ff6700" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="encode-line" x1="0" x2="1">
             <stop offset="0" stopColor="#6b6e76" />
@@ -488,7 +482,7 @@ function EncodeArt() {
               repeatCount="indefinite"
             />
           </circle>
-          <circle r="66" fill="#e0532c" />
+          <circle r="66" fill="#ff6700" />
           <circle
             r="66"
             fill="none"

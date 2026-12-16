@@ -8,6 +8,7 @@ import { formatCourseDate } from "~/lib/course-format";
 import { formatDollars, type CoursePricing } from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
 import { CourseArt } from "./course-art";
+import { WaitlistDialog } from "./waitlist-form";
 
 const filters = ["All courses", "AP", "SAT"] as const;
 
@@ -223,6 +224,7 @@ export function CourseTile({
   index?: number;
 }) {
   const blurb = courseBlurb(course);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
 
   return (
     <article className="me-tile me-tile--soon">
@@ -234,7 +236,19 @@ export function CourseTile({
         {course.category ? <p className="me-level">{course.category}</p> : null}
         <h3>{course.title}</h3>
         {blurb ? <p>{blurb}</p> : null}
+        <button
+          type="button"
+          className="me-waitlist"
+          onClick={() => setWaitlistOpen(true)}
+        >
+          Join waitlist
+        </button>
       </div>
+      <WaitlistDialog
+        course={{ slug: course.slug, title: course.title }}
+        open={waitlistOpen}
+        onClose={() => setWaitlistOpen(false)}
+      />
     </article>
   );
 }

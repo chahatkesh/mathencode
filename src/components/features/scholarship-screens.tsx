@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
-import { SAMPLE_QUESTIONS } from "~/data/sample-questions";
 import {
   firstName,
   readinessNote,
@@ -11,7 +10,7 @@ import {
   scholarshipTier,
   type ScholarshipOffer,
 } from "~/lib/scholarship";
-import type { DiagnosticQuestionPublic, DiagnosticResult } from "~/types";
+import type { DiagnosticResult } from "~/types";
 
 export function FlowSteps({ step }: { step: "register" | "ready" | "report" }) {
   const items = [
@@ -40,16 +39,10 @@ export function FlowSteps({ step }: { step: "register" | "ready" | "report" }) {
 
 export function ScholarshipLanding({
   offer,
-  minutes,
-  questionCount,
-  preview,
   closesLabel,
   children,
 }: {
   offer: ScholarshipOffer | null;
-  minutes: number;
-  questionCount: number;
-  preview: DiagnosticQuestionPublic | null;
   closesLabel: string | null;
   children: ReactNode;
 }) {
@@ -62,19 +55,6 @@ export function ScholarshipLanding({
           <h1>
             The Scholarship <em>Test.</em>
           </h1>
-          <ul className="sk-facts">
-            {minutes > 0 ? (
-              <li>
-                <b>{minutes}</b> min
-              </li>
-            ) : null}
-            <li>
-              <b>{questionCount}</b>{" "}
-              {questionCount === 1 ? "question" : "questions"}
-            </li>
-            <li>Online, from home</li>
-            <li>Instant report</li>
-          </ul>
           <div className="sk-ladder">
             <article className="sk-rung sk-rung-top">
               <p>
@@ -103,28 +83,6 @@ export function ScholarshipLanding({
               <i aria-hidden="true" />
               Cohort starts <b>{closesLabel}</b>
             </p>
-          ) : null}
-          {preview ? (
-            <aside className="sk-sample" aria-label="Sample question">
-              <div className="sk-sample-head">
-                <span>Sample question</span>
-                <span>Not scored</span>
-              </div>
-              <p>{preview.prompt}</p>
-              <div className="sk-sample-options">
-                {preview.options.map((option, index) => (
-                  <span key={option}>
-                    {String.fromCharCode(65 + index)} {option}
-                  </span>
-                ))}
-              </div>
-              <div className="sk-sample-bar" aria-hidden="true">
-                <i />
-              </div>
-              <p className="sk-sample-foot">
-                Question 1 of <b>{questionCount}</b>
-              </p>
-            </aside>
           ) : null}
         </div>
         {children}
@@ -169,7 +127,6 @@ export function TestReady({
   checks,
   onToggle,
   onStart,
-  onSamples,
   starting,
   error,
 }: {
@@ -180,7 +137,6 @@ export function TestReady({
   checks: { quiet: boolean; paper: boolean; own: boolean };
   onToggle: (key: "quiet" | "paper" | "own") => void;
   onStart: () => void;
-  onSamples?: () => void;
   starting: boolean;
   error: string;
 }) {
@@ -276,20 +232,6 @@ export function TestReady({
           </div>
         </section>
         <aside className="sk-side">
-          {onSamples ? (
-            <div className="sk-try">
-              <p>Optional warm-up</p>
-              <h2>Try 6 sample questions</h2>
-              <p>Same style, no timer, not scored.</p>
-              <button
-                type="button"
-                className="public-button public-button--paper"
-                onClick={onSamples}
-              >
-                Try samples
-              </button>
-            </div>
-          ) : null}
           <div className="sk-reward-card">
             <h2>What you can unlock</h2>
             <ul>
@@ -315,104 +257,6 @@ export function TestReady({
   );
 }
 
-export function SamplePractice({ onBack }: { onBack: () => void }) {
-  const [picked, setPicked] = useState<Record<number, number>>({});
-  const correct = SAMPLE_QUESTIONS.filter(
-    (question, index) => picked[index] === question.correctIndex,
-  ).length;
-
-  return (
-    <div className="sk-samples">
-      <div className="sk-samples-head">
-        <div>
-          <p className="sk-kick">Practice · Not scored</p>
-          <h1>
-            Try 6 sample <em>questions.</em>
-          </h1>
-        </div>
-        <p>
-          Same style as the real test.
-          <br />
-          <b>No timer.</b> Tap an answer to check it.
-        </p>
-      </div>
-      <div className="sk-sample-grid">
-        {SAMPLE_QUESTIONS.map((question, index) => {
-          const choice = picked[index];
-          const answered = typeof choice === "number";
-          return (
-            <article key={question.prompt} className="sk-practice">
-              <div className="sk-practice-top">
-                <span>Q{index + 1}</span>
-                <small>{question.topic}</small>
-              </div>
-              <h2>{question.prompt}</h2>
-              <div className="sk-practice-options">
-                {question.options.map((option, optionIndex) => {
-                  const selected = choice === optionIndex;
-                  const isCorrect = optionIndex === question.correctIndex;
-                  const state = !answered
-                    ? ""
-                    : isCorrect
-                      ? "is-right"
-                      : selected
-                        ? "is-wrong"
-                        : "";
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      className={state}
-                      disabled={answered}
-                      onClick={() =>
-                        setPicked((current) => ({
-                          ...current,
-                          [index]: optionIndex,
-                        }))
-                      }
-                    >
-                      <i>{String.fromCharCode(65 + optionIndex)}</i>
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-              {answered ? (
-                <p
-                  className={
-                    choice === question.correctIndex ? "is-right" : "is-wrong"
-                  }
-                >
-                  {choice === question.correctIndex
-                    ? "Correct. "
-                    : "Not quite. "}
-                  {question.explanation}
-                </p>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
-      <div className="sk-sample-bar-end">
-        <b>
-          {correct}/{SAMPLE_QUESTIONS.length}
-        </b>
-        <p>
-          <strong>Warmed up?</strong>
-          <span>The real test is timed, scored, and one attempt.</span>
-        </p>
-        <button
-          type="button"
-          className="public-button public-button--orange"
-          onClick={onBack}
-        >
-          Go to the real test
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ScoreRing({ result }: { result: DiagnosticResult }) {
   const radius = 62;
   const circumference = 2 * Math.PI * radius;
@@ -433,7 +277,7 @@ function ScoreRing({ result }: { result: DiagnosticResult }) {
           cy="75"
           r={radius}
           fill="none"
-          stroke="#e0532c"
+          stroke="#ff6700"
           strokeWidth="13"
           strokeLinecap="round"
           strokeDasharray={`${dash} ${circumference}`}

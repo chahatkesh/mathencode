@@ -18,12 +18,13 @@ test("admin navigation chooses the most specific destination", () => {
     "Test results",
   );
   assert.equal(activeAdminLink("/admin/courses/new")?.label, "Courses");
+  assert.equal(activeAdminLink("/admin/waitlist")?.label, "Waitlist");
   assert.equal(activeAdminLink("/admin/courses-unrelated"), undefined);
   assert.equal(activeAdminLink("/"), undefined);
 });
 
-test("admin navigation contains six unique accessible destinations", () => {
-  assert.equal(new Set(ADMIN_LINKS.map((link) => link.href)).size, 6);
+test("admin navigation contains seven unique accessible destinations", () => {
+  assert.equal(new Set(ADMIN_LINKS.map((link) => link.href)).size, 7);
   assert.ok(
     ADMIN_LINKS.every((link) => link.label && link.href.startsWith("/admin")),
   );

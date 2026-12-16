@@ -5,6 +5,7 @@ import DiagnosticSubmission from "~/models/diagnostic-submission";
 import DiagnosticTest from "~/models/diagnostic-test";
 import FormSubmission from "~/models/form-submission";
 import TutorApplication from "~/models/tutor-application";
+import WaitlistEntry from "~/models/waitlist-entry";
 import type { AdminDashboardStats } from "~/types/admin-dashboard";
 
 export async function loadAdminDashboard(): Promise<AdminDashboardStats> {
@@ -15,6 +16,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboardStats> {
     tutorApplications,
     pendingApplications,
     courses,
+    waitlistSignups,
     tests,
     publishedTests,
     diagnosticSubmissions,
@@ -27,6 +29,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboardStats> {
       $or: [{ status: "pending" }, { status: { $exists: false } }],
     }),
     Course.countDocuments(),
+    WaitlistEntry.countDocuments(),
     DiagnosticTest.countDocuments({ scope: "common" }),
     DiagnosticTest.countDocuments({ scope: "common", published: true }),
     DiagnosticSubmission.countDocuments({ scope: "common" }),
@@ -41,6 +44,7 @@ export async function loadAdminDashboard(): Promise<AdminDashboardStats> {
     tutorApplications,
     pendingApplications,
     courses,
+    waitlistSignups,
     tests,
     publishedTests,
     diagnosticSubmissions,

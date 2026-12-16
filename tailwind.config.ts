@@ -44,10 +44,10 @@ const config: Config = {
         "admin-input": "hsl(var(--admin-input) / <alpha-value>)",
         "admin-ring": "hsl(var(--admin-ring) / <alpha-value>)",
         primary: "#37474F",
-        secondary: "#e0532c",
+        secondary: "#ff6700",
         accent: "#F59E0B",
         purple: "#7C3AED",
-        orange: "#F97316",
+        orange: "#ff6700",
         bright: {
           yellow: "#FACC15",
           blue: "#263238",

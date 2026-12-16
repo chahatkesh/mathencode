@@ -10,6 +10,9 @@ export type { ITutorApplication } from "./tutor-application";
 export { default as Course } from "./course";
 export type { ICourse } from "./course";
 
+export { default as WaitlistEntry } from "./waitlist-entry";
+export type { IWaitlistEntry } from "./waitlist-entry";
+
 export { default as DiagnosticTest } from "./diagnostic-test";
 export type { IDiagnosticTest } from "./diagnostic-test";
 

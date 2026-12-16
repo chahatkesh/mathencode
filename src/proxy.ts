@@ -12,6 +12,7 @@ function isProtectedPath(pathname: string) {
     pathname.startsWith("/admin/submissions") ||
     pathname.startsWith("/admin/applications") ||
     pathname.startsWith("/admin/courses") ||
+    pathname.startsWith("/admin/waitlist") ||
     pathname.startsWith("/admin/tests") ||
     pathname.startsWith("/api/form-submissions") ||
     pathname.startsWith("/api/tutor-applications") ||
@@ -71,6 +72,8 @@ export const config = {
     "/admin/applications/:path*",
     "/admin/courses",
     "/admin/courses/:path*",
+    "/admin/waitlist",
+    "/admin/waitlist/:path*",
     "/admin/tests",
     "/admin/tests/:path*",
     "/api/form-submissions",

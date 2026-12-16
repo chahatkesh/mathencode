@@ -29,15 +29,15 @@ export default function HeroScores() {
           <path d="M80 90 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" />
           <path
             d="M540 140 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"
-            fill="#e0532c"
+            fill="#ff6700"
           />
           <path d="M500 560 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" />
           <path
             d="M40 470 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"
-            fill="#e0532c"
+            fill="#ff6700"
           />
         </g>
-        <circle cx="300" cy="40" r="5" fill="#e0532c" />
+        <circle cx="300" cy="40" r="5" fill="#ff6700" />
         <circle cx="580" cy="330" r="4" fill="#ffb397" />
         <circle cx="20" cy="260" r="4" fill="#f6b5d0" />
         <circle cx="260" cy="590" r="5" fill="#9fc0ee" />
@@ -56,7 +56,7 @@ export default function HeroScores() {
           width="14"
           height="6"
           rx="2"
-          fill="#e0532c"
+          fill="#ff6700"
           transform="rotate(-25 127 563)"
         />
         <rect

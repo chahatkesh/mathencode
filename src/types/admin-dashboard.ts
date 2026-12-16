@@ -4,6 +4,7 @@ export type AdminDashboardStats = {
   tutorApplications: number;
   pendingApplications: number;
   courses: number;
+  waitlistSignups: number;
   tests: number;
   publishedTests: number;
   diagnosticSubmissions: number;

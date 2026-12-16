@@ -19,6 +19,24 @@ export const loginSchema = z.object({
     .max(200, "Password too long"),
 });
 
+export const waitlistSchema = z.object({
+  courseSlug: z.string().trim().min(1, "Choose a course").max(80),
+  name: z.string().trim().min(2, "Enter your name").max(200),
+  email: z.string().trim().email("Enter a valid email").max(200),
+  contactNumber: z.string().trim().min(1, "Enter a phone number").max(40),
+  countryCode: z
+    .string()
+    .trim()
+    .regex(/^\+\d{1,4}$/, "Select your country"),
+  country: z.string().trim().min(1, "Select your country").max(80),
+  timezone: z.string().trim().min(1, "Select your timezone").max(80),
+  preferredTime: z
+    .string()
+    .trim()
+    .min(2, "Tell us a preferred class time")
+    .max(300, "Keep this to 300 characters"),
+});
+
 export const contactFormSchema = z.object({
   name: z.string().trim().min(1, "All fields are required").max(200),
   email: z.string().trim().email("A valid email is required").max(200),

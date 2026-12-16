@@ -9,7 +9,6 @@ import "~/styles/scholarship.css";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
 import {
   ReadinessReport,
-  SamplePractice,
   FlowSteps,
   ScholarshipLanding,
   TestReady,
@@ -34,7 +33,7 @@ export type DiagnosticContext = {
   submitPath: string;
 };
 
-type Phase = "register" | "ready" | "samples" | "question" | "result";
+type Phase = "register" | "ready" | "question" | "result";
 
 function testUnavailable(message?: string) {
   if (
@@ -786,11 +785,16 @@ export default function DiagnosticTest({
                 width={28}
                 height={28}
                 unoptimized
-                className="h-7 w-auto shrink-0"
+                className="brand-mark"
               />
-              <span>
-                Math<span className="diagnostic-brand-accent">Encode</span>
-              </span>
+              <Image
+                src="/wordmark.svg"
+                alt="MathEncode"
+                width={191}
+                height={22}
+                unoptimized
+                className="brand-wordmark"
+              />
             </div>
             {remainingSeconds !== null ? (
               <div
@@ -871,9 +875,6 @@ export default function DiagnosticTest({
         {!paused && !starting && phase === "register" ? (
           <ScholarshipLanding
             offer={offer}
-            minutes={test.timeLimitMinutes}
-            questionCount={test.questionCount}
-            preview={test.sampleQuestion ?? null}
             closesLabel={offer?.startLabel ?? null}
           >
             <form
@@ -884,9 +885,6 @@ export default function DiagnosticTest({
               <p className="sk-badge">Takes 1 minute</p>
               <FlowSteps step="register" />
               <h2>Register for the test</h2>
-              <p className="sk-sub">
-                Your Readiness Report is saved with the parent email below.
-              </p>
               <p className="sk-group">Student</p>
               <div className="sk-row">
                 <label className="diagnostic-label" htmlFor="student-name">
@@ -1041,14 +1039,9 @@ export default function DiagnosticTest({
               setChecks((current) => ({ ...current, [key]: !current[key] }))
             }
             onStart={() => void startFromIntro()}
-            onSamples={() => setPhase("samples")}
             starting={starting}
             error={error}
           />
-        ) : null}
-
-        {!paused && phase === "samples" ? (
-          <SamplePractice onBack={() => setPhase("ready")} />
         ) : null}
 
         {!paused && phase === "question" && question ? (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CourseArt } from "~/components/features/course-art";
+import { JoinWaitlistButton } from "~/components/features/waitlist-form";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
 import { outcomeStats } from "~/data/public-facts";
 import { courseBlurb } from "~/lib/course-copy";
@@ -72,6 +73,8 @@ const CourseDetail = ({
   const testHref = scholarshipHref;
   const testLabel = "Take the Scholarship Test";
   const saveLabel = "Save up to 25% with the Scholarship Test";
+  const comingSoon = course.enrolling !== true;
+  const waitlistCourse = { slug: course.slug, title: course.title };
   const start = formatCourseDate(course.startDate);
   const groups = topicGroups(course.topics);
 
@@ -113,12 +116,19 @@ const CourseDetail = ({
               {saveLabel}
             </Link>
             <div className="cd-ctas">
-              <Link
-                href={testHref}
-                className="public-button public-button--orange"
-              >
-                {testLabel}
-              </Link>
+              {comingSoon ? (
+                <JoinWaitlistButton
+                  course={waitlistCourse}
+                  className="public-button public-button--orange"
+                />
+              ) : (
+                <Link
+                  href={testHref}
+                  className="public-button public-button--orange"
+                >
+                  {testLabel}
+                </Link>
+              )}
               <BookDemoButton className="public-button public-button--outline">
                 Book a free parent call
               </BookDemoButton>
@@ -202,16 +212,42 @@ const CourseDetail = ({
 
         <section className="cd-final">
           <div>
-            <h2>
-              Start with the free
-              <br />
-              <em>Scholarship Test.</em>
-            </h2>
-            <p>Score 85% or higher and unlock 25% off.</p>
+            {comingSoon ? (
+              <>
+                <h2>
+                  Join the
+                  <br />
+                  <em>waitlist.</em>
+                </h2>
+                <p>
+                  Tell us when you can study. We’ll email you when this course
+                  opens.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>
+                  Start with the free
+                  <br />
+                  <em>Scholarship Test.</em>
+                </h2>
+                <p>Score 85% or higher and unlock 25% off.</p>
+              </>
+            )}
           </div>
-          <Link href={testHref} className="public-button public-button--orange">
-            {testLabel}
-          </Link>
+          {comingSoon ? (
+            <JoinWaitlistButton
+              course={waitlistCourse}
+              className="public-button public-button--orange"
+            />
+          ) : (
+            <Link
+              href={testHref}
+              className="public-button public-button--orange"
+            >
+              {testLabel}
+            </Link>
+          )}
         </section>
       </div>
     </div>
