@@ -17,6 +17,7 @@ import {
   AdminErrorState,
   AdminLoading,
 } from "~/components/admin/admin-page";
+import { MathText } from "~/components/math-text";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
@@ -37,6 +38,7 @@ import {
   testDraftSaveBlocked,
   testSnapshot,
 } from "~/lib/admin-form-state";
+import { containsMath, readableMath } from "~/lib/math-markup";
 import { publishBlockReason, testInputSchema } from "~/lib/validations";
 import type {
   AdminTestCourseSummary,
@@ -789,7 +791,9 @@ export default function AdminTestEditor({
               <Badge variant="secondary">{questions.length}</Badge>
             </div>
             <p className="mt-1 text-sm text-admin-muted-foreground">
-              Four options per question. Choose one correct answer.
+              Four options per question. Choose one correct answer. Wrap
+              mathematics in dollar signs so it typesets, for example{" "}
+              <MathText text="$x^{2}+1$" />.
             </p>
           </div>
           <ButtonLock
@@ -860,7 +864,8 @@ export default function AdminTestEditor({
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-sm font-medium">
-                        {question.prompt.trim() || "Untitled question"}
+                        {readableMath(question.prompt).trim() ||
+                          "Untitled question"}
                       </span>
                       <span
                         className={`shrink-0 text-[11px] ${complete ? "text-admin-muted-foreground" : "text-orange-700"}`}
@@ -966,7 +971,7 @@ export default function AdminTestEditor({
                           rows={2}
                           className="min-h-14 py-2 text-sm"
                           maxLength={2000}
-                          placeholder="Write the question…"
+                          placeholder="What is $x^{2} + 1$?"
                           aria-invalid={Boolean(promptError)}
                           aria-describedby={
                             promptError
@@ -1103,6 +1108,42 @@ export default function AdminTestEditor({
                           </p>
                         ) : null}
                       </div>
+                      {containsMath(
+                        [
+                          question.prompt,
+                          question.explanation,
+                          ...question.options,
+                        ].join("\n"),
+                      ) ? (
+                        <div className="rounded-lg bg-admin-muted px-3 py-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wide text-admin-muted-foreground">
+                            Student view
+                          </p>
+                          <div className="mt-2 space-y-2 text-sm leading-relaxed">
+                            <MathText
+                              text={question.prompt.trim() || "Question"}
+                            />
+                            <ul className="space-y-1">
+                              {question.options.map((option, optionIndex) => (
+                                <li
+                                  key={optionIndex}
+                                  className="flex items-start gap-2"
+                                >
+                                  <span className="w-4 shrink-0 text-admin-muted-foreground">
+                                    {String.fromCharCode(65 + optionIndex)}
+                                  </span>
+                                  <MathText text={option.trim() || "—"} />
+                                </li>
+                              ))}
+                            </ul>
+                            {question.explanation.trim() ? (
+                              <p className="text-admin-muted-foreground">
+                                <MathText text={question.explanation} />
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                      ) : null}
                     </CardContent>
                   ) : null}
                 </Card>

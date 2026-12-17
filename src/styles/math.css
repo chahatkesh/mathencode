@@ -1,0 +1,28 @@
+.math-text {
+  white-space: pre-wrap;
+}
+
+.math-text .katex {
+  color: inherit;
+  line-height: 1.2;
+}
+
+.math-text .math-display {
+  display: block;
+  margin: 0.4em 0;
+  overflow-x: auto;
+}
+
+.math-text .katex svg {
+  display: block;
+  position: absolute;
+  width: 100%;
+  max-width: none;
+  height: inherit;
+}
+
+.math-text .katex .frac-line,
+.math-text .katex .overline-line,
+.math-text .katex .underline-line {
+  border-bottom-style: solid;
+}

@@ -1012,7 +1012,8 @@
   margin: 0 0 26px;
   font-size: clamp(1.4rem, 2.4vw, 1.75rem);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.45;
+  overflow-x: auto;
 }
 
 .public-site .sk-options {
@@ -1044,6 +1045,11 @@
   color: var(--ink-2);
   font-style: normal;
   font-size: 14px;
+}
+
+.public-site .sk-option-copy {
+  flex: 1;
+  min-width: 0;
 }
 
 .public-site .sk-option.is-on {

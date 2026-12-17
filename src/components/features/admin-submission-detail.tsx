@@ -12,6 +12,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
 import { Switch } from "~/components/ui/switch";
 import { DownloadReportButton } from "~/components/features/download-submission-report";
+import { MathText } from "~/components/math-text";
 import { formatDuration } from "~/lib/duration";
 import type { DiagnosticSubmissionDetail } from "~/types";
 
@@ -207,8 +208,8 @@ export default function AdminSubmissionDetail({
                       {status}
                     </Badge>
                   </div>
-                  <CardTitle className="whitespace-pre-wrap break-words text-base leading-relaxed">
-                    {question.prompt}
+                  <CardTitle className="text-base leading-relaxed">
+                    <MathText text={question.prompt} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -226,8 +227,8 @@ export default function AdminSubmissionDetail({
                           >
                             {String.fromCharCode(65 + optionIndex)}
                           </span>
-                          <span className="min-w-0 flex-1 whitespace-pre-wrap break-words leading-6">
-                            {option}
+                          <span className="min-w-0 flex-1 leading-6">
+                            <MathText text={option} />
                           </span>
                           <span className="flex flex-wrap gap-1">
                             {correct ? (
@@ -256,8 +257,8 @@ export default function AdminSubmissionDetail({
                       <h3 className="text-xs font-semibold uppercase tracking-wide text-admin-muted-foreground">
                         Explanation
                       </h3>
-                      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed">
-                        {question.explanation}
+                      <p className="mt-2 text-sm leading-relaxed">
+                        <MathText text={question.explanation} />
                       </p>
                     </div>
                   ) : null}

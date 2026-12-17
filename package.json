@@ -18,7 +18,8 @@
     "validate": "pnpm lint && pnpm type-check && pnpm format:check",
     "prepare": "husky",
     "create-admin": "tsx scripts/create-admin.ts",
-    "update-test-instructions": "tsx scripts/update-test-instructions.ts"
+    "update-test-instructions": "tsx scripts/update-test-instructions.ts",
+    "update-scholarship-math": "tsx scripts/update-scholarship-math.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -33,6 +34,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jose": "^6.1.3",
+    "katex": "^0.19.1",
     "lucide-react": "^0.562.0",
     "mongoose": "^9.9.1",
     "next": "^16.4.3",

@@ -7,6 +7,7 @@ import { Clock3, Flag, Loader2, Maximize, X } from "lucide-react";
 import "~/styles/public-learning.css";
 import "~/styles/scholarship.css";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
+import { MathText } from "~/components/math-text";
 import {
   ReadinessReport,
   FlowSteps,
@@ -1037,7 +1038,7 @@ export default function DiagnosticTest({
                 </button>
               </div>
               <h1 id="diagnostic-question-title" className="sk-prompt">
-                {question.prompt}
+                <MathText text={question.prompt} />
               </h1>
               <div
                 className="sk-options"
@@ -1056,7 +1057,7 @@ export default function DiagnosticTest({
                       className={selected ? "sk-option is-on" : "sk-option"}
                     >
                       <i>{String.fromCharCode(65 + optionIndex)}</i>
-                      {option}
+                      <MathText text={option} className="sk-option-copy" />
                     </button>
                   );
                 })}

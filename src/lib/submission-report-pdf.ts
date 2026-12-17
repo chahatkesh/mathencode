@@ -2,6 +2,7 @@ import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { formatDuration } from "~/lib/duration";
+import { readableMath } from "~/lib/math-markup";
 import { scholarshipTier } from "~/lib/scholarship";
 import type {
   DiagnosticAnswerReview,
@@ -176,7 +177,7 @@ function writeQuestion(
     .font("Fira")
     .fontSize(10.5)
     .fillColor(INK)
-    .text(question.prompt || "Question text was not stored.", {
+    .text(readableMath(question.prompt) || "Question text was not stored.", {
       width,
       characterSpacing: 0,
     });
@@ -188,9 +189,10 @@ function writeQuestion(
     const correct = question.correctIndex === optionIndex;
     const color = correct ? CORRECT : selected ? INCORRECT : INK;
     const letter = String.fromCharCode(65 + optionIndex);
+    const shown = readableMath(option);
     const line = note
-      ? `${letter}.  ${option}    ${note}`
-      : `${letter}.  ${option || "—"}`;
+      ? `${letter}.  ${shown}    ${note}`
+      : `${letter}.  ${shown || "—"}`;
     ensureSpace(doc, 18);
     doc.font("Fira").fontSize(10).fillColor(color).text(line, {
       width,
@@ -217,7 +219,10 @@ function writeQuestion(
     doc.text("EXPLANATION", { width, characterSpacing: 0.7 });
     doc.moveDown(0.15);
     doc.font("Fira").fontSize(10).fillColor(INK);
-    doc.text(question.explanation.trim(), { width, characterSpacing: 0 });
+    doc.text(readableMath(question.explanation.trim()), {
+      width,
+      characterSpacing: 0,
+    });
   }
 
   doc.moveDown(0.7);
