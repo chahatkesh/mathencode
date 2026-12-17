@@ -3,7 +3,7 @@ import DemoRequestForm from "~/components/features/demo-request-form";
 const points = [
   "A live class with a teacher",
   "Weekday and weekend times",
-  "No commitment after the demo",
+  "No commitment after the session",
 ];
 
 const ContactForm = () => {
@@ -12,7 +12,7 @@ const ContactForm = () => {
       <div className="me-talk-copy">
         <p className="me-kicker">Talk to us</p>
         <h2 id="join-title">
-          Book a <em>free demo.</em>
+          Book a <em>Parent Session.</em>
         </h2>
         <p>
           Tell us the course you are considering. We will help you choose a next

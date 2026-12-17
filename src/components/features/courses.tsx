@@ -274,7 +274,7 @@ function CourseNextSteps({
           </Link>
         ) : (
           <BookDemoButton className="public-button public-button--dark public-button--compact">
-            Book a free demo
+            Book a Parent Session
           </BookDemoButton>
         )}
       </article>

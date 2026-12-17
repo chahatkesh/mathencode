@@ -26,7 +26,7 @@ export default function DemoHelpButton() {
         <button
           type="button"
           onClick={openDemoPopup}
-          aria-label="Book a free demo"
+          aria-label="Book a Parent Session"
           className="demo-help fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-40 flex h-12 w-12 items-center justify-center rounded-full"
         >
           <MessageCircleQuestionMark className="h-6 w-6" />

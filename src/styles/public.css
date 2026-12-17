@@ -2029,16 +2029,30 @@
   letter-spacing: -0.04em;
   margin-bottom: 25px;
 }
-.public-site .public-form :is(input, textarea) {
-  background: #f8f5ee;
+.public-site .public-form :is(input, textarea, select) {
+  background-color: #f8f5ee;
   border-color: #26323830;
 }
-.public-site .public-form :is(input, textarea):focus {
+.public-site .public-form :is(input, textarea, select):focus {
   border-color: #a64000;
   box-shadow: inset 0 0 0 1px #a64000;
 }
-.public-site .public-form :is(input, textarea)[aria-invalid="true"] {
+.public-site .public-form :is(input, textarea, select)[aria-invalid="true"] {
   border-color: #dc2626;
+}
+.public-site .public-form select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #586164 50%),
+    linear-gradient(135deg, #586164 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-repeat: no-repeat;
+  background-size:
+    5px 5px,
+    5px 5px;
 }
 .public-site .phone-field {
   display: flex;

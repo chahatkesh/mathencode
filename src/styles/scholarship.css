@@ -266,7 +266,7 @@
 }
 
 .public-site .sk-card h2 {
-  margin: 0 0 4px;
+  margin: 0 0 16px;
   font-size: 24px;
 }
 
@@ -276,25 +276,6 @@
   color: var(--ink-2);
   font-size: 14.5px;
   line-height: 1.5;
-}
-
-.public-site .sk-group {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: 14px 0 8px;
-  color: var(--ink-2);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.public-site .sk-group::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--line);
 }
 
 .public-site .sk-row {

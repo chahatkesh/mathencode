@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useId } from "react";
 import { X } from "lucide-react";
 import DemoRequestForm from "~/components/features/demo-request-form";
 
@@ -12,7 +12,6 @@ const ContactFormPopup = ({
   setIsOpen?: (open: boolean) => void;
 }) => {
   const titleId = useId();
-  const closeTimer = useRef<number | null>(null);
   const close = useCallback(
     (open: boolean) => {
       setIsOpen?.(open);
@@ -21,13 +20,7 @@ const ContactFormPopup = ({
   );
 
   useEffect(() => {
-    if (!isOpen) {
-      if (closeTimer.current != null) {
-        window.clearTimeout(closeTimer.current);
-        closeTimer.current = null;
-      }
-      return;
-    }
+    if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     const previousFocus =
@@ -44,7 +37,7 @@ const ContactFormPopup = ({
       if (event.key !== "Tab") return;
       const focusable = [
         ...document.querySelectorAll<HTMLElement>(
-          "[role='dialog'] button:not(:disabled), [role='dialog'] input, [role='dialog'] textarea, [role='dialog'] a[href], [data-country-menu] button, [data-country-menu] input",
+          "[role='dialog'] button:not(:disabled), [role='dialog'] input, [role='dialog'] textarea, [role='dialog'] select, [role='dialog'] a[href], [data-country-menu] button, [data-country-menu] input",
         ),
       ].filter(
         (element) =>
@@ -66,16 +59,10 @@ const ContactFormPopup = ({
       cancelAnimationFrame(frame);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
-      if (closeTimer.current != null) window.clearTimeout(closeTimer.current);
       if (previousFocus?.isConnected) previousFocus.focus();
       else document.querySelector<HTMLButtonElement>(".demo-help")?.focus();
     };
   }, [isOpen, close]);
-
-  const handleSuccess = () => {
-    if (closeTimer.current != null) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => close(false), 2200);
-  };
 
   if (!isOpen) return null;
 
@@ -98,10 +85,10 @@ const ContactFormPopup = ({
               id={titleId}
               className="text-balance text-2xl font-semibold tracking-tight text-dark"
             >
-              Book a free demo
+              Book a Parent Session
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-dark/65">
-              A short note is enough. We’ll reply with a time.
+              Tell us your timezone and when studying works. Then pick a time.
             </p>
           </div>
           <button
@@ -114,7 +101,7 @@ const ContactFormPopup = ({
           </button>
         </div>
         <div className="px-6 pb-8 pt-2 sm:px-8">
-          <DemoRequestForm allowAnother={false} onSuccess={handleSuccess} />
+          <DemoRequestForm allowAnother={false} />
         </div>
       </div>
     </div>

@@ -1,27 +1,39 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { isValidPhoneInput, normalizePhoneInput } from "~/lib/phone-input";
 import { COUNTRY_CODES, type CountryOption } from "~/data/countries";
+import {
+  browserTimeZone,
+  isKnownTimeZone,
+  timeZoneOptions,
+} from "~/lib/time-zones";
 
 const POPULAR_COUNTRIES = ["IN", "US", "GB", "AE", "CA", "AU", "SG"];
+const PARENT_SESSION_URL = "https://cal.com/chirag-dang-bljnqt";
 
 type FormState = {
   name: string;
   email: string;
   phone: string;
+  preferredTime: string;
   message: string;
 };
 
-type FieldName = "name" | "email" | "phone";
+type FieldName = "name" | "email" | "phone" | "timezone" | "preferredTime";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
-function validate(form: FormState, countryCode = ""): FieldErrors {
+function validate(
+  form: FormState,
+  countryCode = "",
+  timezone = "",
+): FieldErrors {
   const errors: FieldErrors = {};
   const name = form.name.trim();
   const email = form.email.trim();
+  const schedule = form.preferredTime.trim();
 
   if (!name) errors.name = "Name is required";
   else if (name.length < 2) errors.name = "Use at least 2 characters";
@@ -34,7 +46,24 @@ function validate(form: FormState, countryCode = ""): FieldErrors {
   else if (!isValidPhoneInput(form.phone, countryCode))
     errors.phone = "Enter a valid phone number without the country code";
 
+  if (!isKnownTimeZone(timezone)) errors.timezone = "Select your timezone";
+
+  if (!schedule) errors.preferredTime = "Tell us a preferred study schedule";
+  else if (schedule.length < 2)
+    errors.preferredTime = "Tell us a preferred study schedule";
+
   return errors;
+}
+
+function sessionMessage(timezone: string, preferredTime: string, note: string) {
+  const lines = [
+    "Parent session request",
+    `Timezone: ${timezone.replaceAll("_", " ")}`,
+    `Preferred study schedule: ${preferredTime.trim().replace(/\s+/g, " ")}`,
+  ];
+  const extra = note.trim();
+  if (extra) lines.push("", extra);
+  return lines.join("\n");
 }
 
 function CountryMenu({
@@ -223,8 +252,11 @@ export default function DemoRequestForm({
     name: "",
     email: "",
     phone: "",
+    preferredTime: "",
     message: "",
   });
+  const [timezone, setTimezone] = useState(browserTimeZone);
+  const zones = useMemo(() => timeZoneOptions(), []);
   const [countryId, setCountryId] = useState("US");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -301,7 +333,7 @@ export default function DemoRequestForm({
     };
 
   const blur = (field: FieldName) => () => {
-    const next = validate(form, country?.code)[field];
+    const next = validate(form, country?.code, timezone)[field];
     setErrors((current) => {
       const copy = { ...current };
       if (next) copy[field] = next;
@@ -311,7 +343,14 @@ export default function DemoRequestForm({
   };
 
   const reset = () => {
-    setForm({ name: "", email: "", phone: "", message: "" });
+    setForm({
+      name: "",
+      email: "",
+      phone: "",
+      preferredTime: "",
+      message: "",
+    });
+    setTimezone(browserTimeZone());
     setCountryId("US");
     setErrors({});
     setFormError(null);
@@ -320,11 +359,11 @@ export default function DemoRequestForm({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const nextErrors = validate(form, country?.code);
+    const nextErrors = validate(form, country?.code, timezone);
     setErrors(nextErrors);
-    const firstInvalid = (["name", "email", "phone"] as const).find(
-      (field) => nextErrors[field],
-    );
+    const firstInvalid = (
+      ["name", "email", "phone", "timezone", "preferredTime"] as const
+    ).find((field) => nextErrors[field]);
     if (firstInvalid) {
       document.getElementById(`${uid}-${firstInvalid}`)?.focus();
       return;
@@ -342,7 +381,7 @@ export default function DemoRequestForm({
           email: form.email.trim(),
           contactNumber: `${country.code} ${form.phone.trim()}`,
           countryCode: country.code,
-          message: form.message.trim() || "No message provided",
+          message: sessionMessage(timezone, form.preferredTime, form.message),
         }),
       });
       const result = (await response.json()) as { message?: string };
@@ -367,16 +406,35 @@ export default function DemoRequestForm({
           Requested
         </p>
         <h3 className="mt-3 text-2xl font-semibold tracking-tight text-dark">
-          We’ll be in touch
+          Schedule the session
         </h3>
         <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-dark/65">
-          Your demo request is in. We’ll reply by email to set a time.
+          Your details are saved. Use this link to pick a time for the parent
+          session.
+        </p>
+        <a
+          href={PARENT_SESSION_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="public-button public-button--orange mt-6 w-full"
+        >
+          Schedule on cal.com
+        </a>
+        <p className="mt-4 text-sm leading-relaxed">
+          <a
+            href={PARENT_SESSION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="break-all font-medium text-secondary underline"
+          >
+            {PARENT_SESSION_URL}
+          </a>
         </p>
         {allowAnother ? (
           <button
             type="button"
             onClick={reset}
-            className="mt-6 text-sm font-semibold text-secondary"
+            className="mt-4 text-sm font-semibold text-dark/55"
           >
             Send another request
           </button>
@@ -490,6 +548,71 @@ export default function DemoRequestForm({
         </p>
       </Field>
 
+      <Field id={`${uid}-timezone`} label="Timezone" error={errors.timezone}>
+        <select
+          id={`${uid}-timezone`}
+          name="timezone"
+          value={timezone}
+          onChange={(event) => {
+            setTimezone(event.target.value);
+            setFormError(null);
+            setErrors((current) => {
+              if (!current.timezone) return current;
+              const next = { ...current };
+              delete next.timezone;
+              return next;
+            });
+          }}
+          onBlur={(event) => {
+            const next = validate(
+              form,
+              country?.code,
+              event.currentTarget.value,
+            ).timezone;
+            setErrors((current) => {
+              const copy = { ...current };
+              if (next) copy.timezone = next;
+              else delete copy.timezone;
+              return copy;
+            });
+          }}
+          aria-invalid={Boolean(errors.timezone)}
+          aria-describedby={
+            errors.timezone ? `${uid}-timezone-error` : undefined
+          }
+          className={fieldClass(Boolean(errors.timezone))}
+        >
+          <option value="">Select your timezone</option>
+          {zones.map((zone) => (
+            <option key={zone} value={zone}>
+              {zone.replaceAll("_", " ")}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      <Field
+        id={`${uid}-preferredTime`}
+        label="Preferred study schedule"
+        error={errors.preferredTime}
+      >
+        <input
+          id={`${uid}-preferredTime`}
+          type="text"
+          name="preferredTime"
+          value={form.preferredTime}
+          onChange={update("preferredTime")}
+          onBlur={blur("preferredTime")}
+          placeholder="Weekday evenings, or Saturday morning"
+          maxLength={300}
+          aria-invalid={Boolean(errors.preferredTime)}
+          aria-describedby={
+            errors.preferredTime ? `${uid}-preferredTime-error` : undefined
+          }
+          className={fieldClass(Boolean(errors.preferredTime))}
+        />
+      </Field>
+
       <Field id={`${uid}-message`} label="Note" optional>
         <textarea
           id={`${uid}-message`}
@@ -513,10 +636,10 @@ export default function DemoRequestForm({
         disabled={loading}
         className="public-button public-button--orange w-full"
       >
-        {loading ? "Sending…" : "Book a free demo"}
+        {loading ? "Sending…" : "Book a Parent Session"}
       </button>
       <p className="text-center text-xs text-dark/45">
-        We’ll reply by email. No spam.
+        Then pick a time for the session. No spam.
       </p>
 
       {menuOpen && menuStyle && country

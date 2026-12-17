@@ -11,7 +11,6 @@ import { MathText } from "~/components/math-text";
 import {
   FullReport,
   ReadinessReport,
-  FlowSteps,
   ScholarshipLanding,
   TestReady,
 } from "~/components/features/scholarship-screens";
@@ -841,9 +840,7 @@ export default function DiagnosticTest({
               noValidate
             >
               <p className="sk-badge">Takes 1 minute</p>
-              <FlowSteps step="register" />
               <h2>Register for the test</h2>
-              <p className="sk-group">Student</p>
               <div className="sk-row">
                 <label className="diagnostic-label" htmlFor="student-name">
                   Full name
@@ -916,7 +913,6 @@ export default function DiagnosticTest({
                   ) : null}
                 </div>
               </div>
-              <p className="sk-group">Parent</p>
               <div className="sk-row">
                 <label className="diagnostic-label" htmlFor="student-email">
                   Parent email
