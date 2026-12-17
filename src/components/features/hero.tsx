@@ -1,3 +1,4 @@
+import { ArrowRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import HeroScores from "~/components/features/hero-scores";
 
@@ -24,18 +25,20 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
             Small live classes that build real understanding, then practice it
             the way the exam asks.
           </p>
-          <div className="me-ctas">
-            <Link
-              href={diagnosticHref}
-              className="public-button public-button--orange"
-            >
-              Take the Scholarship Test
-            </Link>
-            <Link
-              href="#courses"
-              className="public-button public-button--outline"
-            >
-              Explore courses
+          <div className="me-hero-actions">
+            <Link href={diagnosticHref} className="me-ticket">
+              <span className="me-ticket-icon" aria-hidden="true">
+                <GraduationCap strokeWidth={2} />
+              </span>
+              <span className="me-ticket-copy">
+                <strong>Score 85%+ on the Scholarship Test</strong>
+                <small>
+                  Unlock a <em>25% merit scholarship</em>
+                </small>
+              </span>
+              <span className="me-ticket-go" aria-hidden="true">
+                <ArrowRight strokeWidth={2.4} />
+              </span>
             </Link>
           </div>
           <div className="me-club">
