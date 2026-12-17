@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CourseArt } from "~/components/features/course-art";
 import { JoinWaitlistButton } from "~/components/features/waitlist-form";
@@ -186,7 +187,14 @@ const CourseDetail = ({
 
         <div className="cd-split">
           <div className="cd-teacher">
-            <div className="cd-photo">Teacher photo</div>
+            <div className="cd-photo">
+              <Image
+                src="/chirag.jpg"
+                alt="Chirag, founder and lead math teacher"
+                fill
+                sizes="150px"
+              />
+            </div>
             <div>
               <p className="sk-kick">Your teacher</p>
               <h3>Chirag</h3>

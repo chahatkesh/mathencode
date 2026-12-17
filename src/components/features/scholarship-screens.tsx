@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BookDemoButton } from "~/components/layout/book-demo-button";
 import {
   firstName,
   readinessNote,
@@ -466,9 +465,14 @@ export function ReadinessReport({
             </div>
           ) : null}
           <div className="sk-report-cta">
-            <BookDemoButton className="public-button public-button--orange">
+            <a
+              href="https://cal.com/chirag-dang-bljnqt"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="public-button public-button--orange"
+            >
               Book the free parent session
-            </BookDemoButton>
+            </a>
             <button
               type="button"
               className="public-button sk-ghost"

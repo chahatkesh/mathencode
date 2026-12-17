@@ -60,7 +60,6 @@ export function CourseBoard({
   titleId?: string;
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All courses");
-  const [expanded, setExpanded] = useState(false);
   const Title = heading;
   const visible = useMemo(
     () => filterCourses(courses, filter),
@@ -91,10 +90,7 @@ export function CourseBoard({
               role="tab"
               aria-selected={filter === item}
               className={filter === item ? "is-on" : undefined}
-              onClick={() => {
-                setFilter(item);
-                setExpanded(false);
-              }}
+              onClick={() => setFilter(item)}
             >
               {item}
             </button>
@@ -116,8 +112,8 @@ export function CourseBoard({
           <div
             className={
               featured
-                ? `me-course-grid${expanded ? "is-expanded" : ""}`
-                : `me-course-grid me-course-grid--tiles${expanded ? "is-expanded" : ""}`
+                ? "me-course-grid"
+                : "me-course-grid me-course-grid--tiles"
             }
           >
             {featured ? (
@@ -130,14 +126,6 @@ export function CourseBoard({
               <CourseTile key={course.id} course={course} index={index + 1} />
             ))}
           </div>
-          <button
-            type="button"
-            className="public-button public-button--outline me-courses-more"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((open) => !open)}
-          >
-            {expanded ? "Show less" : "Show more"}
-          </button>
         </div>
       )}
     </>

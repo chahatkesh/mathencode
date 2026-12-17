@@ -9,10 +9,10 @@ export default function Hero({ hasCommonTest }: { hasCommonTest: boolean }) {
       <div className="me-grid-bg" aria-hidden="true" />
       <div className="me-hero">
         <div className="me-hero-copy">
-          <p className="me-eyebrow">
+          <Link href="#courses" className="me-eyebrow">
             <span className="me-eyebrow-tag">Live online</span>
             AP &amp; SAT Math
-          </p>
+          </Link>
           <h1 id="hero-title">
             The complete path
             <br />

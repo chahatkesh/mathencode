@@ -55,6 +55,19 @@
   font-size: 13.5px;
   box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.08);
 }
+.public-site a.me-eyebrow {
+  width: fit-content;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    color 0.15s ease;
+}
+.public-site a.me-eyebrow:hover {
+  border-color: color-mix(in srgb, var(--orange) 45%, var(--line));
+  color: var(--ink);
+  box-shadow: 0 6px 16px -8px rgba(255, 103, 0, 0.45);
+}
 .public-site .me-eyebrow-tag {
   padding: 4px 10px;
   border-radius: 999px;
@@ -435,17 +448,8 @@
   grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.public-site .me-course-grid:not(.is-expanded) > :nth-child(n + 5) {
+.public-site .me-course-grid > :nth-child(n + 5) {
   display: none;
-}
-.public-site .me-courses-more {
-  display: none;
-  margin-top: 22px;
-}
-.public-site
-  .me-course-board:has(.me-course-grid > :nth-child(5))
-  .me-courses-more {
-  display: inline-flex;
 }
 .public-site .me-course-grid:not(:has(.me-tile)) {
   grid-template-columns: minmax(0, 720px);
@@ -1085,24 +1089,15 @@
   position: absolute;
   top: 0;
   right: 10px;
-  display: grid;
   width: min(100%, 340px);
   height: 400px;
-  place-items: center;
-  border: 2px dashed #d3c3ae;
+  overflow: hidden;
   border-radius: 32px;
-  background: repeating-linear-gradient(
-    45deg,
-    #f1e6d8 0 10px,
-    #f7efe4 10px 20px
-  );
-  color: #a8957d;
-  font-size: 14px;
-  text-align: center;
+  background: #1c1e24;
 }
-.public-site .me-founder-photo small {
-  display: block;
-  margin-top: 6px;
+.public-site .me-founder-photo img {
+  object-fit: cover;
+  object-position: center 18%;
 }
 .public-site .me-founder-card,
 .public-site .me-founder-chip {
@@ -1244,14 +1239,14 @@
   );
 }
 .public-site .me-team-photo.is-founder {
+  position: relative;
+  overflow: hidden;
   border: 3px solid var(--orange);
-  background: repeating-linear-gradient(
-    -32deg,
-    #1c1e24,
-    #1c1e24 7px,
-    #2c2f36 7px,
-    #2c2f36 14px
-  );
+  background: #1c1e24;
+}
+.public-site .me-team-photo.is-founder img {
+  object-fit: cover;
+  object-position: center 18%;
 }
 .public-site .me-team b,
 .public-site .me-team span {
@@ -1644,22 +1639,14 @@
     flex: 1;
     width: auto;
   }
-  .public-site .me-course-grid:not(.is-expanded) > :nth-child(n + 3) {
+  .public-site .me-course-grid > :nth-child(n + 3) {
     display: none;
   }
   .public-site
     .me-course-board:has(.me-feature)
-    .me-course-grid:not(.is-expanded)
+    .me-course-grid
     > :nth-child(n + 2) {
     display: none;
-  }
-  .public-site
-    .me-course-board:has(.me-course-grid > :nth-child(3))
-    .me-courses-more,
-  .public-site
-    .me-course-board:has(.me-feature):has(.me-course-grid > :nth-child(2))
-    .me-courses-more {
-    display: inline-flex;
   }
   .public-site .me-feature {
     grid-column: 1 / -1;
@@ -1708,13 +1695,8 @@
     grid-template-columns: 1fr 1fr;
     gap: 18px;
   }
-  .public-site .me-course-grid:not(.is-expanded) > :nth-child(n + 2) {
+  .public-site .me-course-grid > :nth-child(n + 2) {
     display: none;
-  }
-  .public-site
-    .me-course-board:has(.me-course-grid > :nth-child(2))
-    .me-courses-more {
-    display: inline-flex;
   }
   .public-site .me-scores {
     height: auto;

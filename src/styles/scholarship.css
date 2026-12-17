@@ -1849,15 +1849,15 @@
 }
 
 .public-site .cd-photo {
-  display: grid;
+  position: relative;
   height: 180px;
-  place-items: center;
-  border: 2px dashed #e8b8a3;
+  overflow: hidden;
   border-radius: 20px;
-  background: repeating-linear-gradient(45deg, #fbf1ea 0 8px, #f8ebe2 8px 16px);
-  color: #c49a86;
-  font-size: 12px;
-  text-align: center;
+  background: #1c1e24;
+}
+.public-site .cd-photo img {
+  object-fit: cover;
+  object-position: center 18%;
 }
 
 .public-site .cd-teacher h3 {

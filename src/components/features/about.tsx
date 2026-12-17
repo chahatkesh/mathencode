@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { outcomeStats } from "~/data/public-facts";
 import JourneyName from "~/components/features/journey-name";
@@ -276,12 +277,12 @@ export default function About({
           </div>
           <div className="me-founder">
             <div className="me-founder-photo">
-              <div>
-                <CameraMark />
-                <br />
-                Founder photo
-                <small>teaching at the board works best</small>
-              </div>
+              <Image
+                src="/chirag.jpg"
+                alt="Chirag, founder and lead math teacher at MathEncode"
+                fill
+                sizes="(max-width: 720px) 100vw, 340px"
+              />
             </div>
             <div className="me-founder-card">
               <div className="me-founder-name">Chirag</div>
@@ -335,7 +336,9 @@ export default function About({
         <div className="me-team">
           <ul>
             <li>
-              <div className="me-team-photo is-founder" aria-hidden="true" />
+              <div className="me-team-photo is-founder">
+                <Image src="/chirag.jpg" alt="" fill sizes="160px" />
+              </div>
               <b>Chirag</b>
               <span>Founder</span>
             </li>
@@ -520,22 +523,5 @@ function EncodeArt() {
         </g>
       </svg>
     </div>
-  );
-}
-
-function CameraMark() {
-  return (
-    <svg
-      width="40"
-      height="40"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      aria-hidden="true"
-    >
-      <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
-      <circle cx="12" cy="13" r="3.4" />
-    </svg>
   );
 }
