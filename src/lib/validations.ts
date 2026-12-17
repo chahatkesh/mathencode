@@ -2,9 +2,17 @@ import { z } from "zod/v4";
 import { findCountryByName } from "~/data/countries";
 import {
   MAX_INSTRUCTION_LENGTH,
+  MAX_QUESTION_BANK,
   MAX_TEST_INSTRUCTIONS,
   MAX_TEST_QUESTIONS,
 } from "~/lib/admin-form-state";
+import {
+  isDifficulty,
+  isTopic,
+  paperSize,
+  poolGap,
+  resolvePaper,
+} from "~/lib/test-paper";
 import { isCalendarDate } from "~/lib/course-format";
 
 export const loginSchema = z.object({
@@ -156,6 +164,9 @@ export const courseInputSchema = z.object({
 
 export const testQuestionInputSchema = z.object({
   id: z.string().trim().max(40).optional(),
+  code: z.string().trim().max(20).optional().default(""),
+  topic: z.string().trim().max(80).optional().default(""),
+  difficulty: z.string().trim().max(20).optional().default(""),
   prompt: z.string().trim().max(2000),
   options: z
     .array(z.string().trim().max(500))
@@ -197,7 +208,16 @@ export const testInputSchema = z.object({
       `Each student can be asked at most ${MAX_TEST_QUESTIONS} questions`,
     ),
   published: z.boolean(),
-  questions: z.array(testQuestionInputSchema).max(MAX_TEST_QUESTIONS),
+  paper: z
+    .array(
+      z.object({
+        topic: z.string().trim().min(1).max(80),
+        difficulty: z.enum(["Easy", "Medium", "Hard"]),
+        count: z.number().int().min(1).max(40),
+      }),
+    )
+    .max(40),
+  questions: z.array(testQuestionInputSchema).max(MAX_QUESTION_BANK),
 });
 
 export const testPublishSchema = z.object({
@@ -211,7 +231,11 @@ export function publishBlockReason(input: {
   title: string;
   timeLimitMinutes?: number | null;
   questionsPerAttempt?: number | null;
+  paper?: unknown;
   questions: Array<{
+    code?: string;
+    topic?: string;
+    difficulty?: string;
     prompt: string;
     options: string[];
     correctIndex: number;
@@ -235,14 +259,28 @@ export function publishBlockReason(input: {
   if (input.questions.length === 0) {
     return "Add at least one question before publishing";
   }
-  if ((input.questionsPerAttempt ?? 0) > input.questions.length) {
-    const bank = input.questions.length;
-    const noun = bank === 1 ? "question" : "questions";
-    return `Each student is set to answer ${input.questionsPerAttempt} questions, but the bank has ${bank} ${noun}`;
+  const plan = resolvePaper(input.paper);
+  const size = paperSize(plan);
+  if (size < 1 || size > MAX_TEST_QUESTIONS) {
+    return `Draw between 1 and ${MAX_TEST_QUESTIONS} questions on the paper.`;
+  }
+  if (input.questionsPerAttempt !== size) {
+    return `The paper draws ${size} questions. Save the paper format again.`;
   }
 
+  const codes = new Set<string>();
   for (const [index, question] of input.questions.entries()) {
     const label = `Question ${index + 1}`;
+    const code = question.code?.trim() ?? "";
+    if (
+      !code ||
+      !isTopic(question.topic) ||
+      !isDifficulty(question.difficulty)
+    ) {
+      return `${label} needs an ID, a topic, and a difficulty.`;
+    }
+    if (codes.has(code)) return `${label} repeats the ID ${code}.`;
+    codes.add(code);
     if (!question.prompt.trim()) return `${label} needs question text`;
     if (
       question.options.length !== 4 ||
@@ -259,7 +297,7 @@ export function publishBlockReason(input: {
     }
   }
 
-  return null;
+  return poolGap(input.questions, plan);
 }
 
 const diagnosticAttemptTokenSchema = z
@@ -273,6 +311,10 @@ const diagnosticAttemptTokenSchema = z
 const diagnosticAnswerSchema = z.object({
   questionId: z.string().trim().min(1).max(40),
   selectedIndex: z.number().int().min(0).max(3).nullable(),
+});
+
+export const diagnosticStartSchema = z.object({
+  email: z.string().trim().email("Enter a valid email").max(200),
 });
 
 export const diagnosticScoreSchema = z.object({

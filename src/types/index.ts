@@ -74,8 +74,17 @@ export interface DiagnosticTestPublic {
 }
 
 export interface DiagnosticQuestionAdmin extends DiagnosticQuestionPublic {
+  code: string;
+  topic: string;
+  difficulty: string;
   correctIndex: number;
   explanation: string;
+}
+
+export interface DiagnosticPaperSlot {
+  topic: string;
+  difficulty: "Easy" | "Medium" | "Hard";
+  count: number;
 }
 
 export interface DiagnosticTestAdmin {
@@ -85,6 +94,7 @@ export interface DiagnosticTestAdmin {
   instructions: string[];
   timeLimitMinutes: number;
   questionsPerAttempt: number;
+  paper: DiagnosticPaperSlot[];
   published: boolean;
   questions: DiagnosticQuestionAdmin[];
   createdAt: string;
@@ -140,6 +150,9 @@ export interface DiagnosticSubmissionSummary extends DiagnosticResult {
 
 export interface DiagnosticAnswerReview {
   questionId: string;
+  code: string;
+  topic: string;
+  difficulty: string;
   prompt: string;
   options: string[];
   correctIndex: number;

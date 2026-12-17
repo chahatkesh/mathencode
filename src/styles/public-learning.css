@@ -300,12 +300,18 @@
 }
 
 .public-site .diagnostic-brand .brand-wordmark {
-  width: auto;
-  height: 22px;
-  max-width: 100%;
   min-width: 0;
-  object-fit: contain;
-  object-position: left center;
+  color: var(--ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.public-site .diagnostic-brand .brand-wordmark em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--orange);
 }
 
 .public-site .diagnostic-timer {

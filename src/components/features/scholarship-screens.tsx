@@ -8,6 +8,7 @@ import {
   scholarshipTier,
   type ScholarshipOffer,
 } from "~/lib/scholarship";
+import { TOPICS } from "~/lib/test-paper";
 import type { DiagnosticResult } from "~/types";
 
 export function FlowSteps({ step }: { step: "register" | "ready" | "report" }) {
@@ -390,8 +391,8 @@ export function ReadinessReport({
             ) : null}
           </h1>
           <p className="sk-sub">
-            Your answers show what is already solid and what to work on next. A
-            copy is saved with the email you registered.
+            Your answers show what is already solid and what to work on next.
+            The detailed report is emailed to the address you registered.
           </p>
           <div className="sk-scorecard">
             <ScoreRing result={result} />
@@ -488,5 +489,65 @@ export function ReadinessReport({
         </div>
       </div>
     </div>
+  );
+}
+
+export function FullReport({ onOpen }: { onOpen: () => void }) {
+  return (
+    <section className="sk-pdf-wrap" aria-labelledby="diagnostic-report-title">
+      <h2 id="diagnostic-report-title" className="sk-pdf-title">
+        Full report
+      </h2>
+      <p className="sk-pdf-lead">
+        Topic scores and the question-by-question report are emailed to you.
+        They are not loaded on this page.
+      </p>
+      <div className="sk-pdf-split">
+        <ul
+          className="sk-topic-grid"
+          aria-label="Topics on the Scholarship Test"
+        >
+          {TOPICS.map((topic) => (
+            <li key={topic} className="sk-bar">
+              <label>
+                {topic}
+                <span className="sk-redact" aria-hidden="true" />
+              </label>
+              <i className="sk-redact-bar" aria-hidden="true">
+                <u />
+              </i>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="sk-pdf"
+          onClick={onOpen}
+          aria-label="View the full report. Tell us a question and a time that works."
+        >
+          <span className="sk-pdf-stage" aria-hidden="true">
+            <span className="sk-pdf-sheet sk-pdf-sheet--back" />
+            <span className="sk-pdf-sheet">
+              <span className="sk-pdf-mast">
+                <i />
+                <i />
+              </span>
+              {["one", "two", "three", "four"].map((block) => (
+                <span key={block} className="sk-pdf-block">
+                  <b />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              ))}
+            </span>
+          </span>
+          <span className="sk-pdf-cta">
+            <b>View the report</b>
+            <small>Tell us a question and a time that works.</small>
+          </span>
+        </button>
+      </div>
+    </section>
   );
 }

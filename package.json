@@ -18,8 +18,7 @@
     "validate": "pnpm lint && pnpm type-check && pnpm format:check",
     "prepare": "husky",
     "create-admin": "tsx scripts/create-admin.ts",
-    "update-test-instructions": "tsx scripts/update-test-instructions.ts",
-    "update-scholarship-math": "tsx scripts/update-scholarship-math.ts"
+    "update-test-instructions": "tsx scripts/update-test-instructions.ts"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "^1.1.15",

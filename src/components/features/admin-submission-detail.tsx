@@ -14,15 +14,17 @@ import { Switch } from "~/components/ui/switch";
 import { DownloadReportButton } from "~/components/features/download-submission-report";
 import { MathText } from "~/components/math-text";
 import { formatDuration } from "~/lib/duration";
+import { topicScores } from "~/lib/test-paper";
 import type { DiagnosticSubmissionDetail } from "~/types";
 
 function formatWhen(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString(undefined, {
+  return new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
-  });
+    timeZone: "Asia/Kolkata",
+  }).format(date);
 }
 
 export default function AdminSubmissionDetail({
@@ -68,6 +70,7 @@ export default function AdminSubmissionDetail({
     }
   }
 
+  const topics = topicScores(submission.questions);
   const stats = [
     ["Total questions", submission.totalQuestions],
     ["Correct", submission.correct],
@@ -158,6 +161,28 @@ export default function AdminSubmissionDetail({
           </Card>
         ))}
       </div>
+      {topics.length > 0 ? (
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Score by topic</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {topics.map((topic) => (
+              <Card key={topic.topic}>
+                <CardContent className="p-4">
+                  <p className="text-xs text-admin-muted-foreground">
+                    {topic.topic}
+                  </p>
+                  <p className="mt-2 text-2xl font-semibold tabular-nums">
+                    {topic.correct}
+                    <span className="text-base font-medium text-admin-muted-foreground">
+                      /{topic.total}
+                    </span>
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      ) : null}
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold">Answer review</h2>
@@ -189,6 +214,8 @@ export default function AdminSubmissionDetail({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs font-medium uppercase tracking-wider text-admin-muted-foreground">
                       Question {String(index + 1).padStart(2, "0")}
+                      {question.topic ? ` · ${question.topic}` : ""}
+                      {question.code ? ` · ${question.code}` : ""}
                     </span>
                     <Badge
                       variant={

@@ -1,5 +1,13 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
+import {
+  applyOptionOrder,
+  drawPaper,
+  isOptionOrder,
+  poolGap,
+  resolvePaper,
+  shuffleOptionOrder,
+} from "~/lib/test-paper";
 import mongoose from "mongoose";
 import { cache } from "react";
 import {
@@ -59,9 +67,13 @@ type TestLike = {
   instructions?: string | string[];
   timeLimitMinutes?: number;
   questionsPerAttempt?: number;
+  paper?: unknown;
   published?: boolean;
   questions: Array<{
     _id: { toString(): string };
+    code?: string;
+    topic?: string;
+    difficulty?: string;
     prompt?: string;
     options: string[];
     correctIndex: number;
@@ -143,9 +155,13 @@ function toAdminTest(test: TestLike): DiagnosticTestAdmin {
     instructions: instructionPoints(test.instructions),
     timeLimitMinutes: test.timeLimitMinutes ?? 0,
     questionsPerAttempt: storedQuestionsPerAttempt(test),
+    paper: resolvePaper(test.paper),
     published: Boolean(test.published),
     questions: test.questions.map((question) => ({
       id: question._id.toString(),
+      code: question.code ?? "",
+      topic: question.topic ?? "",
+      difficulty: question.difficulty ?? "",
       prompt: question.prompt ?? "",
       options: [...question.options],
       correctIndex: question.correctIndex,
@@ -196,6 +212,9 @@ function toReport(submission: {
   };
   questions?: Array<{
     questionId: string;
+    code?: string;
+    topic?: string;
+    difficulty?: string;
     prompt: string;
     options: string[];
     correctIndex: number;
@@ -208,6 +227,9 @@ function toReport(submission: {
     ...toResult(submission),
     questions: (submission.questions ?? []).map((question) => ({
       questionId: question.questionId,
+      code: question.code ?? "",
+      topic: question.topic ?? "",
+      difficulty: question.difficulty ?? "",
       prompt: question.prompt,
       options: [...question.options],
       correctIndex: question.correctIndex,
@@ -341,6 +363,9 @@ export async function saveAdminTest(courseParam: string, input: TestInput) {
 
   const questions = input.questions.map((question) => ({
     _id: questionObjectId(question.id),
+    code: question.code,
+    topic: question.topic,
+    difficulty: question.difficulty,
     prompt: question.prompt,
     options: question.options,
     correctIndex: question.correctIndex,
@@ -360,6 +385,7 @@ export async function saveAdminTest(courseParam: string, input: TestInput) {
         instructions: input.instructions,
         timeLimitMinutes: input.timeLimitMinutes,
         questionsPerAttempt: input.questionsPerAttempt,
+        paper: input.paper,
         published: input.published,
         questions,
       },
@@ -400,7 +426,11 @@ export async function setTestPublished(
       title: test.title,
       timeLimitMinutes: test.timeLimitMinutes,
       questionsPerAttempt: storedQuestionsPerAttempt(test),
+      paper: test.paper,
       questions: test.questions.map((question) => ({
+        code: question.code ?? "",
+        topic: question.topic ?? "",
+        difficulty: question.difficulty ?? "",
         prompt: question.prompt ?? "",
         options: question.options,
         correctIndex: question.correctIndex,
@@ -462,7 +492,7 @@ export async function listIndexableDiagnostics(): Promise<
       published: true,
     })
       .select(
-        "scope published timeLimitMinutes questionsPerAttempt questions.prompt questions.options questions.correctIndex updatedAt",
+        "scope published timeLimitMinutes questionsPerAttempt paper.topic paper.difficulty paper.count questions.code questions.topic questions.difficulty questions.prompt questions.options questions.correctIndex updatedAt",
       )
       .lean<TestLike | null>();
     if (!test || !isReadyTest(test)) return [];
@@ -486,7 +516,7 @@ export async function hasPublishedCommonTest() {
       published: true,
     })
       .select(
-        "published timeLimitMinutes questionsPerAttempt questions.prompt questions.options questions.correctIndex",
+        "published timeLimitMinutes questionsPerAttempt paper.topic paper.difficulty paper.count questions.code questions.topic questions.difficulty questions.prompt questions.options questions.correctIndex",
       )
       .lean<TestLike | null>();
     return Boolean(test && isReadyTest(test));
@@ -496,26 +526,72 @@ export async function hasPublishedCommonTest() {
   }
 }
 
-export async function startDiagnosticAttempt(param: string) {
+const ALREADY_TAKEN = "This email has already taken the Scholarship Test.";
+
+function duplicateKey(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+}
+
+export async function startDiagnosticAttempt(param: string, email: string) {
   await ensureDb("diagnostic-attempt");
   if (!isCommonTestParam(param)) return null;
+  const normalized = email.trim().toLowerCase();
   const test = await DiagnosticTest.findOne({
     scope: "common",
     published: true,
   }).lean<TestLike>();
-  if (!test || !isReadyTest(test)) return null;
-  return createAttempt(test);
-}
+  if (
+    !test ||
+    !isReadyTest(test) ||
+    poolGap(test.questions, resolvePaper(test.paper))
+  )
+    return null;
 
-function shuffleQuestions(questions: TestLike["questions"]) {
-  const next = [...questions];
-  for (let index = next.length - 1; index > 0; index -= 1) {
-    const swap = randomInt(index + 1);
-    const current = next[index];
-    next[index] = next[swap];
-    next[swap] = current;
+  const priorSubmission = await DiagnosticSubmission.findOne({
+    scope: "common",
+    email: normalized,
+  })
+    .select("questions.topic")
+    .lean<{ questions?: Array<{ topic?: string }> } | null>();
+  if (priorSubmission?.questions?.some((question) => question.topic?.trim())) {
+    throw new RequestError(ALREADY_TAKEN, 409);
   }
-  return next;
+
+  const open = await DiagnosticAttempt.findOne({
+    scope: "common",
+    email: normalized,
+  });
+  if (open?.scoredAt || open?.consumed) {
+    throw new RequestError(ALREADY_TAKEN, 409);
+  }
+  if (open) {
+    const resumed = resumeAttempt(test, open);
+    if (resumed) return resumed;
+    await DiagnosticAttempt.deleteOne({ _id: open._id });
+  }
+
+  try {
+    return await createAttempt(test, normalized);
+  } catch (error) {
+    if (!duplicateKey(error)) throw error;
+    const winner = await DiagnosticAttempt.findOne({
+      scope: "common",
+      email: normalized,
+    });
+    if (winner?.scoredAt || winner?.consumed) {
+      throw new RequestError(ALREADY_TAKEN, 409);
+    }
+    if (winner) {
+      const resumed = resumeAttempt(test, winner);
+      if (resumed) return resumed;
+    }
+    throw new RequestError(ALREADY_TAKEN, 409);
+  }
 }
 
 function questionsInOrder(test: TestLike, order: string[]) {
@@ -528,46 +604,149 @@ function questionsInOrder(test: TestLike, order: string[]) {
   });
 }
 
-async function createAttempt(test: TestLike) {
+function readOrders(attempt: {
+  questionIds: string[];
+  optionOrders?: unknown;
+}) {
+  if (attempt.optionOrders == null) {
+    return attempt.questionIds.map(
+      () => [0, 1, 2, 3] as [number, number, number, number],
+    );
+  }
+  if (
+    !Array.isArray(attempt.optionOrders) ||
+    attempt.optionOrders.length !== attempt.questionIds.length
+  ) {
+    return null;
+  }
+  const orders = attempt.optionOrders.map((order) =>
+    Array.isArray(order) ? order.map((item) => Number(item)) : [],
+  );
+  if (!orders.every((order) => isOptionOrder(order))) return null;
+  return orders;
+}
+
+function presentedQuestions(
+  test: TestLike,
+  ids: string[],
+  orders: readonly (readonly number[])[],
+) {
+  const source = questionsInOrder(test, ids);
+  if (source.length !== ids.length || orders.length !== ids.length) return null;
+  return source.map((question, index) => {
+    const order = orders[index] ?? [];
+    const shown = applyOptionOrder(
+      question.options,
+      order,
+      question.correctIndex,
+    );
+    return {
+      id: String(question._id),
+      code: question.code ?? "",
+      topic: question.topic ?? "",
+      difficulty: question.difficulty ?? "",
+      prompt: question.prompt ?? "",
+      options: shown.options,
+      correctIndex: shown.correctIndex,
+      explanation: question.explanation ?? "",
+    };
+  });
+}
+
+function attemptPayload(
+  test: TestLike,
+  attempt: {
+    token: string;
+    startedAt: Date;
+    expiresAt: Date;
+    questionIds: string[];
+    optionOrders?: unknown;
+  },
+) {
+  const orders = readOrders(attempt);
+  if (!orders) return null;
+  const presented = presentedQuestions(test, attempt.questionIds, orders);
+  if (!presented || presented.length !== servedQuestionCount(test)) return null;
+  return {
+    attemptToken: attempt.token,
+    startedAt: new Date(attempt.startedAt).toISOString(),
+    expiresAt: new Date(attempt.expiresAt).toISOString(),
+    test: toPublicTest(test, {
+      questions: presented.map((question) => ({
+        _id: { toString: () => question.id },
+        prompt: question.prompt,
+        options: question.options,
+        correctIndex: question.correctIndex,
+      })),
+      questionCount: presented.length,
+    }),
+  };
+}
+
+function resumeAttempt(
+  test: TestLike,
+  attempt: {
+    token: string;
+    startedAt: Date;
+    expiresAt: Date;
+    questionIds: string[];
+    optionOrders?: unknown;
+  },
+) {
+  if (attempt.expiresAt.getTime() <= Date.now()) return null;
+  return attemptPayload(test, attempt);
+}
+
+async function createAttempt(test: TestLike, email: string) {
+  const plan = resolvePaper(test.paper);
+  const drawn = drawPaper(
+    test.questions,
+    (exclusive) => randomInt(exclusive),
+    plan,
+  );
+  if (drawn.length !== servedQuestionCount(test)) return null;
+  const optionOrders = drawn.map(() =>
+    shuffleOptionOrder((exclusive) => randomInt(exclusive)),
+  );
+  const questionIds = drawn.map((question) => question._id.toString());
   const startedAt = new Date();
   const expiresAt = new Date(Date.now() + ATTEMPT_TTL_MS);
-  const questions = shuffleQuestions(test.questions).slice(
-    0,
-    servedQuestionCount(test),
-  );
-  const questionIds = questions.map((question) => question._id.toString());
   const attempt = await DiagnosticAttempt.create({
     token: randomBytes(32).toString("hex"),
     scope: "common",
+    email,
     test: new mongoose.Types.ObjectId(String(test._id)),
     questionIds,
+    optionOrders,
     startedAt,
     consumed: false,
     expiresAt,
   });
 
-  return {
-    attemptToken: attempt.token,
-    startedAt: startedAt.toISOString(),
-    expiresAt: expiresAt.toISOString(),
-    test: toPublicTest(test, {
-      questions,
-      questionCount: questions.length,
-    }),
-  };
+  return attemptPayload(test, {
+    token: attempt.token,
+    startedAt,
+    expiresAt,
+    questionIds,
+    optionOrders,
+  });
 }
 
 function evalQuestions(
   test: TestLike,
-  order: string[],
+  attempt: { questionIds: string[]; optionOrders?: unknown },
 ): Parameters<typeof evaluateDiagnostic>[0] {
-  return questionsInOrder(test, order).map((question) => ({
-    id: String(question._id),
-    prompt: question.prompt ?? "",
-    options: question.options,
-    correctIndex: question.correctIndex,
-    explanation: question.explanation ?? "",
-  }));
+  const orders = readOrders(attempt);
+  const presented = orders
+    ? presentedQuestions(test, attempt.questionIds, orders)
+    : null;
+  if (!presented) {
+    throw new RequestError(
+      "This test was updated. Refresh the page and start again.",
+      409,
+    );
+  }
+  return presented;
 }
 
 function assertCurrentQuestions(
@@ -714,7 +893,7 @@ export async function scoreDiagnostic(param: string, body: unknown) {
       );
     }
     const preview = evaluateDiagnostic(
-      evalQuestions(loaded.test, loaded.attempt.questionIds),
+      evalQuestions(loaded.test, loaded.attempt),
       parsed.data.answers,
     );
     if (!preview.ok) throw new RequestError(preview.message, 409);
@@ -724,7 +903,7 @@ export async function scoreDiagnostic(param: string, body: unknown) {
   }
 
   const evaluation = evaluateDiagnostic(
-    evalQuestions(loaded.test, loaded.attempt.questionIds),
+    evalQuestions(loaded.test, loaded.attempt),
     answers,
   );
   if (!evaluation.ok) throw new RequestError(evaluation.message, 409);
@@ -737,7 +916,7 @@ async function createSubmission(
   answers: EvalAnswer[],
 ) {
   const evaluation = evaluateDiagnostic(
-    evalQuestions(loaded.test, loaded.attempt.questionIds),
+    evalQuestions(loaded.test, loaded.attempt),
     answers,
   );
   if (!evaluation.ok) throw new RequestError(evaluation.message, 409);
@@ -771,7 +950,7 @@ async function createSubmission(
       seen: false,
     });
     await markConsumed(loaded.attempt);
-    return toReport(submission);
+    return toResult(submission);
   } catch (error) {
     const duplicate =
       typeof error === "object" &&
@@ -783,7 +962,7 @@ async function createSubmission(
     const saved = await savedSubmission(loaded.attempt._id);
     if (!saved) throw error;
     await markConsumed(loaded.attempt);
-    return toReport(saved);
+    return toResult(saved);
   }
 }
 
@@ -804,7 +983,7 @@ export async function submitDiagnostic(param: string, body: unknown) {
   const existing = await savedSubmission(loaded.attempt._id);
   if (existing) {
     await markConsumed(loaded.attempt);
-    return toReport(existing);
+    return toResult(existing);
   }
 
   assertCurrentQuestions(loaded.attempt, loaded.test);

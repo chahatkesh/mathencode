@@ -9,6 +9,7 @@ import "~/styles/scholarship.css";
 import { BookDemoButton } from "~/components/layout/book-demo-button";
 import { MathText } from "~/components/math-text";
 import {
+  FullReport,
   ReadinessReport,
   FlowSteps,
   ScholarshipLanding,
@@ -25,9 +26,7 @@ import {
 } from "~/lib/time-zones";
 import { normalizePhoneInput } from "~/lib/phone-input";
 import type {
-  DiagnosticAnswerReview,
   DiagnosticQuestionPublic,
-  DiagnosticReport,
   DiagnosticResult,
   DiagnosticTestPublic,
 } from "~/types";
@@ -99,6 +98,7 @@ function readSavedScore(key: string) {
     const parsed = JSON.parse(raw) as {
       attemptToken?: unknown;
       result?: unknown;
+      questions?: unknown;
     };
     if (
       !parsed ||
@@ -108,7 +108,19 @@ function readSavedScore(key: string) {
     ) {
       return null;
     }
-    return { attemptToken: parsed.attemptToken, result: parsed.result };
+    if (parsed.questions != null) {
+      sessionStorage.setItem(
+        scoreStorageKey(key),
+        JSON.stringify({
+          attemptToken: parsed.attemptToken,
+          result: parsed.result,
+        }),
+      );
+    }
+    return {
+      attemptToken: parsed.attemptToken,
+      result: parsed.result,
+    };
   } catch {
     return null;
   }
@@ -240,39 +252,6 @@ const QUERY_TIMEZONES = [
   { id: "America/Los_Angeles", label: "PST", name: "Pacific" },
 ] as const;
 
-function ReportPreview({ onOpen }: { onOpen: () => void }) {
-  return (
-    <section className="sk-pdf-wrap" aria-labelledby="diagnostic-report-title">
-      <h2 id="diagnostic-report-title" className="sk-pdf-title">
-        Full report
-      </h2>
-      <button type="button" className="sk-pdf" onClick={onOpen}>
-        <span className="sk-pdf-stage" aria-hidden="true">
-          <span className="sk-pdf-sheet sk-pdf-sheet--back" />
-          <span className="sk-pdf-sheet">
-            <span className="sk-pdf-mast">
-              <i />
-              <i />
-            </span>
-            {["one", "two", "three", "four"].map((block) => (
-              <span key={block} className="sk-pdf-block">
-                <b />
-                <i />
-                <i />
-                <i />
-              </span>
-            ))}
-          </span>
-        </span>
-        <span className="sk-pdf-cta">
-          <b>View the report</b>
-          <small>Tell us a question and a time that works.</small>
-        </span>
-      </button>
-    </section>
-  );
-}
-
 export default function DiagnosticTest({
   context,
   test: initialTest,
@@ -307,7 +286,7 @@ export default function DiagnosticTest({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
   const [result, setResult] = useState<DiagnosticResult | null>(null);
-  const [report, setReport] = useState<DiagnosticAnswerReview[] | null>(null);
+  const [contactSaved, setContactSaved] = useState(false);
   const [studentName, setStudentName] = useState("");
   const [studentEmail, setStudentEmail] = useState("");
   const [countryName, setCountryName] = useState("");
@@ -332,6 +311,7 @@ export default function DiagnosticTest({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAttemptToken(saved.attemptToken);
     setResult(saved.result);
+    setContactSaved(true);
     setPhase("result");
   }, [context.storageKey]);
 
@@ -476,7 +456,11 @@ export default function DiagnosticTest({
     setStarting(true);
     setError("");
     try {
-      const response = await fetch(context.attemptPath, { method: "POST" });
+      const response = await fetch(context.attemptPath, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: studentEmail }),
+      });
       const body = (await response.json()) as {
         success?: boolean;
         message?: string;
@@ -593,7 +577,6 @@ export default function DiagnosticTest({
         JSON.stringify({ attemptToken, result: body.data }),
       );
       setResult(body.data);
-      setReport(null);
       setPaused(false);
       setPhase("result");
       await leaveFullscreen();
@@ -609,7 +592,7 @@ export default function DiagnosticTest({
   }
 
   async function persistContact() {
-    if (!attemptToken || report) return;
+    if (!attemptToken || contactSaved) return;
     const contactError = studentContactError({
       studentName,
       email: studentEmail,
@@ -638,19 +621,26 @@ export default function DiagnosticTest({
       const body = (await response.json()) as {
         success?: boolean;
         message?: string;
-        data?: DiagnosticReport;
+        data?: DiagnosticResult;
       };
       if (
         !response.ok ||
         !body.success ||
         !body.data ||
-        !Array.isArray(body.data.questions)
+        !isSavedResult(body.data)
       ) {
         setFormError(body.message || "Could not save your details.");
         return;
       }
       setResult(body.data);
-      setReport(body.data.questions);
+      setContactSaved(true);
+      sessionStorage.setItem(
+        scoreStorageKey(context.storageKey),
+        JSON.stringify({
+          attemptToken,
+          result: body.data,
+        }),
+      );
     } catch (unlockError) {
       console.error("Error opening diagnostic report:", unlockError);
       setFormError("Could not save your details. Try again.");
@@ -760,14 +750,9 @@ export default function DiagnosticTest({
                 unoptimized
                 className="brand-mark"
               />
-              <Image
-                src="/wordmark.svg"
-                alt="MathEncode"
-                width={191}
-                height={22}
-                unoptimized
-                className="brand-wordmark"
-              />
+              <span className="brand-wordmark">
+                Math<em>Encode</em>
+              </span>
             </div>
             {remainingSeconds !== null ? (
               <div
@@ -1121,7 +1106,7 @@ export default function DiagnosticTest({
               offer={offer}
               onReserve={openQuery}
             />
-            <ReportPreview onOpen={openQuery} />
+            <FullReport onOpen={openQuery} />
             {queryOpen ? (
               <div
                 className="demo-overlay fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-6"

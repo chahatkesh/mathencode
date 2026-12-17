@@ -19,7 +19,7 @@ export default function Home({
 }) {
   return (
     <div>
-      <Hero hasCommonTest={hasCommonTest} />
+      <Hero />
       <Courses
         courses={courses}
         unavailable={coursesUnavailable}

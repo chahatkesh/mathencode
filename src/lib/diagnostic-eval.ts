@@ -1,7 +1,17 @@
 import type { DiagnosticAnswerReview } from "~/types";
+import {
+  isDifficulty,
+  isTopic,
+  paperSize,
+  poolGap,
+  resolvePaper,
+} from "~/lib/test-paper";
 
 export interface EvalQuestion {
   id: string;
+  code?: string;
+  topic?: string;
+  difficulty?: string;
   prompt: string;
   options: string[];
   correctIndex: number;
@@ -31,52 +41,55 @@ export function isCompleteQuestion(question: {
   );
 }
 
-/** How many questions one attempt should draw. Missing means the whole bank. */
-export function servedQuestionCount(test: {
-  questionsPerAttempt?: number | null;
-  questions?: readonly unknown[] | null;
+/** How many questions the saved paper format draws. */
+export function servedQuestionCount(test?: { paper?: unknown }) {
+  return paperSize(resolvePaper(test?.paper));
+}
+
+function isTaggedQuestion(question: {
+  code?: string;
+  topic?: string;
+  difficulty?: string;
 }) {
-  const bank = test.questions?.length ?? 0;
-  const requested = test.questionsPerAttempt;
-  if (
-    typeof requested !== "number" ||
-    !Number.isInteger(requested) ||
-    requested < 1
-  ) {
-    return bank;
-  }
-  return Math.min(requested, bank);
+  return (
+    Boolean(question.code?.trim()) &&
+    isTopic(question.topic) &&
+    isDifficulty(question.difficulty)
+  );
 }
 
 export function isReadyTest(test: {
   published?: boolean;
   timeLimitMinutes?: number | null;
   questionsPerAttempt?: number | null;
+  paper?: unknown;
   questions?: Array<{
+    code?: string;
+    topic?: string;
+    difficulty?: string;
     prompt?: string;
     options?: string[];
     correctIndex?: number;
   }>;
 }) {
   const minutes = test.timeLimitMinutes;
-  const bank = test.questions?.length ?? 0;
+  const questions = test.questions ?? [];
   const requested = test.questionsPerAttempt;
-  const limitOk =
-    requested == null ||
-    (typeof requested === "number" &&
-      Number.isInteger(requested) &&
-      requested >= 1 &&
-      requested <= bank);
+  const plan = resolvePaper(test.paper);
+  const size = paperSize(plan);
   return Boolean(
     test.published &&
     typeof minutes === "number" &&
     Number.isInteger(minutes) &&
     minutes >= 1 &&
     minutes <= 180 &&
-    bank > 0 &&
-    limitOk &&
-    test.questions &&
-    test.questions.every((question) => isCompleteQuestion(question)),
+    size >= 1 &&
+    requested === size &&
+    questions.length >= size &&
+    questions.every(
+      (question) => isCompleteQuestion(question) && isTaggedQuestion(question),
+    ) &&
+    poolGap(questions, plan) === null,
   );
 }
 
@@ -143,6 +156,9 @@ export function evaluateDiagnostic(
 
     return {
       questionId: question.id,
+      code: question.code?.trim() ?? "",
+      topic: question.topic?.trim() ?? "",
+      difficulty: question.difficulty?.trim() ?? "",
       prompt: question.prompt,
       options: [...question.options],
       correctIndex: question.correctIndex,

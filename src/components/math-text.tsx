@@ -1,10 +1,10 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { splitMath } from "~/lib/math-markup";
+import { normalizeScriptMath, splitMath } from "~/lib/math-markup";
 import "~/styles/math.css";
 
 function renderMath(value: string, display: boolean) {
-  return katex.renderToString(value, {
+  return katex.renderToString(normalizeScriptMath(value), {
     throwOnError: false,
     displayMode: display,
     output: "htmlAndMathml",

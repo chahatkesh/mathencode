@@ -7,6 +7,7 @@ import {
 
 export const MAX_COURSE_TOPICS = 40;
 export const MAX_TEST_QUESTIONS = 80;
+export const MAX_QUESTION_BANK = 200;
 export const MAX_TEST_INSTRUCTIONS = 12;
 export const MAX_INSTRUCTION_LENGTH = 280;
 
@@ -27,10 +28,19 @@ export function storedCourseCategory(
 }
 
 export type TestQuestionDraft = {
+  code?: string;
+  topic?: string;
+  difficulty?: string;
   prompt: string;
   options: readonly string[];
   correctIndex: number;
   explanation: string;
+};
+
+export type TestPaperDraft = {
+  topic: string;
+  difficulty: string;
+  count: number;
 };
 
 export type TestDraft = {
@@ -38,6 +48,7 @@ export type TestDraft = {
   instructions: readonly string[];
   timeLimitMinutes: string;
   questionsPerAttempt: string;
+  paper?: readonly TestPaperDraft[];
   published: boolean;
   questions: readonly TestQuestionDraft[];
 };
@@ -110,8 +121,24 @@ export function testSnapshot(draft: TestDraft) {
       .filter(Boolean),
     timeLimitMinutes: normalizeWholeNumber(draft.timeLimitMinutes),
     questionsPerAttempt: normalizeWholeNumber(draft.questionsPerAttempt),
+    paper: [...(draft.paper ?? [])]
+      .map((slot) => ({
+        topic: slot.topic.trim(),
+        difficulty: slot.difficulty.trim(),
+        count: slot.count,
+      }))
+      .filter((slot) => slot.topic && slot.count > 0)
+      .sort(
+        (left, right) =>
+          left.topic.localeCompare(right.topic) ||
+          left.difficulty.localeCompare(right.difficulty) ||
+          left.count - right.count,
+      ),
     published: draft.published,
     questions: draft.questions.map((question) => ({
+      code: question.code?.trim() ?? "",
+      topic: question.topic?.trim() ?? "",
+      difficulty: question.difficulty?.trim() ?? "",
       prompt: question.prompt.trim(),
       options: question.options.map((option) => option.trim()),
       correctIndex: question.correctIndex,

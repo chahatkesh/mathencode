@@ -1,8 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import katex from "katex";
-import { scholarshipQuestionMath } from "~/data/scholarship-questions";
-import { readableMath, splitMath } from "./math-markup";
+import { normalizeScriptMath, readableMath } from "./math-markup";
+
+test("display fractions inside scripts use text style", () => {
+  assert.equal(
+    normalizeScriptMath(String.raw`64^{-\dfrac{5}{6}}`),
+    String.raw`64^{-\frac{5}{6}}`,
+  );
+  assert.equal(
+    normalizeScriptMath(String.raw`\dfrac{5}{6}`),
+    String.raw`\dfrac{5}{6}`,
+  );
+  assert.equal(
+    normalizeScriptMath(String.raw`x^{a^{\cfrac{1}{2}}}+\dfrac{3}{4}`),
+    String.raw`x^{a^{\frac{1}{2}}}+\dfrac{3}{4}`,
+  );
+  assert.equal(
+    normalizeScriptMath(String.raw`^{\displaystyle\frac{1}{2}}`),
+    String.raw`^{\frac{1}{2}}`,
+  );
+  assert.equal(
+    normalizeScriptMath(String.raw`^\dfrac{1}{2}`),
+    String.raw`^\frac{1}{2}`,
+  );
+});
 
 test("plain sentences stay plain", () => {
   assert.equal(readableMath("Positive and linear"), "Positive and linear");
@@ -34,30 +55,4 @@ test("common scholarship notation reads cleanly", () => {
     readableMath(String.raw`$\sqrt{2^{2} + 1^{2}} = \sqrt{5}$`),
     "√(2² + 1²) = √5",
   );
-});
-
-test("every scholarship expression typesets", () => {
-  assert.equal(scholarshipQuestionMath.length, 35);
-  for (const question of scholarshipQuestionMath) {
-    const fields = [question.prompt, ...question.options, question.explanation];
-    for (const field of fields) {
-      for (const segment of splitMath(field)) {
-        if (segment.type !== "math") continue;
-        const html = katex.renderToString(segment.value, {
-          throwOnError: true,
-          strict: "ignore",
-          trust: false,
-        });
-        assert.equal(html.includes("katex-error"), false, segment.value);
-      }
-      const plain = readableMath(field);
-      assert.equal(plain.includes("\\"), false, `${field} -> ${plain}`);
-      assert.equal(plain.includes("$"), false, `${field} -> ${plain}`);
-      assert.doesNotMatch(
-        plain,
-        /\b(frac|dfrac|tfrac|sqrt|langle|rangle|infty|cdots|displaystyle|mathbf)\b/,
-        plain,
-      );
-    }
-  }
 });

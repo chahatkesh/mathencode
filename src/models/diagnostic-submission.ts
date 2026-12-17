@@ -22,6 +22,9 @@ const resultSchema = new mongoose.Schema(
 const snapshotSchema = new mongoose.Schema(
   {
     questionId: { type: String, required: true },
+    code: { type: String, default: "" },
+    topic: { type: String, default: "" },
+    difficulty: { type: String, default: "" },
     prompt: { type: String, required: true },
     options: { type: [String], required: true },
     correctIndex: { type: Number, required: true },

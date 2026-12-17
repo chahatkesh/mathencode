@@ -2,6 +2,13 @@ import mongoose, { type InferSchemaType } from "mongoose";
 
 const questionSchema = new mongoose.Schema(
   {
+    code: { type: String, default: "", trim: true, maxlength: 20 },
+    topic: { type: String, default: "", trim: true, maxlength: 80 },
+    difficulty: {
+      type: String,
+      enum: ["", "Easy", "Medium", "Hard"],
+      default: "",
+    },
     prompt: { type: String, default: "", maxlength: 2000 },
     options: {
       type: [String],
@@ -29,6 +36,23 @@ const diagnosticTestSchema = new mongoose.Schema(
     instructions: { type: [String], default: [] },
     timeLimitMinutes: { type: Number, min: 1, max: 180 },
     questionsPerAttempt: { type: Number, min: 1, max: 80 },
+    paper: {
+      type: [
+        new mongoose.Schema(
+          {
+            topic: { type: String, required: true, trim: true, maxlength: 80 },
+            difficulty: {
+              type: String,
+              enum: ["Easy", "Medium", "Hard"],
+              required: true,
+            },
+            count: { type: Number, required: true, min: 1, max: 40 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: undefined,
+    },
     published: { type: Boolean, default: false, index: true },
     questions: { type: [questionSchema], default: [] },
   },

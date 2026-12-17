@@ -49,6 +49,7 @@ const SYMBOLS: Record<string, string> = {
   rightarrow: "→",
   langle: "<",
   rangle: ">",
+  theta: "θ",
   sin: "sin",
   cos: "cos",
   tan: "tan",
@@ -61,6 +62,100 @@ const SYMBOLS: Record<string, string> = {
   "%": "%",
   "|": "|",
 };
+
+const SCRIPT_FRACTION: Record<string, string> = {
+  dfrac: "frac",
+  cfrac: "frac",
+  displaystyle: "",
+};
+
+/**
+ * Use text-style fractions inside superscripts and subscripts.
+ * A display fraction there is full size, so its denominator falls onto the baseline.
+ */
+export function normalizeScriptMath(source: string) {
+  let index = 0;
+  let out = "";
+  const stack: Array<"script" | "group"> = [];
+
+  function inScript() {
+    return stack.includes("script");
+  }
+
+  function readCommand() {
+    const start = index;
+    index += 1;
+    if (index >= source.length) return source.slice(start);
+    if (/[a-zA-Z]/.test(source[index])) {
+      while (index < source.length && /[a-zA-Z]/.test(source[index])) {
+        index += 1;
+      }
+      return source.slice(start, index);
+    }
+    index += 1;
+    return source.slice(start, index);
+  }
+
+  while (index < source.length) {
+    const char = source[index];
+
+    if (
+      (char === "^" || char === "_") &&
+      source[index + 1] === "\\" &&
+      !inScript()
+    ) {
+      out += char;
+      index += 1;
+      const command = readCommand();
+      const name = command.slice(1);
+      if (name in SCRIPT_FRACTION) {
+        const replacement = SCRIPT_FRACTION[name];
+        if (replacement) out += `\\${replacement}`;
+      } else {
+        out += command;
+      }
+      continue;
+    }
+
+    if ((char === "^" || char === "_") && source[index + 1] === "{") {
+      out += char + "{";
+      stack.push("script");
+      index += 2;
+      continue;
+    }
+
+    if (char === "\\") {
+      const command = readCommand();
+      const name = command.slice(1);
+      if (inScript() && name in SCRIPT_FRACTION) {
+        const replacement = SCRIPT_FRACTION[name];
+        if (replacement) out += `\\${replacement}`;
+        continue;
+      }
+      out += command;
+      continue;
+    }
+
+    if (char === "{") {
+      stack.push("group");
+      out += char;
+      index += 1;
+      continue;
+    }
+
+    if (char === "}") {
+      stack.pop();
+      out += char;
+      index += 1;
+      continue;
+    }
+
+    out += char;
+    index += 1;
+  }
+
+  return out;
+}
 
 /** Split prose that wraps mathematics in `$...$` or `$$...$$`. */
 export function splitMath(source: string): MathSegment[] {

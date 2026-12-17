@@ -109,14 +109,9 @@ const Footer = async () => {
                   unoptimized
                   className="brand-mark"
                 />
-                <Image
-                  src="/wordmark-white.svg"
-                  alt=""
-                  width={243}
-                  height={28}
-                  unoptimized
-                  className="brand-wordmark"
-                />
+                <span className="brand-wordmark">
+                  Math<em>Encode</em>
+                </span>
               </Link>
               <p>
                 Live classes for AP Precalculus, Calculus AB, and Calculus BC.
@@ -176,13 +171,7 @@ const Footer = async () => {
             </div>
           </div>
           <p className="footer-wordmark" aria-hidden="true">
-            <Image
-              src="/wordmark-white.svg"
-              alt=""
-              width={525}
-              height={61}
-              unoptimized
-            />
+            Math<em>Encode</em>
           </p>
           <div className="footer-bottom">
             <p>© {new Date().getFullYear()} MathEncode</p>

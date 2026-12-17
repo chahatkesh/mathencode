@@ -4,6 +4,7 @@ import PDFDocument from "pdfkit";
 import { formatDuration } from "~/lib/duration";
 import { readableMath } from "~/lib/math-markup";
 import { scholarshipTier } from "~/lib/scholarship";
+import { DIFFICULTIES, topicScores, type Difficulty } from "~/lib/test-paper";
 import type {
   DiagnosticAnswerReview,
   DiagnosticSubmissionDetail,
@@ -26,6 +27,57 @@ const PAGE = {
 } as const;
 
 type ReportDocument = InstanceType<typeof PDFDocument>;
+
+type TopicDetail = {
+  topic: string;
+  correct: number;
+  total: number;
+  percentage: number;
+  difficulties: Array<{
+    difficulty: Difficulty;
+    correct: number;
+    total: number;
+  }>;
+};
+
+function difficultyScores(
+  questions: readonly { difficulty?: string; isCorrect: boolean }[],
+) {
+  return DIFFICULTIES.flatMap((difficulty) => {
+    const group = questions.filter(
+      (question) => question.difficulty === difficulty,
+    );
+    if (group.length === 0) return [];
+    return [
+      {
+        difficulty,
+        correct: group.filter((question) => question.isCorrect).length,
+        total: group.length,
+      },
+    ];
+  });
+}
+
+function topicDetails(
+  questions: readonly {
+    topic?: string;
+    difficulty?: string;
+    isCorrect: boolean;
+  }[],
+): TopicDetail[] {
+  return topicScores(questions).map((score) => {
+    const group = questions.filter(
+      (question) => question.topic === score.topic,
+    );
+    return {
+      ...score,
+      percentage: score.total
+        ? Math.round((score.correct / score.total) * 100)
+        : 0,
+      difficulties: difficultyScores(group),
+    };
+  });
+}
 
 function fontFile(name: string) {
   return path.join(process.cwd(), "src/assets/og", name);
@@ -162,8 +214,18 @@ function writeQuestion(
   const status = answerStatus(question);
   const y = doc.y;
   const width = contentWidth(doc);
+  const topicLine = [question.topic, question.difficulty, question.code]
+    .filter((part) => part.trim())
+    .join(" · ");
   doc.font("FiraBold").fontSize(11).fillColor(INK);
-  doc.text(`Question ${index + 1}`, PAGE.left, y, { width: width * 0.62 });
+  doc.text(
+    topicLine
+      ? `Question ${index + 1}  ·  ${topicLine}`
+      : `Question ${index + 1}`,
+    PAGE.left,
+    y,
+    { width: width * 0.62 },
+  );
   const titleBottom = doc.y;
   doc.font("FiraBold").fontSize(8).fillColor(status.color);
   doc.text(status.label.toUpperCase(), PAGE.left, y + 2, {
@@ -277,6 +339,236 @@ function writeResult(
   });
   doc.x = PAGE.left;
   doc.y = y + boxHeight + 16;
+}
+
+function scoreColor(percentage: number) {
+  if (percentage >= 75) return CORRECT;
+  if (percentage >= 50) return ACCENT;
+  return INCORRECT;
+}
+
+function readinessLabel(percentage: number) {
+  if (percentage >= 85) return "Solid";
+  if (percentage >= 60) return "Developing";
+  return "Needs work";
+}
+
+function writeBar(
+  doc: ReportDocument,
+  x: number,
+  y: number,
+  width: number,
+  fraction: number,
+  color: string,
+) {
+  const fill = Math.max(0, Math.min(width, width * fraction));
+  doc.save();
+  doc.roundedRect(x, y, width, 7, 3).fill("#E3E8EB");
+  if (fill > 1) {
+    doc.roundedRect(x, y, fill, 7, Math.min(3, fill / 2)).fill(color);
+  }
+  doc.restore();
+}
+
+function writeDifficulty(
+  doc: ReportDocument,
+  submission: DiagnosticSubmissionDetail,
+) {
+  const rows = difficultyScores(submission.questions);
+  if (rows.length === 0) return;
+  sectionLabel(doc, "SCORE BY DIFFICULTY");
+  const width = contentWidth(doc);
+  doc.font("Fira").fontSize(10).fillColor(MUTED);
+  doc.text(
+    "The paper is ordered easy, then medium, then hard. This is the score inside each band.",
+    { width, characterSpacing: 0 },
+  );
+  doc.moveDown(0.6);
+  const gap = 10;
+  const cardWidth = (width - gap * (rows.length - 1)) / rows.length;
+  const cardHeight = 72;
+  ensureSpace(doc, cardHeight + 8);
+  const y = doc.y;
+  rows.forEach((row, index) => {
+    const percentage = row.total
+      ? Math.round((row.correct / row.total) * 100)
+      : 0;
+    const x = PAGE.left + index * (cardWidth + gap);
+    doc.save();
+    doc.roundedRect(x, y, cardWidth, cardHeight, 4).fill(PANEL);
+    doc.restore();
+    doc.font("FiraBold").fontSize(8).fillColor(ACCENT);
+    doc.text(row.difficulty.toUpperCase(), x + 12, y + 12, {
+      width: cardWidth - 24,
+      characterSpacing: 0.8,
+    });
+    doc.font("Bitter").fontSize(18).fillColor(scoreColor(percentage));
+    doc.text(`${percentage}%`, x + 12, y + 28, {
+      width: cardWidth - 24,
+      lineBreak: false,
+      characterSpacing: 0,
+    });
+    doc.font("Fira").fontSize(9).fillColor(MUTED);
+    doc.text(`${row.correct} of ${row.total}`, x + 12, y + 50, {
+      width: cardWidth - 24,
+      lineBreak: false,
+      characterSpacing: 0,
+    });
+  });
+  doc.x = PAGE.left;
+  doc.y = y + cardHeight + 16;
+}
+
+function writeTopicCard(doc: ReportDocument, topic: TopicDetail) {
+  const width = contentWidth(doc);
+  const inner = width - 32;
+  const diffLine = topic.difficulties
+    .map((item) => `${item.difficulty}  ${item.correct}/${item.total}`)
+    .join("      ");
+  doc.font("FiraBold").fontSize(11);
+  const nameHeight = doc.heightOfString(topic.topic, { width: inner - 64 });
+  doc.font("Fira").fontSize(9);
+  const diffHeight = doc.heightOfString(diffLine || " ", { width: inner });
+  const boxHeight = 14 + nameHeight + 4 + 12 + 8 + 7 + 8 + diffHeight + 14;
+  ensureSpace(doc, boxHeight + 8);
+  const x = PAGE.left;
+  const y = doc.y;
+  doc.save();
+  doc.roundedRect(x, y, width, boxHeight, 4).fill(PANEL);
+  doc.restore();
+  const nameY = y + 14;
+  doc.font("FiraBold").fontSize(11).fillColor(INK);
+  doc.text(topic.topic, x + 16, nameY, {
+    width: inner - 64,
+    characterSpacing: 0,
+  });
+  doc.font("FiraBold").fontSize(12).fillColor(scoreColor(topic.percentage));
+  doc.text(`${topic.percentage}%`, x + 16, nameY, {
+    width: inner,
+    align: "right",
+    lineBreak: false,
+    characterSpacing: 0,
+  });
+  doc.font("Fira").fontSize(9).fillColor(MUTED);
+  doc.text(
+    `${topic.correct} of ${topic.total} correct  ·  ${readinessLabel(topic.percentage)}`,
+    x + 16,
+    nameY + nameHeight + 4,
+    { width: inner, lineBreak: false, characterSpacing: 0 },
+  );
+  const barY = nameY + nameHeight + 4 + 12 + 8;
+  writeBar(
+    doc,
+    x + 16,
+    barY,
+    inner,
+    topic.percentage / 100,
+    scoreColor(topic.percentage),
+  );
+  doc.font("Fira").fontSize(9).fillColor(INK);
+  doc.text(diffLine, x + 16, barY + 7 + 8, {
+    width: inner,
+    characterSpacing: 0,
+  });
+  doc.x = PAGE.left;
+  doc.y = y + boxHeight + 8;
+}
+
+function writeTopics(
+  doc: ReportDocument,
+  submission: DiagnosticSubmissionDetail,
+) {
+  const topics = topicDetails(submission.questions);
+  if (topics.length === 0) return;
+  sectionLabel(doc, "SCORE BY TOPIC");
+  const width = contentWidth(doc);
+  doc.font("Fira").fontSize(10).fillColor(MUTED);
+  doc.text(
+    "Each topic on this student's paper. The bar is the share answered correctly. Easy, medium, and hard are counted separately underneath.",
+    { width, characterSpacing: 0 },
+  );
+  doc.moveDown(0.7);
+  for (const topic of topics) writeTopicCard(doc, topic);
+}
+
+function answerChoice(question: DiagnosticAnswerReview, index: number | null) {
+  if (index === null) return "No answer selected";
+  return readableMath(question.options[index] ?? "") || "—";
+}
+
+function writeReview(
+  doc: ReportDocument,
+  submission: DiagnosticSubmissionDetail,
+) {
+  const missed = submission.questions.flatMap((question, index) =>
+    question.isCorrect ? [] : [{ question, number: index + 1 }],
+  );
+  sectionLabel(doc, "QUESTIONS TO REVIEW");
+  const width = contentWidth(doc);
+  if (missed.length === 0) {
+    doc.font("Fira").fontSize(10).fillColor(INK);
+    doc.text("Every question on this paper was answered correctly.", {
+      width,
+      characterSpacing: 0,
+    });
+    doc.moveDown(0.6);
+    return;
+  }
+  doc.font("Fira").fontSize(10).fillColor(MUTED);
+  doc.text(
+    `${missed.length} ${missed.length === 1 ? "question needs" : "questions need"} another look. Unanswered questions score zero. The explanation is the one stored with the question.`,
+    { width, characterSpacing: 0 },
+  );
+  doc.moveDown(0.7);
+  for (const { question, number } of missed) {
+    const topicLine = [question.topic, question.difficulty, question.code]
+      .filter((part) => part.trim())
+      .join(" · ");
+    const status = answerStatus(question);
+    const prompt =
+      readableMath(question.prompt) || "Question text was not stored.";
+    const yours = answerChoice(question, question.selectedIndex);
+    const correct = answerChoice(question, question.correctIndex);
+    const why = readableMath(question.explanation.trim());
+    doc.font("FiraBold").fontSize(11);
+    const title = topicLine
+      ? `Question ${number}  ·  ${topicLine}`
+      : `Question ${number}`;
+    const titleHeight = doc.heightOfString(title, { width: width * 0.7 });
+    ensureSpace(doc, titleHeight + 72);
+    const y = doc.y;
+    doc.font("FiraBold").fontSize(11).fillColor(INK);
+    doc.text(title, PAGE.left, y, { width: width * 0.7, characterSpacing: 0 });
+    const titleBottom = doc.y;
+    doc.font("FiraBold").fontSize(8).fillColor(status.color);
+    doc.text(status.label.toUpperCase(), PAGE.left, y + 2, {
+      width,
+      align: "right",
+      characterSpacing: 0.6,
+    });
+    doc.y = Math.max(titleBottom, doc.y) + 6;
+    doc.x = PAGE.left;
+    doc.font("Fira").fontSize(10.5).fillColor(INK);
+    doc.text(prompt, { width, characterSpacing: 0 });
+    doc.moveDown(0.35);
+    doc.font("Fira").fontSize(10).fillColor(INK);
+    doc.text(`Your answer:  ${yours}`, { width, characterSpacing: 0 });
+    doc.moveDown(0.15);
+    doc.fillColor(CORRECT).text(`Correct answer:  ${correct}`, {
+      width,
+      characterSpacing: 0,
+    });
+    if (why) {
+      doc.moveDown(0.3);
+      doc.font("FiraBold").fontSize(8).fillColor(MUTED);
+      doc.text("WHY", { width, characterSpacing: 0.7 });
+      doc.moveDown(0.15);
+      doc.font("Fira").fontSize(10).fillColor(INK);
+      doc.text(why, { width, characterSpacing: 0 });
+    }
+    doc.moveDown(0.55);
+    rule(doc);
+  }
 }
 
 function stampPages(doc: ReportDocument) {
@@ -403,11 +695,14 @@ function writeReport(
   doc.y = Math.max(leftEnd, rightEnd) + 4;
 
   writeResult(doc, submission);
+  writeDifficulty(doc, submission);
+  writeTopics(doc, submission);
+  writeReview(doc, submission);
 
-  sectionLabel(doc, "ANSWER RECORD");
+  sectionLabel(doc, "COMPLETE ANSWER RECORD");
   doc.font("Fira").fontSize(10).fillColor(MUTED);
   doc.text(
-    "Each question below is one assigned to this student, shown with the answer submitted and the correct answer.",
+    "Every question on this paper, in the order the student saw it, with all four choices, the submitted answer, and the correct answer.",
     { width, characterSpacing: 0 },
   );
   doc.moveDown(0.8);

@@ -23,7 +23,15 @@ const diagnosticAttemptSchema = new mongoose.Schema(
       ref: "DiagnosticTest",
       required: true,
     },
+    email: {
+      type: String,
+      default: "",
+      trim: true,
+      lowercase: true,
+      maxlength: 200,
+    },
     questionIds: { type: [String], required: true },
+    optionOrders: { type: mongoose.Schema.Types.Mixed, default: undefined },
     startedAt: { type: Date, required: true },
     consumed: { type: Boolean, default: false },
     expiresAt: { type: Date, required: true },
@@ -34,6 +42,13 @@ const diagnosticAttemptSchema = new mongoose.Schema(
 );
 
 diagnosticAttemptSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+diagnosticAttemptSchema.index(
+  { email: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { email: { $type: "string", $gt: "" } },
+  },
+);
 
 export type IDiagnosticAttempt = InferSchemaType<
   typeof diagnosticAttemptSchema

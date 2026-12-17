@@ -287,14 +287,9 @@ const Navbar = ({
               unoptimized
               className="brand-mark"
             />
-            <Image
-              src="/wordmark.svg"
-              alt=""
-              width={243}
-              height={28}
-              unoptimized
-              className="brand-wordmark"
-            />
+            <span className="brand-wordmark">
+              Math<em>Encode</em>
+            </span>
           </Link>
           <div className="desktop-nav">
             {navItems.map((item) => (

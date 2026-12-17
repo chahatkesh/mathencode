@@ -378,8 +378,12 @@
   height: 38px;
 }
 .public-site .brand .brand-wordmark {
-  width: auto;
-  height: 28px;
+  color: inherit;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 .public-site .brand em {
   font-style: normal;
@@ -2322,15 +2326,26 @@
   width: 18px;
   height: 18px;
 }
-.public-site .footer-wordmark {
-  padding-bottom: 35px;
-  user-select: none;
+.public-site .footer-body .site-container {
+  container-type: inline-size;
 }
-.public-site .footer-wordmark img {
-  display: block;
-  width: 100%;
-  height: auto;
-  opacity: 0.13;
+.public-site .footer-wordmark {
+  margin: 0;
+  padding-bottom: 35px;
+  overflow: hidden;
+  color: rgb(255 255 255 / 13%);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 16.6cqi;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.85;
+  user-select: none;
+  white-space: nowrap;
+}
+.public-site .footer-wordmark em {
+  font-style: normal;
+  font-weight: 800;
+  color: inherit;
 }
 .public-site .footer-bottom {
   display: flex;
@@ -2472,7 +2487,7 @@
     height: 32px;
   }
   .public-site .brand .brand-wordmark {
-    height: 22px;
+    font-size: 1.4rem;
   }
   .public-site .header-actions > .public-button {
     display: none;
