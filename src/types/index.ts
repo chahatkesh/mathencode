@@ -15,6 +15,9 @@ export interface FormSubmission {
   message: string;
   goals?: string;
   expectations?: string;
+  subjects?: string[];
+  grade?: string;
+  availability?: string;
   sourceCourse?: string;
   kind?: FormRequestKind;
   createdAt: string;

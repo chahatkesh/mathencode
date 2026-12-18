@@ -14,7 +14,7 @@ import {
   resolvePaper,
 } from "~/lib/test-paper";
 import { isCalendarDate } from "~/lib/course-format";
-import { isKnownTimeZone } from "~/lib/time-zones";
+import { mentorshipRequestIssues } from "~/lib/mentorship-request";
 
 export const loginSchema = z.object({
   username: z
@@ -54,54 +54,57 @@ export const contactFormSchema = z.object({
   message: z.string().trim().min(1, "All fields are required").max(5000),
 });
 
-export const mentorshipRequestSchema = z.object({
-  name: z.string().trim().min(2, "Enter your name").max(200),
-  email: z.string().trim().email("Enter a valid email").max(200),
-  contactNumber: z.string().trim().min(1, "Enter a mobile number").max(40),
-  countryCode: z
-    .string()
-    .trim()
-    .regex(/^\+\d{1,4}$/, "Select your country"),
-  country: z.string().trim().min(1, "Select your country").max(80),
-  timezone: z
-    .string()
-    .trim()
-    .min(1, "Select your timezone")
-    .max(80, "Select your timezone")
-    .refine(isKnownTimeZone, "Select your timezone"),
-  goals: z
-    .string()
-    .trim()
-    .min(8, "Tell us a little more about what you want to learn")
-    .max(2000, "Keep this to 2000 characters"),
-  expectations: z
-    .string()
-    .trim()
-    .min(8, "Tell us a little more about what you are hoping for")
-    .max(2000, "Keep this to 2000 characters"),
-  sourceCourse: z.string().trim().max(200).optional().default(""),
-});
+export const mentorshipRequestSchema = z
+  .object({
+    name: z.string().trim().max(200),
+    email: z.string().trim().max(200),
+    subjects: z.array(z.string().trim().max(40)).max(9).default([]),
+    grade: z.string().trim().max(80),
+    goals: z.string().trim().max(2000).default(""),
+    availability: z.string().trim().max(200).default(""),
+    expectations: z.string().trim().max(2000).default(""),
+    contactNumber: z.string().trim().max(40).default(""),
+    timezone: z.string().trim().max(80),
+    sourceCourse: z.string().trim().max(200).optional().default(""),
+  })
+  .superRefine((data, ctx) => {
+    const issues = mentorshipRequestIssues(data);
+    for (const [path, message] of Object.entries(issues)) {
+      if (!message) continue;
+      ctx.addIssue({ code: "custom", path: [path], message });
+    }
+  });
 
 export type MentorshipRequestInput = z.infer<typeof mentorshipRequestSchema>;
 
 export function mentorshipMessage(
   input: Pick<
     MentorshipRequestInput,
-    "goals" | "expectations" | "country" | "timezone" | "sourceCourse"
+    | "subjects"
+    | "grade"
+    | "goals"
+    | "availability"
+    | "expectations"
+    | "timezone"
+    | "sourceCourse"
   >,
 ) {
+  const subjects = input.subjects.length
+    ? input.subjects.join(", ")
+    : "Not picked";
   const lines = [
-    "One-on-one mentorship request",
+    "One-on-one class request",
     "",
-    "What they want to learn:",
-    input.goals.trim(),
-    "",
-    "What they are hoping for:",
-    input.expectations.trim(),
-    "",
-    `Country: ${input.country.trim()}`,
-    `Timezone: ${input.timezone.trim().replaceAll("_", " ")}`,
+    `Subjects: ${subjects}`,
+    `Grade or level: ${input.grade.trim()}`,
   ];
+  const goals = input.goals.trim();
+  if (goals) lines.push("", "What they want help with:", goals);
+  const availability = input.availability.trim();
+  lines.push("", `Good days and times: ${availability || "Not given"}`);
+  const expectations = input.expectations.trim();
+  if (expectations) lines.push("", "What they are hoping for:", expectations);
+  lines.push("", `Timezone: ${input.timezone.trim().replaceAll("_", " ")}`);
   const source = input.sourceCourse.replace(/\s+/g, " ").trim();
   if (source) lines.push("", `Looking at: ${source}`);
   return lines.join("\n");

@@ -1,11 +1,14 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { ensureDb } from "~/lib/mongodb";
 import {
+  parseWhatsAppNumber,
+  uniqueMentorshipSubjects,
+} from "~/lib/mentorship-request";
+import {
   formatContactNumber,
   mentorshipMessage,
   mentorshipRequestSchema,
   normalizeStudentName,
-  studentContactError,
 } from "~/lib/validations";
 import FormSubmission from "~/models/form-submission";
 
@@ -27,35 +30,51 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const contactError = studentContactError({
-      studentName: parsed.data.name,
-      country: parsed.data.country,
-      countryCode: parsed.data.countryCode,
-      contactNumber: parsed.data.contactNumber,
-    });
-    if (contactError) {
+    const phone = parseWhatsAppNumber(parsed.data.contactNumber);
+    if (typeof phone === "string") {
       return NextResponse.json(
-        { success: false, message: contactError },
+        { success: false, message: phone },
         { status: 400 },
       );
     }
 
     const sourceCourse = parsed.data.sourceCourse.replace(/\s+/g, " ").trim();
     const name = normalizeStudentName(parsed.data.name);
-
+    const subjects = uniqueMentorshipSubjects(parsed.data.subjects);
+    const grade = parsed.data.grade.trim().replace(/\s+/g, " ");
+    const goals = parsed.data.goals.trim();
+    const availability = parsed.data.availability.trim();
+    const expectations = parsed.data.expectations.trim();
+    const contact =
+      phone.status === "ok"
+        ? {
+            contactNumber: formatContactNumber(
+              phone.countryCode,
+              phone.national,
+            ),
+            countryCode: phone.countryCode,
+            country: phone.country,
+          }
+        : { contactNumber: "", countryCode: "", country: "" };
     await FormSubmission.create({
       name,
       email: parsed.data.email.trim(),
-      contactNumber: formatContactNumber(
-        parsed.data.countryCode,
-        parsed.data.contactNumber,
-      ),
-      countryCode: parsed.data.countryCode,
-      country: parsed.data.country.trim(),
+      ...contact,
       timezone: parsed.data.timezone.trim(),
-      message: mentorshipMessage({ ...parsed.data, sourceCourse }),
-      goals: parsed.data.goals.trim(),
-      expectations: parsed.data.expectations.trim(),
+      message: mentorshipMessage({
+        ...parsed.data,
+        subjects,
+        grade,
+        goals,
+        availability,
+        expectations,
+        sourceCourse,
+      }),
+      goals,
+      expectations,
+      subjects,
+      grade,
+      availability,
       sourceCourse,
       kind: "mentorship",
       isRead: false,

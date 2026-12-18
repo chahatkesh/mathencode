@@ -387,15 +387,16 @@ function EncodeArt() {
   return (
     <div className="me-encode-art">
       <svg
-        viewBox="40 0 700 292"
+        viewBox="28 -18 724 314"
         fill="none"
         role="img"
         aria-label="Understand, then practice, then perform."
       >
         <defs>
           <radialGradient id="encode-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#ff7a3c" stopOpacity="0.55" />
-            <stop offset="0.45" stopColor="#ff6700" stopOpacity="0.22" />
+            <stop offset="0" stopColor="#ff8a45" stopOpacity="0.72" />
+            <stop offset="0.38" stopColor="#ff6700" stopOpacity="0.32" />
+            <stop offset="0.7" stopColor="#ff6700" stopOpacity="0.08" />
             <stop offset="1" stopColor="#ff6700" stopOpacity="0" />
           </radialGradient>
           <clipPath id="encode-plot">
@@ -403,47 +404,41 @@ function EncodeArt() {
           </clipPath>
         </defs>
         <path
-          d="M172.8 80.4 Q245 4 317.2 80.4"
+          d="M172.8 80.4 Q263 18 317.2 80.4"
           stroke="#f0b8a0"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
           strokeLinecap="round"
-          strokeDasharray="1.5 8.5"
+          strokeDasharray="6 8"
         />
-        <circle cx="262.3" cy="44.4" r="5.5" fill="#f3b89a" />
         <path
-          d="M409 169.1 Q470 214 511.2 163.4"
+          d="M409 169.1 Q463.5 208 517.9 165.7"
           stroke="#f0b8a0"
-          strokeWidth="2.2"
+          strokeWidth="2.4"
           strokeLinecap="round"
-          strokeDasharray="1.5 8.5"
+          strokeDasharray="6 8"
         />
+        <path
+          id="encode-path"
+          d="M172.8 80.4 Q263 18 317.2 80.4 Q360 128 409 169.1 Q463.5 208 517.9 165.7"
+        />
+        <circle className="me-encode-motion" r="5" fill="#ffb397">
+          <animate
+            attributeName="opacity"
+            from="0"
+            to="1"
+            dur="0.05s"
+            fill="freeze"
+            begin="0.05s"
+          />
+          <animateMotion dur="4.8s" repeatCount="indefinite">
+            <mpath href="#encode-path" />
+          </animateMotion>
+        </circle>
         <g transform="translate(130 128)">
           <circle r="64" fill="#2a2c33" stroke="rgba(255,255,255,0.16)" />
-          <path
-            d="M-28 14 C-42 2 -38 -20 -16 -24 C2 -28 16 -16 14 -4"
-            stroke="#9aa0aa"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <text className="me-encode-note" x="-40" y="-34" fontSize="13">
+          <text className="me-encode-qmark" x="0" y="1">
             ?
           </text>
-          <text className="me-encode-note" x="34" y="-30" fontSize="15">
-            x²
-          </text>
-          <text className="me-encode-note" x="-22" y="48" fontSize="13">
-            dy/dx
-          </text>
-          <text className="me-encode-note" x="36" y="40" fontSize="16">
-            ?
-          </text>
-          <path
-            d="M-10 -2 C-14 -16 -2 -24 8 -18 C16 -13 14 -2 6 4 C3 7 2 9 2 11"
-            stroke="#fff"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <circle cx="2" cy="22" r="4.1" fill="#fff" />
         </g>
         <g transform="translate(360 128)">
           <circle r="64" fill="#2a2c33" stroke="rgba(255,179,151,0.55)" />
@@ -458,7 +453,7 @@ function EncodeArt() {
               strokeLinecap="round"
             />
             <path
-              d="M-38 36 C-12 38 6 2 26 -20"
+              d="M-38 38 C-12 40 6 4 26 -18"
               stroke="#ff6a3d"
               strokeWidth="2"
               strokeLinecap="round"
@@ -478,13 +473,20 @@ function EncodeArt() {
           </text>
         </g>
         <g transform="translate(600 122)">
-          <circle r="118" fill="url(#encode-glow)" />
-          <circle r="82" fill="#ff6700" />
+          <circle r="132" fill="url(#encode-glow)">
+            <animate
+              attributeName="r"
+              values="118;136;118"
+              dur="3s"
+              repeatCount="indefinite"
+            />
+          </circle>
+          <circle r="84" fill="#ff6700" />
           <circle
-            r="96"
+            r="93"
             stroke="#ffc2a8"
-            strokeWidth="2"
-            strokeDasharray="2.5 8"
+            strokeWidth="2.1"
+            strokeDasharray="5 7.5"
             strokeLinecap="round"
           >
             <animateTransform
@@ -492,22 +494,22 @@ function EncodeArt() {
               type="rotate"
               from="0"
               to="360"
-              dur="28s"
+              dur="18s"
               repeatCount="indefinite"
             />
           </circle>
-          <text className="me-encode-score" x="0" y="2">
+          <text className="me-encode-score" x="0" y="1">
             5
           </text>
           <path
             fill="#ffc7b0"
-            transform="translate(-78 -96) scale(0.72)"
-            d="M0 -12 L1.5 -1.5 L12 0 L1.5 1.5 L0 12 L-1.5 1.5 L-12 0 L-1.5 -1.5 Z"
+            transform="translate(-66 -94) scale(0.82)"
+            d="M0 -11 L2.2 -2.2 L11 0 L2.2 2.2 L0 11 L-2.2 2.2 L-11 0 L-2.2 -2.2 Z"
           />
           <path
-            fill="#ffd0bc"
-            transform="translate(102 -84) scale(1.05)"
-            d="M0 -12 L1.5 -1.5 L12 0 L1.5 1.5 L0 12 L-1.5 1.5 L-12 0 L-1.5 -1.5 Z"
+            fill="#ffe0d2"
+            transform="translate(80 -86) scale(1.15)"
+            d="M0 -11 L2.2 -2.2 L11 0 L2.2 2.2 L0 11 L-2.2 2.2 L-11 0 L-2.2 -2.2 Z"
           />
         </g>
         <g className="me-encode-labels">

@@ -36,6 +36,9 @@ type LeanForm = {
   message?: string;
   goals?: string;
   expectations?: string;
+  subjects?: string[];
+  grade?: string;
+  availability?: string;
   sourceCourse?: string;
   kind?: string;
   contacted?: boolean;
@@ -66,6 +69,9 @@ function toForm(item: LeanForm): FormSubmissionRecord {
     message: item.message ?? "",
     goals: item.goals ?? "",
     expectations: item.expectations ?? "",
+    subjects: item.subjects ?? [],
+    grade: item.grade ?? "",
+    availability: item.availability ?? "",
     sourceCourse: item.sourceCourse ?? "",
     kind: item.kind === "mentorship" ? "mentorship" : "demo",
     createdAt: iso(item.createdAt),

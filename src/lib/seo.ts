@@ -282,15 +282,16 @@ export const careerMetadata = pageMetadata({
 });
 
 export const PREMIUM_DESCRIPTION =
-  "Private classes at MathEncode: one teacher and one student. Ask for a tutor in any subject or art. We reply by email.";
+  "Live one-on-one classes in any subject. Tell MathEncode what your child wants to learn, and we find the right teacher. You meet them before you pay.";
 
 export const premiumMetadata = pageMetadata({
-  title: "Private classes",
+  title: "1:1 Classes",
   description: PREMIUM_DESCRIPTION,
   path: "/premium",
   keywords: [
     ...SITE_KEYWORDS,
-    "private math classes",
+    "1:1 classes",
+    "private tutoring",
     "one-on-one math help",
     "private math tutor",
   ],
@@ -711,17 +712,17 @@ export function premiumGraph() {
   return jsonLdGraph([
     webPageJsonLd({
       path,
-      name: socialTitle("Private classes"),
+      name: socialTitle("1:1 Classes"),
       description: PREMIUM_DESCRIPTION,
     }),
     breadcrumbJsonLd([
       { name: "Home", path: "/" },
-      { name: "Private classes", path },
+      { name: "1:1 Classes", path },
     ]),
     {
       "@type": "Service",
       "@id": `${url}#service`,
-      name: "Private one-on-one classes",
+      name: "One-on-one classes in any subject",
       serviceType: "Private tutoring",
       description: PREMIUM_DESCRIPTION,
       url,

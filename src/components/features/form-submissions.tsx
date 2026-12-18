@@ -445,9 +445,9 @@ export default function FormSubmissions({
                     <TableCell className="py-3">
                       <p
                         className="truncate text-sm"
-                        title={item.contactNumber}
+                        title={item.contactNumber || "Not given"}
                       >
-                        {item.contactNumber}
+                        {item.contactNumber || "—"}
                       </p>
                     </TableCell>
                     <TableCell className="py-3">
@@ -548,30 +548,59 @@ export default function FormSubmissions({
                 phone={active.contactNumber}
                 countryCode={active.countryCode}
               />
-              {active.kind === "mentorship" && active.goals ? (
+              {active.kind === "mentorship" ? (
                 <>
+                  {active.subjects && active.subjects.length > 0 ? (
+                    <section aria-label="Subjects" className="space-y-2">
+                      <h3 className="text-sm font-semibold">Subjects</h3>
+                      <p className="break-words text-sm">
+                        {active.subjects.join(", ")}
+                      </p>
+                    </section>
+                  ) : null}
+                  {active.grade ? (
+                    <section aria-label="Grade or level" className="space-y-2">
+                      <h3 className="text-sm font-semibold">Grade or level</h3>
+                      <p className="break-words text-sm">{active.grade}</p>
+                    </section>
+                  ) : null}
                   <section
-                    aria-label="What they want to learn"
+                    aria-label="What they want help with"
                     className="space-y-2"
                   >
                     <h3 className="text-sm font-semibold">
-                      What they want to learn
+                      What they want help with
                     </h3>
                     <p className="whitespace-pre-wrap break-words rounded-lg bg-admin-muted p-4 text-sm leading-7">
-                      {active.goals}
+                      {active.goals || "No extra note."}
                     </p>
                   </section>
-                  <section
-                    aria-label="What they are hoping for"
-                    className="space-y-2"
-                  >
-                    <h3 className="text-sm font-semibold">
-                      What they are hoping for
-                    </h3>
-                    <p className="whitespace-pre-wrap break-words rounded-lg bg-admin-muted p-4 text-sm leading-7">
-                      {active.expectations || "No expectations provided."}
-                    </p>
-                  </section>
+                  {active.availability ? (
+                    <section
+                      aria-label="Good days and times"
+                      className="space-y-2"
+                    >
+                      <h3 className="text-sm font-semibold">
+                        Good days and times
+                      </h3>
+                      <p className="break-words text-sm">
+                        {active.availability}
+                      </p>
+                    </section>
+                  ) : null}
+                  {active.expectations ? (
+                    <section
+                      aria-label="What they are hoping for"
+                      className="space-y-2"
+                    >
+                      <h3 className="text-sm font-semibold">
+                        What they are hoping for
+                      </h3>
+                      <p className="whitespace-pre-wrap break-words rounded-lg bg-admin-muted p-4 text-sm leading-7">
+                        {active.expectations}
+                      </p>
+                    </section>
+                  ) : null}
                   {active.sourceCourse ? (
                     <section
                       aria-label="Course they were viewing"

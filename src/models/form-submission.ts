@@ -12,6 +12,9 @@ export interface IFormSubmission {
   message: string;
   goals?: string;
   expectations?: string;
+  subjects?: string[];
+  grade?: string;
+  availability?: string;
   sourceCourse?: string;
   kind: FormSubmissionKind;
   isRead: boolean;
@@ -22,13 +25,16 @@ export interface IFormSubmission {
 const formSubmissionSchema = new mongoose.Schema<IFormSubmission>({
   name: { type: String, required: true },
   email: { type: String, required: true },
-  contactNumber: { type: String, required: true },
+  contactNumber: { type: String, required: false, default: "" },
   countryCode: { type: String, required: false, default: "+1" },
   country: { type: String, required: false, default: "" },
   timezone: { type: String, required: false, default: "" },
   message: { type: String, required: true },
   goals: { type: String, required: false, default: "" },
   expectations: { type: String, required: false, default: "" },
+  subjects: { type: [String], required: false, default: [] },
+  grade: { type: String, required: false, default: "" },
+  availability: { type: String, required: false, default: "" },
   sourceCourse: { type: String, required: false, default: "" },
   kind: {
     type: String,
@@ -48,7 +54,8 @@ formSubmissionSchema.index({ createdAt: -1 });
 if (
   mongoose.models.FormData &&
   (!mongoose.models.FormData.schema.path("kind") ||
-    !mongoose.models.FormData.schema.path("timezone"))
+    !mongoose.models.FormData.schema.path("timezone") ||
+    !mongoose.models.FormData.schema.path("subjects"))
 ) {
   delete mongoose.models.FormData;
 }

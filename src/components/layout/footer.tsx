@@ -90,7 +90,7 @@ const Footer = async () => {
       label: "Algebra 1 & 2",
     },
     { href: diagnosticHref, label: "Free Scholarship Test" },
-    { href: "/premium", label: "1:1 Custom course" },
+    { href: "/premium", label: "1:1 Classes" },
   ];
 
   return (

@@ -425,42 +425,49 @@ export function ContactActions({
           <p className="mb-1 text-xs font-medium text-admin-muted-foreground">
             Phone
           </p>
-          <p className="break-all text-sm">{phone}</p>
-          <div className="mt-2 flex flex-wrap gap-1">
-            {callable && (
-              <Button asChild variant="outline" size="sm">
-                <a href={`tel:${international || compact}`}>
-                  <Phone aria-hidden="true" />
-                  Call
-                </a>
-              </Button>
-            )}
-            {whatsapp && (
-              <Button asChild variant="outline" size="sm">
-                <a
-                  href={`https://wa.me/${whatsapp}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+          {phone.trim() ? (
+            <>
+              <p className="break-all text-sm">{phone}</p>
+              <div className="mt-2 flex flex-wrap gap-1">
+                {callable && (
+                  <Button asChild variant="outline" size="sm">
+                    <a href={`tel:${international || compact}`}>
+                      <Phone aria-hidden="true" />
+                      Call
+                    </a>
+                  </Button>
+                )}
+                {whatsapp && (
+                  <Button asChild variant="outline" size="sm">
+                    <a
+                      href={`https://wa.me/${whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <MessageCircle aria-hidden="true" />
+                      WhatsApp
+                      <span className="sr-only"> (opens in new tab)</span>
+                    </a>
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void copy(phone, "Phone number")}
+                  aria-label="Copy phone number"
                 >
-                  <MessageCircle aria-hidden="true" />
-                  WhatsApp<span className="sr-only"> (opens in new tab)</span>
-                </a>
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => void copy(phone, "Phone number")}
-              aria-label="Copy phone number"
-            >
-              <Copy aria-hidden="true" />
-              Copy
-            </Button>
-          </div>
-          {!whatsapp && (
-            <p className="mt-2 text-xs text-admin-muted-foreground">
-              WhatsApp needs a number with a country code.
-            </p>
+                  <Copy aria-hidden="true" />
+                  Copy
+                </Button>
+              </div>
+              {!whatsapp && (
+                <p className="mt-2 text-xs text-admin-muted-foreground">
+                  WhatsApp needs a number with a country code.
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-admin-muted-foreground">Not given</p>
           )}
         </div>
       </div>

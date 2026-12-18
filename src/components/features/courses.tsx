@@ -339,18 +339,18 @@ function CourseNextSteps({
         <span className="me-path-mark">1:1</span>
         <div className="me-path-copy">
           <h3>
-            Want a course built just for you? <em>MathEncode</em>
+            One teacher. One student. <em>Any subject.</em>
           </h3>
           <p>
-            Private classes for any course, grade or exam, on your schedule.
-            Plan and price in a free consult.
+            Math, science, coding, languages, music or art. We find the teacher,
+            and you meet them before you pay.
           </p>
         </div>
         <Link
           href="/premium#request"
           className="public-button public-button--orange public-button--compact"
         >
-          Book a 1:1 consult
+          Tell us what you need
         </Link>
       </article>
     </div>

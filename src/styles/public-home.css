@@ -1606,10 +1606,19 @@
 .public-site .me-encode-mark {
   font-family: var(--font-display), Georgia, serif;
 }
-.public-site .me-encode-score {
+.public-site .me-encode-score,
+.public-site .me-encode-qmark {
   font-family: var(--font-fira-sans), sans-serif;
-  font-size: 78px;
   dominant-baseline: central;
+}
+.public-site .me-encode-score {
+  font-size: 78px;
+}
+.public-site .me-encode-qmark {
+  fill: #fff;
+  font-size: 64px;
+  font-weight: 800;
+  text-anchor: middle;
 }
 .public-site .me-encode-note {
   fill: #8a8d95;
