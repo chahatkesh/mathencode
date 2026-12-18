@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import MentorshipRequestForm from "~/components/features/mentorship-request-form";
 import { mentorshipSubjectCards } from "~/data/mentorship-subjects";
+import { cn } from "~/lib/utils";
 
 const steps = [
   {
@@ -64,7 +65,11 @@ export default function PremiumRequest({
                 <button
                   key={subject.id}
                   type="button"
-                  className={`premium-subject${selected ? "is-on" : ""}${subject.id === "Something else" ? "is-other" : ""}`}
+                  className={cn(
+                    "premium-subject",
+                    selected && "is-on",
+                    subject.id === "Something else" && "is-other",
+                  )}
                   data-tone={subject.tone}
                   aria-pressed={selected}
                   onClick={() => toggle(subject.id)}
