@@ -1847,7 +1847,6 @@
   overflow: hidden;
   border-radius: 30px;
   background: var(--ink);
-  box-shadow: 0 50px 90px -40px rgba(31, 33, 38, 0.7);
 }
 
 .public-site .cd-art svg {
@@ -1872,7 +1871,6 @@
 }
 
 .public-site .cd-zone,
-.public-site .cd-month,
 .public-site .cd-faq details {
   border: 1px solid var(--line);
   background: var(--paper);
@@ -1929,71 +1927,34 @@
   color: #ffb397;
 }
 
-.public-site .cd-road {
+.public-site .cd-syllabus {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.public-site .cd-month {
-  padding: 18px;
-  border-radius: 20px;
-}
-
-.public-site .cd-month:last-child {
-  border: 0;
-  color: #fff;
-  background: var(--orange);
-}
-
-.public-site .cd-month b {
-  display: block;
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 22px;
-}
-
-.public-site .cd-month small {
-  display: block;
-  margin: 2px 0 10px;
-  color: var(--orange);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.public-site .cd-month:last-child small {
-  color: #ffe1d4;
-}
-
-.public-site .cd-month ul {
-  display: grid;
-  gap: 6px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.public-site .cd-month li {
-  position: relative;
-  padding-left: 14px;
-  font-size: 13.5px;
-  line-height: 1.35;
+.public-site .cd-syllabus li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.public-site .cd-month li::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--orange);
-}
-
-.public-site .cd-month:last-child li::before {
-  background: #fff;
+.public-site .cd-syllabus li span {
+  flex: none;
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .public-site .cd-split {
@@ -2142,8 +2103,7 @@
   }
 
   .public-site .sk-how,
-  .public-site .sk-sample-grid,
-  .public-site .cd-road {
+  .public-site .sk-sample-grid {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -2178,7 +2138,7 @@
   .public-site .sk-sample-grid,
   .public-site .sk-practice-options,
   .public-site .cd-faq,
-  .public-site .cd-road,
+  .public-site .cd-syllabus,
   .public-site .cd-teacher,
   .public-site .sk-rung,
   .public-site .sk-topic-grid {

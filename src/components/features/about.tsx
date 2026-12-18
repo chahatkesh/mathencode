@@ -356,7 +356,6 @@ export default function About({
         </div>
         <div className="me-encode">
           <div className="me-encode-copy">
-            <p className="me-kicker me-kicker-light">Why &quot;Encode&quot;?</p>
             <h2>
               Math isn&apos;t memorised. <em>It&apos;s encoded.</em>
             </h2>
@@ -388,136 +387,137 @@ function EncodeArt() {
   return (
     <div className="me-encode-art">
       <svg
-        viewBox="0 0 640 300"
+        viewBox="40 0 700 292"
         fill="none"
         role="img"
         aria-label="Understand, then practice, then perform."
       >
         <defs>
           <radialGradient id="encode-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#ff7a50" stopOpacity="0.7" />
+            <stop offset="0" stopColor="#ff7a3c" stopOpacity="0.55" />
+            <stop offset="0.45" stopColor="#ff6700" stopOpacity="0.22" />
             <stop offset="1" stopColor="#ff6700" stopOpacity="0" />
           </radialGradient>
-          <linearGradient id="encode-line" x1="0" x2="1">
-            <stop offset="0" stopColor="#6b6e76" />
-            <stop offset="0.5" stopColor="#ffb397" />
-            <stop offset="1" stopColor="#ff6a3d" />
-          </linearGradient>
+          <clipPath id="encode-plot">
+            <circle r="56" />
+          </clipPath>
         </defs>
         <path
-          id="encode-path"
-          d="M100 120 C 160 30, 260 30, 320 120 S 480 210, 540 120"
-          stroke="url(#encode-line)"
+          d="M172.8 80.4 Q245 4 317.2 80.4"
+          stroke="#f0b8a0"
           strokeWidth="2.2"
-          strokeDasharray="5 7"
+          strokeLinecap="round"
+          strokeDasharray="1.5 8.5"
         />
-        <circle className="me-encode-motion" r="5" fill="#ffb397">
-          <animate
-            attributeName="opacity"
-            from="0"
-            to="1"
-            dur="0.05s"
-            fill="freeze"
-            begin="0.05s"
-          />
-          <animateMotion dur="3.2s" repeatCount="indefinite">
-            <mpath href="#encode-path" />
-          </animateMotion>
-        </circle>
-        <g transform="translate(100 120)">
-          <circle r="66" fill="#2a2c33" stroke="rgba(255,255,255,.14)" />
+        <circle cx="262.3" cy="44.4" r="5.5" fill="#f3b89a" />
+        <path
+          d="M409 169.1 Q470 214 511.2 163.4"
+          stroke="#f0b8a0"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeDasharray="1.5 8.5"
+        />
+        <g transform="translate(130 128)">
+          <circle r="64" fill="#2a2c33" stroke="rgba(255,255,255,0.16)" />
           <path
-            d="M-40 -22 q14 -20 30 -4 t28 -6 q14 18 -4 28 t-30 18 q-20 -4 -14 -22"
-            stroke="#6b6e76"
-            strokeWidth="2"
+            d="M-28 14 C-42 2 -38 -20 -16 -24 C2 -28 16 -16 14 -4"
+            stroke="#9aa0aa"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
-          <text className="me-encode-note" x="-46" y="-30">
+          <text className="me-encode-note" x="-40" y="-34" fontSize="13">
             ?
           </text>
-          <text className="me-encode-note" x="36" y="-24" fontSize="13">
+          <text className="me-encode-note" x="34" y="-30" fontSize="15">
             x²
           </text>
-          <text className="me-encode-note" x="30" y="42" fontSize="18">
-            ?
-          </text>
-          <text className="me-encode-note" x="-48" y="44" fontSize="12">
+          <text className="me-encode-note" x="-22" y="48" fontSize="13">
             dy/dx
           </text>
-          <text className="me-encode-mark" x="0" y="16" fontSize="44">
+          <text className="me-encode-note" x="36" y="40" fontSize="16">
             ?
           </text>
+          <path
+            d="M-10 -2 C-14 -16 -2 -24 8 -18 C16 -13 14 -2 6 4 C3 7 2 9 2 11"
+            stroke="#fff"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <circle cx="2" cy="22" r="4.1" fill="#fff" />
         </g>
-        <g transform="translate(320 120)">
-          <circle r="66" fill="#2a2c33" stroke="rgba(255,179,151,.4)" />
-          <g stroke="rgba(255,255,255,.07)">
-            <path d="M-46 -30h92M-46 0h92M-46 30h92M-30 -46v92M0 -46v92M30 -46v92" />
+        <g transform="translate(360 128)">
+          <circle r="64" fill="#2a2c33" stroke="rgba(255,179,151,0.55)" />
+          <g clipPath="url(#encode-plot)" stroke="rgba(255,255,255,0.08)">
+            <path d="M-56 -36h112M-56 -18h112M-56 0h112M-56 18h112M-56 36h112M-36 -56v112M-18 -56v112M0 -56v112M18 -56v112M36 -56v112" />
           </g>
-          <path
-            d="M-46 32 C -20 32, -8 -30, 46 -32"
-            stroke="#f3ede4"
-            strokeWidth="2.6"
-          />
-          <path
-            d="M-36 34 L 30 -36"
-            stroke="#ff6a3d"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
+          <g clipPath="url(#encode-plot)">
+            <path
+              d="M-40 28 C-14 30 4 -6 24 -28 C34 -38 42 -34 44 -30"
+              stroke="#f4efe8"
+              strokeWidth="2.7"
+              strokeLinecap="round"
+            />
+            <path
+              d="M-38 36 C-12 38 6 2 26 -20"
+              stroke="#ff6a3d"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray="3.5 4.5"
+            />
+          </g>
           <circle
-            cx="-3"
-            cy="0"
-            r="5.5"
+            cx="-0.9"
+            cy="3.3"
+            r="6.2"
             fill="#2a2c33"
             stroke="#ff6a3d"
-            strokeWidth="2.5"
+            strokeWidth="2.6"
           />
-          <text className="me-encode-note is-hot" x="10" y="44" fontSize="15">
+          <text className="me-encode-note is-hot" x="8" y="46" fontSize="15">
             f′(x)
           </text>
         </g>
-        <g transform="translate(540 120)">
-          <circle r="96" fill="url(#encode-glow)">
-            <animate
-              attributeName="r"
-              values="86;100;86"
-              dur="3s"
-              repeatCount="indefinite"
-            />
-          </circle>
-          <circle r="66" fill="#ff6700" />
+        <g transform="translate(600 122)">
+          <circle r="118" fill="url(#encode-glow)" />
+          <circle r="82" fill="#ff6700" />
           <circle
-            r="66"
-            fill="none"
-            stroke="#ffb397"
+            r="96"
+            stroke="#ffc2a8"
             strokeWidth="2"
-            strokeDasharray="3 7"
+            strokeDasharray="2.5 8"
+            strokeLinecap="round"
           >
             <animateTransform
               attributeName="transform"
               type="rotate"
               from="0"
               to="360"
-              dur="16s"
+              dur="28s"
               repeatCount="indefinite"
             />
           </circle>
-          <text className="me-encode-mark" x="0" y="22" fontSize="64">
+          <text className="me-encode-score" x="0" y="2">
             5
           </text>
-          <g fill="#ffb397">
-            <path d="M66 -68 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" />
-            <path d="M-74 -54 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" />
-          </g>
+          <path
+            fill="#ffc7b0"
+            transform="translate(-78 -96) scale(0.72)"
+            d="M0 -12 L1.5 -1.5 L12 0 L1.5 1.5 L0 12 L-1.5 1.5 L-12 0 L-1.5 -1.5 Z"
+          />
+          <path
+            fill="#ffd0bc"
+            transform="translate(102 -84) scale(1.05)"
+            d="M0 -12 L1.5 -1.5 L12 0 L1.5 1.5 L0 12 L-1.5 1.5 L-12 0 L-1.5 -1.5 Z"
+          />
         </g>
         <g className="me-encode-labels">
-          <text x="100" y="230">
+          <text x="130" y="248">
             Understand
           </text>
-          <text x="320" y="230" fill="#f3ede4">
+          <text x="360" y="248">
             Practice
           </text>
-          <text x="540" y="230" fill="#ffb397">
+          <text x="600" y="248">
             Perform
           </text>
         </g>

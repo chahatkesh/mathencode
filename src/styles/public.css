@@ -57,6 +57,18 @@
   font-weight: 700;
   text-wrap: balance;
 }
+.public-site .public-display em,
+.public-site .public-title em {
+  color: var(--orange);
+  font-style: italic;
+  font-weight: 500;
+}
+.public-site .not-found-page .public-display {
+  font-size: clamp(2.6rem, 5vw, 3.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+}
 .public-site .public-title {
   font-size: clamp(2.2rem, 4.1vw, 4.25rem);
   line-height: 1.08;
@@ -288,6 +300,7 @@
   align-items: center;
   justify-content: center;
   gap: 0;
+  max-width: 100%;
   margin: 0;
   min-width: 0;
   white-space: nowrap;
@@ -324,6 +337,19 @@
   color: inherit;
   font-weight: 600;
   white-space: nowrap;
+}
+.public-site .announce-copy {
+  min-width: 0;
+}
+.public-site .announce-kicker,
+.public-site .announce-cta {
+  flex-shrink: 0;
+}
+@media (min-width: 681px) {
+  .public-site .announce-copy {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 .public-site .announce-cta {
   display: inline-flex;
@@ -655,11 +681,11 @@
   grid-template-columns: repeat(4, 1fr);
   margin-top: clamp(88px, 9vh, 120px);
   padding: 44px 0 20px;
-  border-top: 1px solid #26323825;
+  border-top: 1px solid var(--line);
   text-align: center;
 }
 .public-site .hero-facts div + div {
-  border-left: 1px solid #26323825;
+  border-left: 1px solid var(--line);
 }
 .public-site .hero-facts dt {
   font-family: var(--font-display), sans-serif;
@@ -2173,8 +2199,8 @@
 .public-site .demo-dialog {
   background: var(--paper);
   border-radius: 28px;
-  border-color: #26323830;
-  box-shadow: 8px 8px 0 #00000020;
+  border-color: var(--line);
+  box-shadow: 0 30px 60px -30px rgba(60, 40, 20, 0.45);
 }
 .public-site .demo-dialog-header {
   background: var(--paper);
@@ -2182,11 +2208,11 @@
 .public-site .demo-help {
   background: var(--ink);
   color: var(--paper);
-  border: 2px solid #718085;
-  box-shadow: 0 4px 0 #6d777b;
+  border: 0;
+  box-shadow: 0 16px 32px -16px rgba(28, 30, 36, 0.7);
 }
 .public-site .footer-invitation {
-  background: #f4f0e5;
+  background: transparent;
   padding: 12px 0 40px;
 }
 .public-site .footer-banner {

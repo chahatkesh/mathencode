@@ -94,11 +94,14 @@ export default async function PremiumPage({
       <section className="premium-hero" aria-labelledby="premium-title">
         <div className="site-container premium-hero-grid">
           <div className="premium-hero-copy">
-            <p className="public-pill">One teacher. One student.</p>
+            <p className="me-eyebrow">
+              <span className="me-eyebrow-tag">1 : 1</span>
+              One teacher, one student
+            </p>
             <h1 id="premium-title">
               A class for
               <br />
-              <span className="scribble">one student.</span>
+              <em>one student.</em>
             </h1>
             <p className="public-lead">
               A live online class with one teacher and one student. A parent or
@@ -165,7 +168,7 @@ export default async function PremiumPage({
             eyebrow="A good fit"
             title={
               <>
-                Made for <span className="scribble">this student.</span>
+                Made for <em>this student.</em>
               </>
             }
             subtitle="A few plain sentences are enough. You do not need a course name."
@@ -200,7 +203,7 @@ export default async function PremiumPage({
             eyebrow="What happens next"
             title={
               <>
-                From a note to <span className="scribble">a class.</span>
+                From a note to <em>a class.</em>
               </>
             }
             subtitle="Three short steps. We take it from there."
@@ -232,7 +235,7 @@ export default async function PremiumPage({
               eyebrow="Write to us"
               title={
                 <>
-                  Tell us what <span className="scribble">you need.</span>
+                  Tell us what <em>you need.</em>
                 </>
               }
               subtitle="A parent or a student can send this. We read every note."

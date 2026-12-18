@@ -10,28 +10,6 @@ import { formatDollars } from "~/lib/course-pricing";
 import type { MarketingCourse } from "~/types";
 import "~/styles/scholarship.css";
 
-function monthLabel(start: string | null, offset: number) {
-  const iso = start?.slice(0, 10);
-  if (!iso) return String(offset + 1).padStart(2, "0");
-  const [year, month, day] = iso.split("-").map(Number);
-  if (!year || !month || !day) return String(offset + 1).padStart(2, "0");
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, month - 1 + offset, 1)));
-}
-
-function topicGroups(topics: string[]) {
-  if (topics.length === 0) return [];
-  const columns = Math.min(5, topics.length);
-  const size = Math.ceil(topics.length / columns);
-  const groups: string[][] = [];
-  for (let index = 0; index < topics.length; index += size) {
-    groups.push(topics.slice(index, index + size));
-  }
-  return groups;
-}
-
 function CourseFaq() {
   const items = [
     {
@@ -76,8 +54,8 @@ const CourseDetail = ({
   const saveLabel = "Save up to 25% with the Scholarship Test";
   const comingSoon = course.enrolling !== true;
   const waitlistCourse = { slug: course.slug, title: course.title };
-  const start = formatCourseDate(course.startDate);
-  const groups = topicGroups(course.topics);
+  const start = course.enrolling ? formatCourseDate(course.startDate) : null;
+  const topics = course.topics;
 
   return (
     <div className="cd-page">
@@ -153,35 +131,21 @@ const CourseDetail = ({
           </div>
         </div>
 
-        {groups.length > 0 ? (
+        {topics.length > 0 ? (
           <>
             <div className="cd-head">
               <h2>
-                {start
-                  ? `${monthLabel(course.startDate, 0)} onward.`
-                  : "What this course covers."}
+                The <em>syllabus.</em>
               </h2>
-              <p>
-                {groups.length === 1
-                  ? "The topics taught in this class."
-                  : `${course.topics.length} topics, in the order the class teaches them.`}
-              </p>
             </div>
-            <div className="cd-road">
-              {groups.map((group, index) => (
-                <article key={group.join("|")} className="cd-month">
-                  <b>{monthLabel(course.startDate, index)}</b>
-                  <small>
-                    {group.length === 1 ? "Topic" : `${group.length} topics`}
-                  </small>
-                  <ul>
-                    {group.map((topic) => (
-                      <li key={topic}>{topic}</li>
-                    ))}
-                  </ul>
-                </article>
+            <ol className="cd-syllabus">
+              {topics.map((topic, index) => (
+                <li key={topic}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {topic}
+                </li>
               ))}
-            </div>
+            </ol>
           </>
         ) : null}
 
@@ -223,9 +187,7 @@ const CourseDetail = ({
             {comingSoon ? (
               <>
                 <h2>
-                  Join the
-                  <br />
-                  <em>waitlist.</em>
+                  Join the <em>waitlist.</em>
                 </h2>
                 <p>
                   Tell us when you can study. We’ll email you when this course

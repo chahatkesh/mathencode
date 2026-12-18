@@ -2,10 +2,10 @@ import Link from "next/link";
 
 export default function NotFoundContent() {
   return (
-    <div className="site-container py-24 pt-[calc(var(--site-header)+5rem)] text-center">
+    <div className="site-container not-found-page py-24 pt-[calc(var(--site-header)+5rem)] text-center">
       <p className="public-eyebrow">404</p>
       <h1 className="public-display mt-5">
-        This page is <span className="scribble">not available.</span>
+        This page is <em>not available.</em>
       </h1>
       <p className="public-lead mx-auto mt-6 max-w-lg">
         That address is not part of MathEncode. Explore the courses that are

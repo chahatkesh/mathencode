@@ -1,7 +1,7 @@
-import { Clock3, Globe2, Sparkles } from "lucide-react";
+import { Clock3, Globe2 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { CareerTeachArt } from "~/components/features/career-art";
 import JsonLd from "~/components/seo/json-ld";
 import { jobs } from "~/data/jobs";
 import { careerGraph, careerMetadata } from "~/lib/seo";
@@ -18,13 +18,14 @@ export default function CareerPage() {
       <JsonLd data={careerGraph(jobs)} />
       <section className="site-container careers-hero">
         <div className="careers-hero-copy">
-          <p className="public-eyebrow">
-            <Sparkles size={18} aria-hidden="true" /> Careers at MathEncode
+          <p className="me-eyebrow">
+            <span className="me-eyebrow-tag">Careers</span>
+            Teach with MathEncode
           </p>
           <h1 className="public-display">
             Teach AP Math
             <br />
-            <span className="careers-marker">with us.</span>
+            <em>with us.</em>
           </h1>
           <p className="public-lead careers-intro">
             Live classes in small cohorts, from algebra through AP Calculus.
@@ -35,41 +36,10 @@ export default function CareerPage() {
           </a>
         </div>
         <div className="careers-photo-scene">
-          <span className="careers-photo-equation" aria-hidden="true">
-            curiosity + clarity
-          </span>
           <div className="careers-photo-frame">
-            <Image
-              src="/assets/learning/teaching.svg"
-              alt="Illustration of a teacher leading a class"
-              fill
-              priority
-              sizes="(max-width: 767px) 90vw, (max-width: 1279px) 45vw, 560px"
-              className="careers-photo"
-            />
+            <CareerTeachArt />
+            <span className="me-live">Live cohort</span>
           </div>
-          <div className="careers-photo-note" aria-hidden="true">
-            <Sparkles size={24} />
-            <span>
-              Live classes.
-              <br />
-              Small cohorts.
-            </span>
-          </div>
-          <svg
-            className="careers-photo-doodle"
-            viewBox="0 0 110 100"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M16 15c45-3 80 13 71 39-8 23-48 16-46-6 1-14 22-16 29-4 13 21-5 40-36 43m0 0 13-16M34 87l20 1"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
         </div>
       </section>
 
@@ -78,9 +48,11 @@ export default function CareerPage() {
           <div className="careers-section-heading">
             <div>
               <p className="public-eyebrow">Now hiring</p>
-              <h2 className="public-title">Open roles</h2>
+              <h2 className="public-title">
+                Open <em>roles.</em>
+              </h2>
             </div>
-            <p className="public-pill careers-count">{countLabel}</p>
+            <p className="careers-count">{countLabel}</p>
           </div>
           {jobs.length ? (
             <ul className="careers-role-list">

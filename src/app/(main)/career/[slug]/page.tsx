@@ -1,8 +1,8 @@
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CareerStudyArt } from "~/components/features/career-art";
 import JobApplicationForm from "~/components/features/job-application-form";
 import JsonLd from "~/components/seo/json-ld";
 import { getJob, jobs } from "~/data/jobs";
@@ -53,25 +53,28 @@ export default async function JobPage({ params }: JobPageProps) {
         </Link>
         <div className="career-detail-intro">
           <div>
-            <p className="public-eyebrow">Teach with MathEncode</p>
-            <h1 className="public-display">{job.title}</h1>
+            <p className="me-eyebrow">
+              <span className="me-eyebrow-tag">Careers</span>
+              Teach with MathEncode
+            </p>
+            <h1 className="public-display">
+              {job.title.includes(" ") ? (
+                <>
+                  {job.title.slice(0, job.title.lastIndexOf(" "))}{" "}
+                  <em>{job.title.slice(job.title.lastIndexOf(" ") + 1)}.</em>
+                </>
+              ) : (
+                <em>{job.title}</em>
+              )}
+            </h1>
             <p className="public-lead">{job.description}</p>
             <a href="#apply" className="public-button public-button--orange">
               Apply for this role
             </a>
           </div>
           <div className="career-detail-photo">
-            <Image
-              src="/assets/learning/studying.svg"
-              alt="Illustration of a student studying"
-              fill
-              priority
-              sizes="(max-width: 767px) 90vw, (max-width: 1279px) 38vw, 440px"
-              className="careers-photo"
-            />
-            <span className="career-detail-photo-caption" aria-hidden="true">
-              <Sparkles size={20} /> Live classes, taught online.
-            </span>
+            <CareerStudyArt />
+            <span className="me-live">Live online</span>
           </div>
         </div>
         <dl className="career-facts">
@@ -88,7 +91,9 @@ export default async function JobPage({ params }: JobPageProps) {
         <div className="site-container career-work-grid">
           <div>
             <p className="public-eyebrow">The role</p>
-            <h2 className="public-title">The work</h2>
+            <h2 className="public-title">
+              The <em>work.</em>
+            </h2>
             <p className="career-section-intro">
               You teach a small live cohort until students can use the
               mathematics.
@@ -109,7 +114,9 @@ export default async function JobPage({ params }: JobPageProps) {
           </div>
           <div className="career-offer-panel">
             <p className="public-eyebrow">The setup</p>
-            <h2 className="public-title">What you get</h2>
+            <h2 className="public-title">
+              What you <em>get.</em>
+            </h2>
             <p className="career-section-intro">
               Pay, hours, and how the teaching is set up.
             </p>

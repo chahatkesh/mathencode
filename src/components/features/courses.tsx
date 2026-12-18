@@ -29,7 +29,6 @@ const Courses = ({
       className="me-courses"
       aria-labelledby="courses-title"
     >
-      <div className="me-grid-bg" aria-hidden="true" />
       <CourseBoard
         courses={courses}
         unavailable={unavailable}
@@ -61,14 +60,16 @@ export function CourseBoard({
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All courses");
   const Title = heading;
-  const visible = useMemo(
-    () => filterCourses(courses, filter),
-    [courses, filter],
+  const featured = useMemo(
+    () => courses.find((course) => course.enrolling) ?? null,
+    [courses],
   );
-  const featured = visible.find((course) => course.enrolling) ?? null;
-  const rest = featured
-    ? visible.filter((course) => course.id !== featured.id)
-    : visible;
+  const rest = useMemo(() => {
+    const visible = filterCourses(courses, filter);
+    return featured
+      ? visible.filter((course) => course.id !== featured.id)
+      : visible;
+  }, [courses, filter, featured]);
 
   return (
     <>
@@ -101,7 +102,7 @@ export function CourseBoard({
         <p className="public-empty-state me-course-empty">
           Courses are temporarily unavailable. Please try again shortly.
         </p>
-      ) : visible.length === 0 ? (
+      ) : !featured && rest.length === 0 ? (
         <p className="public-empty-state me-course-empty">
           {courses.length === 0
             ? "New courses will be listed here soon."
@@ -109,23 +110,40 @@ export function CourseBoard({
         </p>
       ) : (
         <div className="me-course-board">
-          <div
-            className={
-              featured
-                ? "me-course-grid"
-                : "me-course-grid me-course-grid--tiles"
-            }
-          >
-            {featured ? (
+          {featured ? (
+            <div
+              className={
+                rest.length
+                  ? "me-course-split"
+                  : "me-course-split me-course-split--solo"
+              }
+            >
               <FeaturedCourse
                 course={featured}
                 diagnosticHref={diagnosticHref}
               />
-            ) : null}
-            {rest.map((course, index) => (
-              <CourseTile key={course.id} course={course} index={index + 1} />
-            ))}
-          </div>
+              {rest.length ? (
+                <ul className="me-soon-list" data-count={rest.length}>
+                  {rest.map((course, index) => (
+                    <li key={course.id}>
+                      <CourseSoonRow course={course} index={index + 1} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : (
+            <ul
+              className="me-soon-list me-soon-list--solo"
+              data-count={rest.length}
+            >
+              {rest.map((course, index) => (
+                <li key={course.id}>
+                  <CourseSoonRow course={course} index={index + 1} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </>
@@ -201,6 +219,45 @@ function CoursePrice({ pricing }: { pricing: CoursePricing }) {
       </span>
       <span className="me-price-per">/month</span>
     </div>
+  );
+}
+
+function CourseSoonRow({
+  course,
+  index = 1,
+}: {
+  course: MarketingCourse;
+  index?: number;
+}) {
+  const blurb = courseBlurb(course);
+  const [waitlistOpen, setWaitlistOpen] = useState(false);
+  const label = ["Coming soon", course.category].filter(Boolean).join(" · ");
+
+  return (
+    <>
+      <article className="me-soon-row">
+        <div className="me-soon-art" aria-hidden="true">
+          <CourseArt course={course} index={index} />
+        </div>
+        <div className="me-soon-copy">
+          <p className="me-level">{label}</p>
+          <h3>{course.title}</h3>
+          {blurb ? <p>{blurb}</p> : null}
+        </div>
+        <button
+          type="button"
+          className="me-waitlist"
+          onClick={() => setWaitlistOpen(true)}
+        >
+          Join waitlist
+        </button>
+      </article>
+      <WaitlistDialog
+        course={{ slug: course.slug, title: course.title }}
+        open={waitlistOpen}
+        onClose={() => setWaitlistOpen(false)}
+      />
+    </>
   );
 }
 
