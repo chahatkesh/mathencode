@@ -1,10 +1,24 @@
 "use client";
 
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { COUNTRY_CODES, type CountryOption } from "~/data/countries";
 import { normalizePhoneInput } from "~/lib/phone-input";
+import {
+  browserTimeZone,
+  isKnownTimeZone,
+  timeZoneOptions,
+} from "~/lib/time-zones";
 
 const POPULAR_COUNTRIES = ["IN", "US", "GB", "AE", "CA", "AU", "SG"];
+
+function subscribeToTimeZone() {
+  return () => {};
+}
+const TIMEZONE_SHORTCUTS = [
+  { id: "America/New_York", label: "EST", name: "Eastern" },
+  { id: "America/Chicago", label: "CST", name: "Central" },
+  { id: "America/Los_Angeles", label: "PST", name: "Pacific" },
+] as const;
 
 type FormState = {
   name: string;
@@ -14,7 +28,7 @@ type FormState = {
   expectations: string;
 };
 
-type FieldName = keyof FormState | "country";
+type FieldName = keyof FormState | "country" | "timezone";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 function phoneError(phone: string, countryCode: string) {
@@ -38,6 +52,7 @@ function validate(
   form: FormState,
   countryName: string,
   countryCode: string,
+  timezone: string,
 ): FieldErrors {
   const errors: FieldErrors = {};
   const name = form.name.trim().replace(/\s+/g, " ");
@@ -57,6 +72,8 @@ function validate(
 
   const phone = phoneError(form.phone, countryCode);
   if (phone) errors.phone = phone;
+
+  if (!isKnownTimeZone(timezone)) errors.timezone = "Select your timezone";
 
   if (!goals) errors.goals = "Tell us what we should help with";
   else if (goals.length < 8)
@@ -99,6 +116,14 @@ export default function MentorshipRequestForm({
   const [countryCode, setCountryCode] = useState("");
   const [countryQuery, setCountryQuery] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
+  const detectedTimeZone = useSyncExternalStore(
+    subscribeToTimeZone,
+    browserTimeZone,
+    () => "",
+  );
+  const [timezoneOverride, setTimezoneOverride] = useState<string | null>(null);
+  const timezone = timezoneOverride ?? detectedTimeZone;
+  const zones = useMemo(() => timeZoneOptions(), []);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -157,8 +182,19 @@ export default function MentorshipRequestForm({
       });
     };
 
+  const chooseTimezone = (value: string) => {
+    setTimezoneOverride(value);
+    setFormError(null);
+    setErrors((current) => {
+      if (!current.timezone) return current;
+      const next = { ...current };
+      delete next.timezone;
+      return next;
+    });
+  };
+
   const blur = (field: keyof FormState) => () => {
-    const next = validate(form, countryName, countryCode)[field];
+    const next = validate(form, countryName, countryCode, timezone)[field];
     setErrors((current) => {
       const copy = { ...current };
       if (next) copy[field] = next;
@@ -169,10 +205,18 @@ export default function MentorshipRequestForm({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const nextErrors = validate(form, countryName, countryCode);
+    const nextErrors = validate(form, countryName, countryCode, timezone);
     setErrors(nextErrors);
     const firstInvalid = (
-      ["name", "email", "country", "phone", "goals", "expectations"] as const
+      [
+        "name",
+        "email",
+        "country",
+        "phone",
+        "timezone",
+        "goals",
+        "expectations",
+      ] as const
     ).find((field) => nextErrors[field]);
     if (firstInvalid) {
       document.getElementById(`${uid}-${firstInvalid}`)?.focus();
@@ -191,6 +235,7 @@ export default function MentorshipRequestForm({
           contactNumber: form.phone.trim(),
           countryCode,
           country: countryName,
+          timezone,
           goals: form.goals.trim(),
           expectations: form.expectations.trim(),
           sourceCourse,
@@ -447,6 +492,62 @@ export default function MentorshipRequestForm({
         </p>
       </Field>
 
+      <div className="premium-timezone">
+        <fieldset className="premium-zones">
+          <legend>Timezone</legend>
+          {TIMEZONE_SHORTCUTS.map((zone) => (
+            <button
+              key={zone.id}
+              type="button"
+              className={timezone === zone.id ? "is-on" : undefined}
+              aria-pressed={timezone === zone.id}
+              onClick={() => chooseTimezone(zone.id)}
+            >
+              <b>{zone.label}</b>
+              <small>{zone.name}</small>
+            </button>
+          ))}
+        </fieldset>
+        <Field
+          id={`${uid}-timezone`}
+          label="All timezones"
+          error={errors.timezone}
+        >
+          <select
+            id={`${uid}-timezone`}
+            name="timezone"
+            value={timezone}
+            onChange={(event) => chooseTimezone(event.target.value)}
+            onBlur={(event) => {
+              const next = validate(
+                form,
+                countryName,
+                countryCode,
+                event.currentTarget.value,
+              ).timezone;
+              setErrors((current) => {
+                const copy = { ...current };
+                if (next) copy.timezone = next;
+                else delete copy.timezone;
+                return copy;
+              });
+            }}
+            aria-invalid={Boolean(errors.timezone)}
+            aria-describedby={
+              errors.timezone ? `${uid}-timezone-error` : undefined
+            }
+            className={fieldClass(Boolean(errors.timezone))}
+          >
+            <option value="">Select your timezone</option>
+            {zones.map((zone) => (
+              <option key={zone} value={zone}>
+                {zone.replaceAll("_", " ")}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
       <Field
         id={`${uid}-goals`}
         label="What should we help with?"
@@ -460,7 +561,7 @@ export default function MentorshipRequestForm({
           onChange={update("goals")}
           onBlur={blur("goals")}
           maxLength={2000}
-          placeholder="A school topic, a test, a grade, or something else"
+          placeholder="Math, art, a school topic, or anything else"
           aria-invalid={Boolean(errors.goals)}
           aria-describedby={errors.goals ? `${uid}-goals-error` : undefined}
           className={fieldClass(Boolean(errors.goals))}

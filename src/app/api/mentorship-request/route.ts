@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
       ),
       countryCode: parsed.data.countryCode,
       country: parsed.data.country.trim(),
+      timezone: parsed.data.timezone.trim(),
       message: mentorshipMessage({ ...parsed.data, sourceCourse }),
       goals: parsed.data.goals.trim(),
       expectations: parsed.data.expectations.trim(),

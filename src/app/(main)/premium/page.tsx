@@ -1,8 +1,11 @@
 import {
+  ArrowRight,
   BookOpen,
   CalendarDays,
   CircleCheck,
   Clock,
+  GraduationCap,
+  Palette,
   Sparkles,
 } from "lucide-react";
 import Image from "next/image";
@@ -19,7 +22,7 @@ export const metadata = premiumMetadata;
 const facts = [
   ["1 : 1", "Teacher and student"],
   ["Live", "Online class"],
-  ["Topic", "School or a test"],
+  ["Any", "Subject or art"],
   ["Pace", "Set by the student"],
 ];
 
@@ -45,6 +48,13 @@ const reasons = [
     tone: "lime",
     icon: Clock,
   },
+  {
+    kicker: "Any subject",
+    title: "A tutor for what you want",
+    text: "Math, art, or another subject. Tell us what you want to learn.",
+    tone: "pink",
+    icon: Palette,
+  },
 ];
 
 const steps = [
@@ -63,8 +73,8 @@ const steps = [
 ];
 
 const points = [
-  "Your name, email, and mobile number",
-  "The topic, the grade, or the test",
+  "Your name, email, mobile number, and timezone",
+  "The subject, the art, or the test",
   "What you hope will change",
 ];
 
@@ -104,23 +114,31 @@ export default async function PremiumPage({
               <em>one student.</em>
             </h1>
             <p className="public-lead">
-              A live online class with one teacher and one student. A parent or
-              a student can ask about a school topic, a test, or a pace that
-              fits. We reply by email.
+              A live online class with one teacher and one student. We can find
+              a tutor for any subject or art you want. A parent or a student can
+              ask. We reply by email.
             </p>
             <div className="premium-hero-actions">
-              <a
-                href="#request"
-                className="public-button public-button--orange"
-              >
-                Tell us what you need
-              </a>
-              <Link
-                href="/#courses"
-                className="public-button public-button--outline"
-              >
-                Explore courses
-              </Link>
+              <span className="me-ticket-wrap">
+                <Link href="/diagnostic/common" className="me-ticket">
+                  <span className="me-ticket-icon" aria-hidden="true">
+                    <GraduationCap strokeWidth={2} />
+                  </span>
+                  <span className="me-ticket-copy">
+                    <strong>Score 85%+ on the Scholarship Test</strong>
+                    <small>
+                      Unlock a <em>25% merit scholarship</em>
+                    </small>
+                  </span>
+                  <span className="me-ticket-go" aria-hidden="true">
+                    <ArrowRight strokeWidth={2.4} />
+                  </span>
+                </Link>
+                <svg className="me-ticket-edge" aria-hidden="true">
+                  <circle className="me-ticket-notch me-ticket-notch-top" />
+                  <circle className="me-ticket-notch me-ticket-notch-bot" />
+                </svg>
+              </span>
             </div>
           </div>
           <div className="premium-photo-scene">
@@ -171,7 +189,7 @@ export default async function PremiumPage({
                 Made for <em>this student.</em>
               </>
             }
-            subtitle="A few plain sentences are enough. You do not need a course name."
+            subtitle="Name the subject or the art. You do not need a course name."
           />
           <ul className="premium-reasons">
             {reasons.map((reason) => (
@@ -185,11 +203,6 @@ export default async function PremiumPage({
               </li>
             ))}
           </ul>
-          <p className="premium-aside-link">
-            <Link href="/#courses" className="text-link">
-              Prefer a group class? Explore courses
-            </Link>
-          </p>
         </div>
       </section>
 

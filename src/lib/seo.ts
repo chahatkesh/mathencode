@@ -282,7 +282,7 @@ export const careerMetadata = pageMetadata({
 });
 
 export const PREMIUM_DESCRIPTION =
-  "Private math help at MathEncode: one teacher and one student. Ask about a school topic, a test, or a pace that fits. We reply by email.";
+  "Private classes at MathEncode: one teacher and one student. Ask for a tutor in any subject or art. We reply by email.";
 
 export const premiumMetadata = pageMetadata({
   title: "Private classes",
@@ -721,8 +721,8 @@ export function premiumGraph() {
     {
       "@type": "Service",
       "@id": `${url}#service`,
-      name: "Private one-on-one math classes",
-      serviceType: "Private math tutoring",
+      name: "Private one-on-one classes",
+      serviceType: "Private tutoring",
       description: PREMIUM_DESCRIPTION,
       url,
       provider: { "@id": organizationId() },

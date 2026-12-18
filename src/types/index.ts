@@ -11,6 +11,7 @@ export interface FormSubmission {
   contactNumber: string;
   countryCode?: string;
   country?: string;
+  timezone?: string;
   message: string;
   goals?: string;
   expectations?: string;

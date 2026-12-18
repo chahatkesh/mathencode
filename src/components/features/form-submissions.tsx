@@ -536,6 +536,11 @@ export default function FormSubmissions({
                 <span className="text-sm text-admin-muted-foreground">
                   {submissionCountry(active)}
                 </span>
+                {active.timezone ? (
+                  <span className="text-sm text-admin-muted-foreground">
+                    {active.timezone.replaceAll("_", " ")}
+                  </span>
+                ) : null}
               </div>
               <ContactActions
                 key={active._id}

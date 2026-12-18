@@ -32,6 +32,7 @@ type LeanForm = {
   contactNumber: string;
   countryCode?: string;
   country?: string;
+  timezone?: string;
   message?: string;
   goals?: string;
   expectations?: string;
@@ -61,6 +62,7 @@ function toForm(item: LeanForm): FormSubmissionRecord {
     contactNumber: item.contactNumber,
     countryCode: item.countryCode,
     country: item.country ?? "",
+    timezone: item.timezone ?? "",
     message: item.message ?? "",
     goals: item.goals ?? "",
     expectations: item.expectations ?? "",

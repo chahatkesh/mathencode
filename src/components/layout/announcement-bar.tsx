@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 const AnnouncementBar = ({
@@ -23,6 +24,7 @@ const AnnouncementBar = ({
         </span>
         <Link href={href} className="announce-cta">
           Reserve Your Seat
+          <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
         </Link>
       </p>
     </div>

@@ -14,6 +14,7 @@ import {
   resolvePaper,
 } from "~/lib/test-paper";
 import { isCalendarDate } from "~/lib/course-format";
+import { isKnownTimeZone } from "~/lib/time-zones";
 
 export const loginSchema = z.object({
   username: z
@@ -62,6 +63,12 @@ export const mentorshipRequestSchema = z.object({
     .trim()
     .regex(/^\+\d{1,4}$/, "Select your country"),
   country: z.string().trim().min(1, "Select your country").max(80),
+  timezone: z
+    .string()
+    .trim()
+    .min(1, "Select your timezone")
+    .max(80, "Select your timezone")
+    .refine(isKnownTimeZone, "Select your timezone"),
   goals: z
     .string()
     .trim()
@@ -80,7 +87,7 @@ export type MentorshipRequestInput = z.infer<typeof mentorshipRequestSchema>;
 export function mentorshipMessage(
   input: Pick<
     MentorshipRequestInput,
-    "goals" | "expectations" | "country" | "sourceCourse"
+    "goals" | "expectations" | "country" | "timezone" | "sourceCourse"
   >,
 ) {
   const lines = [
@@ -93,6 +100,7 @@ export function mentorshipMessage(
     input.expectations.trim(),
     "",
     `Country: ${input.country.trim()}`,
+    `Timezone: ${input.timezone.trim().replaceAll("_", " ")}`,
   ];
   const source = input.sourceCourse.replace(/\s+/g, " ").trim();
   if (source) lines.push("", `Looking at: ${source}`);

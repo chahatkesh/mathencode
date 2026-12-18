@@ -357,6 +357,9 @@
   gap: 6px;
   text-decoration: none;
 }
+.public-site .announce-cta svg {
+  flex-shrink: 0;
+}
 .public-site .announce-cta:hover {
   text-decoration: underline;
   text-underline-offset: 3px;

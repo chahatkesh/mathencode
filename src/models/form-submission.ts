@@ -8,6 +8,7 @@ export interface IFormSubmission {
   contactNumber: string;
   countryCode: string;
   country?: string;
+  timezone?: string;
   message: string;
   goals?: string;
   expectations?: string;
@@ -24,6 +25,7 @@ const formSubmissionSchema = new mongoose.Schema<IFormSubmission>({
   contactNumber: { type: String, required: true },
   countryCode: { type: String, required: false, default: "+1" },
   country: { type: String, required: false, default: "" },
+  timezone: { type: String, required: false, default: "" },
   message: { type: String, required: true },
   goals: { type: String, required: false, default: "" },
   expectations: { type: String, required: false, default: "" },
@@ -43,7 +45,11 @@ formSubmissionSchema.index({ createdAt: -1 });
 
 // Keep the original model name so existing `formdatas` documents are reused.
 // Drop a hot-reloaded model that predates mentorship fields.
-if (mongoose.models.FormData && !mongoose.models.FormData.schema.path("kind")) {
+if (
+  mongoose.models.FormData &&
+  (!mongoose.models.FormData.schema.path("kind") ||
+    !mongoose.models.FormData.schema.path("timezone"))
+) {
   delete mongoose.models.FormData;
 }
 

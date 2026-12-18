@@ -1,18 +1,6 @@
 .public-site .premium-page {
   overflow-x: clip;
-  background-color: transparent;
-  background-image:
-    radial-gradient(
-      640px 420px at 84% 8%,
-      rgba(251, 206, 180, 0.55),
-      transparent 70%
-    ),
-    linear-gradient(rgba(35, 37, 43, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(35, 37, 43, 0.045) 1px, transparent 1px);
-  background-size:
-    auto,
-    44px 44px,
-    44px 44px;
+  background: var(--cream);
   color: var(--ink);
 }
 
@@ -29,6 +17,19 @@
 .public-site .premium-hero {
   padding-top: calc(var(--site-header) + clamp(4.5rem, 8vh, 7rem));
   padding-bottom: 0.25rem;
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(
+      640px 420px at 84% 8%,
+      rgba(251, 206, 180, 0.55),
+      transparent 70%
+    ),
+    linear-gradient(rgba(35, 37, 43, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(35, 37, 43, 0.045) 1px, transparent 1px);
+  background-size:
+    auto,
+    44px 44px,
+    44px 44px;
 }
 
 .public-site .premium-hero-grid {
@@ -59,6 +60,7 @@
 .public-site .premium-hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
   margin-top: 2.25rem;
 }
@@ -81,7 +83,6 @@
   border: 1px solid var(--line);
   border-radius: 32px;
   background: var(--paper);
-  box-shadow: 0 30px 60px -36px rgba(60, 40, 20, 0.45);
 }
 
 .public-site .premium-photo-frame img {
@@ -107,7 +108,6 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--paper);
-  box-shadow: 0 16px 32px -20px rgba(60, 40, 20, 0.4);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
@@ -149,6 +149,10 @@
   background: var(--lime);
 }
 
+.public-site .premium-reasons li[data-tone="pink"] {
+  background: var(--pink);
+}
+
 .public-site .premium-reason-icon {
   display: grid;
   width: 2.75rem;
@@ -187,12 +191,6 @@
   line-height: 1.55;
 }
 
-.public-site .premium-aside-link {
-  display: flex;
-  justify-content: center;
-  margin-top: 1.75rem;
-}
-
 .public-site .premium-step-list {
   display: grid;
   margin: 2.5rem 0 0;
@@ -201,7 +199,6 @@
   border: 1px solid var(--line);
   border-radius: 28px;
   background: var(--paper);
-  box-shadow: 0 24px 44px -34px rgba(60, 40, 20, 0.45);
 }
 
 .public-site .premium-step-list li {
@@ -315,6 +312,76 @@
   min-height: 6.25rem;
 }
 
+.public-site .premium-timezone {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.public-site .premium-zones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.public-site .premium-zones legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.public-site .premium-zones button {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+}
+
+.public-site .premium-zones button b {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.public-site .premium-zones button small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.public-site .premium-zones button.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.public-site .premium-zones button.is-on small {
+  color: #d9d2c8;
+}
+
+.public-site .premium-form select.premium-input {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-color: #fff;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #586164 50%),
+    linear-gradient(135deg, #586164 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-repeat: no-repeat;
+  background-size:
+    5px 5px,
+    5px 5px;
+}
+
 .public-site .premium-country {
   position: relative;
 }
@@ -425,7 +492,10 @@
     gap: 2.75rem;
   }
 
-  .public-site .premium-reasons,
+  .public-site .premium-reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .public-site .premium-step-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -441,6 +511,10 @@
 }
 
 @media (min-width: 1024px) {
+  .public-site .premium-reasons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .public-site .premium-hero-grid {
     gap: 3.5rem;
   }
@@ -484,9 +558,9 @@
     align-items: stretch;
   }
 
-  .public-site .premium-hero-actions .public-button {
-    font-size: 14px;
-    padding-inline: 18px;
+  .public-site .premium-hero-actions .me-ticket-wrap,
+  .public-site .premium-hero-actions .me-ticket {
+    width: 100%;
   }
 
   .public-site .premium-photo-scene {
